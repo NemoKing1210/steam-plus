@@ -15,12 +15,108 @@ compatible managers.
 - Version source of truth: `package.json`
 - Generated install artifacts: `steam-plus.user.js` and `steam-plus.meta.js`
   (produced only by `npm run build`)
-- Docs: `README.md`, `CHANGELOG.md` (Keep a Changelog + SemVer), and
-  `DESIGN.md` (visual rules for all injected UI — see Design below)
+- Docs: `README.md`, `CHANGELOG.md` (Keep a Changelog + SemVer),
+  `DESIGN.md` (visual rules for all injected UI — see Design below), and
+  `TODO.md` (task backlog — see Task backlog below)
 - License: MIT
 
 Edit files under `src/`. Never hand-edit generated `.user.js` / `.meta.js`
 files; regenerate them with `npm run build`.
+
+## Task backlog (`TODO.md`)
+
+`TODO.md` is the single source of truth for planned work. Check it before
+starting any non-trivial change, and record new work there instead of leaving
+it implicit in a branch or conversation.
+
+### Adding a task
+
+A task is written for an agent that does not have the conversation that
+produced it. Record every new entry as a mini-plan, never as a title with a
+wish:
+
+- **Context** — the user problem, the current behaviour and why the work
+  matters now.
+- **Current state** — the modules, files, selectors, settings and storage
+  keys involved, verified in the repo (cite paths); state what already exists
+  and what is missing.
+- **Approach** — the intended implementation, data sources and their limits,
+  and alternatives rejected with the reason.
+- **Scope and non-goals** — what the task does not cover.
+- **Risks and edge cases** — Steam DOM churn, GM storage, session/auth,
+  request bounds, locale parity, ToS and rate limits.
+- **Verification** — observable acceptance criteria plus the checks on a live
+  Steam page.
+- **Dependencies and open questions** — blocking tasks and decisions the user
+  must make.
+
+If a future agent cannot start from the entry alone, the entry is
+under-specified. Keep it factual and readable, but never drop a detail that
+would otherwise have to be rediscovered. When implementation teaches
+something new, update the entry instead of leaving the correction only in the
+conversation.
+
+The **Plan** section is different: it is the concrete execution plan written
+when the task is picked up, after re-reading the current code. The entry's
+approach records the design intent; the plan records the steps actually being
+taken.
+
+### Picking a task
+
+1. Read `TODO.md` and take the highest-priority unblocked task from **Next**;
+   fall back to **Backlog**. Never start a blocked entry.
+2. Read its context, current state, approach, risks and acceptance criteria,
+   then the code, docs and live behaviour it names. If the task is ambiguous,
+   conflicts with these rules, or needs a product decision, ask before
+   writing code.
+3. Move the entry to **In progress**, set `Status: in-progress` and record the
+   start date.
+
+### Planning before implementation
+
+No implementation starts without a written plan. Fill the task's **Plan**
+section before touching code:
+
+- the goal and the non-goals in one or two sentences;
+- every file/module to change and why;
+- ordered steps, each with its own verification;
+- risks and edge cases (GM storage, locale parity, Steam DOM churn, request
+  limits, region rewriting);
+- the verification commands plus the manual checks on a live Steam page.
+
+For an `S` task the plan may live in the response while the entry stays
+compact; for `M`/`L` tasks keep it in the entry. Get explicit user approval
+before executing a plan that changes stored settings or their schema, adds a
+dependency, changes public behaviour, or spans more than one feature area.
+
+### Executing
+
+- Follow the repo conventions in this file — import direction, `sp-` prefix,
+  single scan pipeline, locale parity, versioning.
+- Keep to the task scope. Do not bundle drive-by refactors; split a task that
+  grows and record the remainder in `TODO.md`.
+- Tick acceptance criteria as they are met. If work stops, leave the entry in
+  **In progress** with what is done and what remains; if it cannot continue,
+  move it to **Blocked** with the reason.
+
+### Finishing
+
+A task is `done` only when all are true:
+
+- [ ] Every acceptance criterion is checked off.
+- [ ] `npm run ci` passes (build + artifact verification).
+- [ ] Version bumped in `package.json` and `package-lock.json`, the
+      `CHANGELOG.md` entry added, and the `README.md` badge and Status line
+      synchronized.
+- [ ] New user-facing strings exist in all ten locales with identical key
+      order; changed UI was checked against `DESIGN.md` and on a live Steam
+      page.
+- [ ] Docs are updated for behaviour changes (`AGENTS.md`, `DESIGN.md`,
+      `docs/`).
+
+Then move the entry to **Done** with `Status: done`, the completion date and
+the version that shipped it (`unreleased` until the bump lands). Never mark a
+task done without this verification.
 
 ## Repository layout
 
@@ -28,6 +124,7 @@ files; regenerate them with `npm run build`.
 steam-plus/
 ├── AGENTS.md               # This file: architecture and repo conventions
 ├── DESIGN.md               # Visual rules for every injected UI element
+├── TODO.md                 # Task backlog and task lifecycle convention
 ├── src/
 │   ├── main.js             # Entry: locale init, MutationObserver scan loop
 │   ├── core/
@@ -793,3 +890,5 @@ so the root install artifacts stay synchronized. Before finishing, run
 - Add a second MutationObserver / scan loop; extend the existing pipeline.
 - Break Steam navigation, header menus, or responsive layout.
 - Imply affiliation with Valve or Steam in docs or UI copy.
+- Start implementation from `TODO.md` without a written plan, or mark a task
+  done without `npm run ci` and the version/changelog steps.

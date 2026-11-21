@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.30.6] - 2026-11-22
+
+### Added
+
+- `TODO.md` task backlog with a fixed task format, priorities, statuses, acceptance criteria and a definition of done, plus the `AGENTS.md` workflow for picking up, planning, executing and closing tasks
+
+[0.30.6]: https://github.com/NemoKing1210/steam-plus/releases/tag/v0.30.6
+
 ## [0.30.5] - 2026-11-13
 
 ### Added

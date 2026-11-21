@@ -1,0 +1,1267 @@
+# TODO — Steam Plus
+
+Task backlog for Steam Plus. [`AGENTS.md`](AGENTS.md#task-backlog-todomd)
+defines how an agent picks up, plans, executes and closes a task; this file
+only records the work.
+
+## Conventions
+
+- One task per entry; one entry per problem or feature. Split work that grows
+  beyond its stated goal.
+- IDs are monotonic (`T-001`, `T-002`, …) and are never reused or renumbered.
+- Entries are ordered by priority; IDs record creation order, so a newer P2
+  task can appear above an older P3 task.
+- Status flows `todo → in-progress → done`; a task that cannot continue is
+  `blocked` with a recorded reason and lives in **Blocked**.
+- Priority: `P0` regression or data loss, `P1` next release, `P2` scheduled
+  backlog, `P3` nice to have.
+- Size: `S` under an hour, `M` about a day, `L` more than a day or touching
+  several feature areas.
+- Acceptance criteria are observable outcomes (commands, UI states, file
+  contents), never restatements of the implementation.
+- New entries are written as mini-plans — context, current state, approach,
+  scope, risks, verification — so they survive without the conversation that
+  produced them. Expand an older, thinner entry when picking it up.
+- A task is only `done` after the Definition of done below passes. Record the
+  completion date and the version that shipped it.
+
+### Task template
+
+````markdown
+### T-000 — Imperative title
+
+- **Status:** todo
+- **Priority:** P2
+- **Size:** S
+- **Area:** module or feature id
+- **Depends on:** —
+- **Touches:** `path/to/file`
+
+**Goal.** What changes, in one or two sentences.
+
+**Context.** The user problem, current behaviour and why the work matters now.
+
+**Current state.** Verified modules, files, selectors, settings and storage
+keys involved; what already exists and what is missing.
+
+**Approach.** Intended implementation, data sources and their limits, and
+alternatives rejected with the reason.
+
+**Scope / non-goals.** What this task does not cover.
+
+**Risks.** Steam DOM churn, GM storage, session/auth, request bounds, locale
+parity, ToS and rate limits.
+
+**Plan.** The concrete execution plan, filled before implementation; see
+[AGENTS.md § Planning before implementation](AGENTS.md#planning-before-implementation).
+
+**Acceptance criteria**
+
+- [ ] Observable outcome.
+- [ ] `npm run ci` passes; version, changelog and docs updated.
+````
+
+### Definition of done
+
+- [ ] Every acceptance criterion is checked off.
+- [ ] `npm run ci` passes (build + artifact verification).
+- [ ] `package.json` and `package-lock.json` versions agree; `CHANGELOG.md`
+      has the entry; `README.md` badge and Status line match.
+- [ ] New user-facing strings exist in all ten locale files with identical
+      key order.
+- [ ] Changed UI follows `DESIGN.md` and was checked on a live Steam page.
+- [ ] Behaviour changes are reflected in `AGENTS.md`, `DESIGN.md` and
+      `docs/`.
+
+## In progress
+
+_No tasks in progress._
+
+## Next
+
+### T-001 — Document quick search in the agent docs
+
+- **Status:** todo
+- **Priority:** P1
+- **Size:** S
+- **Area:** docs
+- **Depends on:** —
+- **Touches:** `AGENTS.md`, `docs/ARCHITECTURE.md`
+
+**Goal.** `src/features/search/` (`index.js`, `box.js`, `overlay.js`,
+`suggest.js`) and its settings are missing from the agent documentation, so a
+search change has no documented surface. Add the layout entries, a module
+reference and the settings rows.
+
+**Acceptance criteria**
+
+- [ ] `src/features/search/` is described in the `AGENTS.md` repository layout
+      and module reference, and in the `docs/ARCHITECTURE.md` layout.
+- [ ] `region.searchEnabled` and `region.searchMaxRows` appear in the
+      `AGENTS.md` settings table with their defaults and limits.
+- [ ] The `.sp-search-overlay` / `.sp-searchbox` exclusion is documented next
+      to `isOwnUi()`.
+- [ ] `npm run ci` passes; version, changelog and docs updated.
+
+### T-002 — Repair the region section in `AGENTS.md`
+
+- **Status:** todo
+- **Priority:** P1
+- **Size:** S
+- **Area:** docs
+- **Depends on:** —
+- **Touches:** `AGENTS.md`
+
+**Goal.** The region feature bullets are malformed: `request.js` ends
+mid-sentence at “`guestFetch()` (`GM_xmlhttpRequest` with”, `bypass.js`
+appears twice, and detection/orchestration bullets are interleaved. Restore
+one coherent bullet per module.
+
+**Acceptance criteria**
+
+- [ ] One bullet per module in dependency order: `detect.js`, `request.js`,
+      `inject.js`, `bypass.js`, `transplant.js`, `queue.js`, `index.js`.
+- [ ] No duplicated sentence or module entry, and no bullet ends mid-sentence.
+- [ ] Every behaviour stated in the current section is preserved.
+- [ ] `npm run ci` passes; version and changelog updated.
+
+## Backlog
+
+_Parity reviews of [Augmented Steam](https://augmentedsteam.com/) by
+IsThereAnyDeal and the [SteamDB extension](https://steamdb.info/extension/),
+checked 2026-11-22. Only capabilities Steam Plus lacks are recorded; no
+third-party code is reused._
+
+### T-003 — Add a locale parity check to CI
+
+- **Status:** todo
+- **Priority:** P2
+- **Size:** M
+- **Area:** tooling / i18n
+- **Depends on:** —
+- **Touches:** `scripts/`, `package.json`, `.github/workflows/ci.yml`,
+  `AGENTS.md`, `docs/DEVELOPMENT.md`
+
+**Goal.** Locale parity is verified by hand (“run a key diff”), so a missing
+or reordered key ships silently — `t()` falls back to English and masks it.
+Add a script and CI step that fail on drift.
+
+**Acceptance criteria**
+
+- [ ] A `verify:locales` npm script compares all ten
+      `src/i18n/locales/*.js` files and exits non-zero, naming the file and
+      the offending keys, when key sets or key order differ.
+- [ ] The script also checks that `en.js` has no value that is only an empty
+      string.
+- [ ] `npm run ci` runs the check and CI fails on drift.
+- [ ] `AGENTS.md` and `docs/DEVELOPMENT.md` reference the command.
+- [ ] `npm run ci` passes; version and changelog updated.
+
+### T-004 — Add price history and historical low to app pages
+
+- **Status:** todo
+- **Priority:** P2
+- **Size:** L
+- **Area:** prices
+- **Depends on:** —
+- **Touches:** `src/features/prices/`, `src/core/constants.js`,
+  `src/features/settings/tabs/prices.js`, `src/i18n/locales/`,
+  `vite.config.js`
+
+**Goal.** Show a game's historical low and a price-history chart on
+`/app/<id>` pages next to the regional comparison, using Steam's own
+price-history endpoint where the store region exposes it and a documented
+fallback otherwise.
+
+**Acceptance criteria**
+
+- [ ] The data source, its terms and its rate limits are documented; regions
+      without history show a clear empty state, not an error.
+- [ ] Historical low and a chart render for the selected region and currency;
+      the section is collapsed until expanded and loads lazily.
+- [ ] History is cached in GM (at least 6 h), requests are bounded, and one
+      region failing does not hide the others.
+- [ ] A settings toggle and a cache-clear action exist; the block refreshes
+      after `region:injected` and on SPA navigation.
+- [ ] Strings exist in all ten locales; `npm run ci` passes.
+
+### T-005 — Add wishlist price intelligence, sorting and filters
+
+- **Status:** todo
+- **Priority:** P2
+- **Size:** L
+- **Area:** wishlist
+- **Depends on:** —
+- **Touches:** new `src/features/wishlist/`, `src/main.js`,
+  `src/features/settings/`, `src/i18n/locales/`
+
+**Goal.** Enrich `/wishlist` rows with the current best price across the
+configured regions, the discount, the historical low and owned/ignored state,
+add a summary header (total value and active discounts), then add sorting and
+filters.
+
+**Acceptance criteria**
+
+- [ ] The wishlist is detected through `watchStoreNavigation()` and Steam's
+      own controls keep working.
+- [ ] A summary header shows the total wishlist value and the active discount
+      count for the loaded rows.
+- [ ] Only visible rows are enriched, through the existing price queue and
+      cache; a large wishlist never floods `MAX_PRICE_REQUESTS`.
+- [ ] Sorting by price, discount, name and release date; filters for on sale,
+      price threshold, owned and Early Access; choices persist for the
+      session.
+- [ ] Signed-out visitors get prices without ownership marks.
+- [ ] A settings page section, strings in all ten locales and `npm run ci`
+      pass.
+
+### T-006 — Add filters to store search results
+
+- **Status:** todo
+- **Priority:** P2
+- **Size:** M
+- **Area:** search
+- **Depends on:** —
+- **Touches:** `src/features/search/`, `src/features/settings/`,
+  `src/i18n/locales/`
+
+**Goal.** Add client-side filters to the store search page: review score and
+count, Early Access, price range, tags and owned state.
+
+**Acceptance criteria**
+
+- [ ] Filters combine, show a result count and a Reset that restores every
+      result.
+- [ ] Filtering survives Steam's pagination and infinite scroll and never
+      hides a result that matches.
+- [ ] Filter state persists for the session; no new network requests are
+      added beyond Steam's own search pages.
+- [ ] A settings toggle, strings in all ten locales and `npm run ci` pass.
+
+### T-007 — Highlight owned, wishlisted and ignored games in listings
+
+- **Status:** todo
+- **Priority:** P2
+- **Size:** M
+- **Area:** listings
+- **Depends on:** —
+- **Touches:** new `src/features/listings/`, `src/features/dlc/api.js`,
+  `src/i18n/locales/`, `src/styles/app.css`
+
+**Goal.** Mark game capsules on the store home, search, wishlist and
+recommendations with owned / wishlisted / ignored state, plus a cached
+historical low where available.
+
+**Acceptance criteria**
+
+- [ ] State comes from one cached `dynamicstore/userdata` read per session,
+      reusing the existing ownership parser.
+- [ ] Badges use `sp-` classes, are excluded from content scans and do not
+      shift Steam's capsule layout.
+- [ ] Signed-out visitors and a disabled feature are a clean no-op.
+- [ ] Works through SPA navigation with no per-item requests.
+- [ ] A settings toggle, strings in all ten locales and `npm run ci` pass.
+
+### T-008 — Add bulk DLC selection and “add selected to cart”
+
+- **Status:** todo
+- **Priority:** P2
+- **Size:** M
+- **Area:** dlc
+- **Depends on:** —
+- **Touches:** `src/features/dlc/`, `src/features/settings/tabs/dlc.js`,
+  `src/i18n/locales/`
+
+**Goal.** Add per-add-on checkboxes, “select all missing” and “add selected
+to cart” to the add-on block, using the live session.
+
+**Acceptance criteria**
+
+- [ ] Owned, free and coming-soon add-ons are excluded from selection, with
+      the reason shown on the row.
+- [ ] A confirmation precedes every POST; requests are sequential and
+      bounded, and partial failures are reported per add-on.
+- [ ] Signed-out visitors see no selection UI; the selection resets after
+      success.
+- [ ] No session or CSRF token is logged or persisted.
+- [ ] A settings toggle, strings in all ten locales and `npm run ci` pass.
+
+### T-009 — Add a ratings and playtime panel to app pages
+
+- **Status:** todo
+- **Priority:** P2
+- **Size:** M
+- **Area:** app metadata
+- **Depends on:** —
+- **Touches:** new `src/features/ratings/`, `vite.config.js`,
+  `src/i18n/locales/`, `src/styles/app.css`
+
+**Goal.** Add a compact panel with Metacritic critic/user scores, OpenCritic,
+HowLongToBeat times and SteamPeek/VaporLens links on store app pages.
+
+**Acceptance criteria**
+
+- [ ] Each source is optional; a missing or failed source degrades to a link
+      and never blocks the panel.
+- [ ] Requests go through `GM_xmlhttpRequest`, every `@connect` is added
+      deliberately, and results are cached (at least 24 h).
+- [ ] The panel can sit in the sidebar or below the buy options; a settings
+      toggle controls it.
+- [ ] Strings exist in all ten locales; `npm run ci` passes.
+
+### T-010 — Add market sorting, filtering and listing stats
+
+- **Status:** todo
+- **Priority:** P2
+- **Size:** M
+- **Area:** market
+- **Depends on:** —
+- **Touches:** new `src/features/market/`, `src/features/settings/`,
+  `src/i18n/locales/`
+
+**Goal.** On the market home, search and listing pages: sort and filter rows,
+show the lowest price and copies sold in the last day, and optionally hide
+your own active listings.
+
+**Acceptance criteria**
+
+- [ ] Sorting and filtering run client-side over Steam's rendered rows.
+- [ ] Sold-last-day and lowest-price data is cached and failure-tolerant.
+- [ ] Hiding active listings hides rows only; Steam pagination stays intact.
+- [ ] A settings page section, strings in all ten locales and `npm run ci`
+      pass.
+
+### T-011 — Add inventory value, sorting and quick sell
+
+- **Status:** todo
+- **Priority:** P2
+- **Size:** L
+- **Area:** inventory
+- **Depends on:** —
+- **Touches:** new `src/features/inventory/`, `src/features/settings/`,
+  `src/i18n/locales/`
+
+**Goal.** Show the market value of the whole inventory, sort and filter items
+by value, name and quantity, and offer a confirmed quick-sell action.
+
+**Acceptance criteria**
+
+- [ ] Values are cached with a documented TTL; no inventory data leaves the
+      browser.
+- [ ] Quick sell requires explicit confirmation and reports each item's
+      success or failure.
+- [ ] Works with paginated inventories and does not break Steam's own
+      filters.
+- [ ] A settings page section, strings in all ten locales and `npm run ci`
+      pass.
+
+### T-012 — Extend price comparison to bundle and package pages
+
+- **Status:** todo
+- **Priority:** P2
+- **Size:** M
+- **Area:** prices
+- **Depends on:** —
+- **Touches:** `src/features/prices/`, `src/features/links/template.js`,
+  `src/utils/gameAnchors.js`, `src/i18n/locales/`
+
+**Goal.** The price, link and add-on blocks currently mount only on
+`/app/<id>`. Extend the regional comparison block to `/bundle/<id>` and
+`/sub/<id>` pages.
+
+**Acceptance criteria**
+
+- [ ] Bundle and package ids are parsed correctly and `appdetails` requests
+      use the right parameters for each page type.
+- [ ] Savings are computed per bundle/package; free and unavailable items are
+      handled without an empty table.
+- [ ] Anchors reuse `gameAnchors`, and the block refreshes on navigation and
+      `region:injected` like the app-page block.
+- [ ] A settings toggle, strings in all ten locales and `npm run ci` pass.
+
+### T-031 — Show the historical low for every compared region
+
+- **Status:** todo
+- **Priority:** P2
+- **Size:** M
+- **Area:** prices
+- **Depends on:** T-004
+- **Touches:** `src/features/prices/ui.js`, `src/features/prices/cache.js`,
+  `src/features/prices/api.js`, `src/features/settings/tabs/prices.js`,
+  `src/i18n/locales/`
+
+**Goal.** Add each compared region's lowest recorded price to the price
+table, next to the current price.
+
+**Context.** T-004 adds a history view for one selected region; SteamDB
+shows the lowest recorded price directly on the product page. A user
+comparing regions needs to know whether today's price is actually a good one
+in that region, not only the current amount.
+
+**Current state.** `src/features/prices/ui.js` renders rows built by
+`normalizeOverview()` from the current `price_overview` (final, initial,
+discount); `api.js` fetches only current prices; `cache.js` stores them for
+one hour. No historical data, source or cache exists.
+
+**Approach.** Reuse the history source selected for T-004, store it under a
+separate cache key, and render the low as a secondary row value with a
+"lowest recorded" label. Load it lazily with the history request, not for
+every price refresh.
+
+**Scope / non-goals.** No chart inside the table (T-004), no wishlist
+integration (T-005), no SteamDB scraping.
+
+**Risks.** Source terms and rate limits, region/currency mismatches, stale
+lows shown as current, extra table width on the sidebar placement.
+
+**Plan.** Not written yet; fill it before implementation
+([AGENTS.md § Planning before implementation](AGENTS.md#planning-before-implementation)).
+
+**Acceptance criteria**
+
+- [ ] Every row for a region with history data shows a clearly labelled
+      lowest recorded price; regions without data show a dash.
+- [ ] No history request fires until the comparison block is expanded.
+- [ ] One region failing leaves the other rows and the current prices intact.
+- [ ] History has its own TTL and a clear-cache action.
+- [ ] Strings exist in all ten locales; `npm run ci` passes.
+
+### T-032 — Add peak players, last update and rating to app stats
+
+- **Status:** todo
+- **Priority:** P2
+- **Size:** M
+- **Area:** app metadata
+- **Depends on:** —
+- **Touches:** new `src/features/appmeta/`, `src/features/settings/`,
+  `src/styles/app.css`, `src/i18n/locales/`
+
+**Goal.** Extend the app-page stats with peak concurrent players, the last
+update date and a SteamDB-style rating (plus owners/followers if a permitted
+source exists).
+
+**Context.** SteamDB surfaces lowest price, current and peak players, last
+update and its own rating on product pages. T-016 covers only the live
+current-player count; nothing shows peak, update recency or an aggregate
+rating.
+
+**Current state.** No `appmeta` module exists. Current-player data is only
+planned in T-016. Review text selectors exist in
+`src/translation/targets/game-reviews.js`, but no review counts are parsed
+for a rating.
+
+**Approach.** Reuse T-016's request path for players, read the review summary
+the page already renders for the rating, and take the update date from
+appdetails/news where available. When a value is not obtainable without
+scraping, show a SteamDB link and a dash instead of inventing data.
+
+**Scope / non-goals.** No price history (T-004), no Metacritic/OpenCritic/
+HowLongToBeat panel (T-009), no third-party scraping without documented
+terms.
+
+**Risks.** Source terms, ambiguity of a derived rating, stale values,
+review-payload changes, sidebar width.
+
+**Plan.** Not written yet; fill it before implementation
+([AGENTS.md § Planning before implementation](AGENTS.md#planning-before-implementation)).
+
+**Acceptance criteria**
+
+- [ ] Peak players, last update date and rating render with their timestamp
+      or data source; unavailable values degrade to a link or a dash.
+- [ ] Values are cached per app and refreshed without blocking the page.
+- [ ] Signed-out visitors see the public stats that do not require a session.
+- [ ] Each value has a settings toggle and works at sidebar width.
+- [ ] Strings exist in all ten locales; `npm run ci` passes.
+
+### T-033 — Add contextual SteamDB links beyond app pages
+
+- **Status:** todo
+- **Priority:** P2
+- **Size:** M
+- **Area:** links
+- **Depends on:** —
+- **Touches:** `src/features/links/`, new per-surface helpers,
+  `src/features/settings/tabs/links.js`, `src/i18n/locales/`
+
+**Goal.** Extend the external-link layer to profiles, market listings,
+inventory items, badges, developer/publisher names, bundles/packages and the
+licenses page.
+
+**Context.** SteamDB's defining feature is SteamDB links across most store and
+community pages. Our links block is gated to `/app/<id>`, so profiles, market,
+inventory and package pages have no quick link at all.
+
+**Current state.** `src/features/links/index.js:20` returns early unless
+`isGamePageUrl()` matches; `src/features/links/template.js` resolves only
+`{name}` and `{appid}`; no community, market or inventory feature module
+exists. SteamDB is already one of the three default links in
+`DEFAULT_LINKS`.
+
+**Approach.** Add a small per-surface context resolver (steamid, market hash
+name, package id, bundle id, developer/publisher name) and an anchor registry
+that reuses the existing chip renderer and styles. Keep links
+user-configurable through the current links editor.
+
+**Scope / non-goals.** Links only; no embedded SteamDB data, no new
+`@match`, no automatic profile or market actions.
+
+**Risks.** Steam DOM churn on community pages, URL encoding of market hash
+names, own-UI scan exclusion, links rendered without a valid context.
+
+**Plan.** Not written yet; fill it before implementation
+([AGENTS.md § Planning before implementation](AGENTS.md#planning-before-implementation)).
+
+**Acceptance criteria**
+
+- [ ] A SteamDB link renders on each listed surface when the surface exposes
+      the required context; otherwise nothing renders.
+- [ ] Developer, publisher, package, bundle and profile URLs resolve
+      correctly and stay user-editable.
+- [ ] Links survive SPA navigation and never appear inside our own UI.
+- [ ] No new `@match` or permission is added.
+- [ ] Strings exist in all ten locales; `npm run ci` passes.
+
+### T-013 — Add wishlist export and bulk cart actions
+
+- **Status:** todo
+- **Priority:** P3
+- **Size:** M
+- **Area:** wishlist
+- **Depends on:** T-005
+- **Touches:** `src/features/wishlist/`, `src/i18n/locales/`
+
+**Goal.** Export the wishlist as JSON/CSV (appid, name, price, discount, date
+added) and bulk add to cart or remove, using the live session.
+
+**Acceptance criteria**
+
+- [ ] Export covers every page of the wishlist and downloads a valid file.
+- [ ] Bulk actions require confirmation, run through the bounded queue, and
+      report per-item results.
+- [ ] Everything stays client-side; no wishlist data is uploaded anywhere.
+- [ ] Strings exist in all ten locales; `npm run ci` passes.
+
+### T-014 — Add per-game user notes
+
+- **Status:** todo
+- **Priority:** P3
+- **Size:** S
+- **Area:** notes
+- **Depends on:** —
+- **Touches:** new `src/features/notes/`, `src/core/constants.js`,
+  `src/features/settings/tabs/backup.js`, `src/i18n/locales/`
+
+**Goal.** Let the user store a local note per appid and show it on the app
+page and wishlist row.
+
+**Acceptance criteria**
+
+- [ ] Notes can be created, edited and deleted, autosave to GM storage and
+      survive reloads.
+- [ ] Rendering escapes user text; no note is ever sent over the network.
+- [ ] Notes are included in the settings backup export/import.
+- [ ] Strings exist in all ten locales; `npm run ci` passes.
+
+### T-015 — Add opt-in automatic age-gate skip
+
+- **Status:** todo
+- **Priority:** P3
+- **Size:** S
+- **Area:** age check
+- **Depends on:** —
+- **Touches:** new `src/features/agecheck/`, `src/main.js`,
+  `src/features/settings/`, `src/i18n/locales/`
+
+**Goal.** Let the user skip Steam's age gate automatically on age-check
+pages.
+
+**Acceptance criteria**
+
+- [ ] Only Steam age-check pages are affected; the feature is off by default
+      and described in settings.
+- [ ] It sets the same client state a manual confirmation would, makes one
+      attempt and then leaves the page usable.
+- [ ] Region-lock bypass behaviour is unchanged.
+- [ ] Strings exist in all ten locales; `npm run ci` passes.
+
+### T-016 — Add player count and release countdown to app pages
+
+- **Status:** todo
+- **Priority:** P3
+- **Size:** S
+- **Area:** app metadata
+- **Depends on:** —
+- **Touches:** new `src/features/appmeta/`, `src/features/settings/`,
+  `src/i18n/locales/`
+
+**Goal.** Show the live current-player count and, for unreleased games, a
+release countdown on app pages.
+
+**Acceptance criteria**
+
+- [ ] The count comes from a same-origin endpoint, is cached for at most five
+      minutes and is hidden when unavailable.
+- [ ] The countdown updates without a full reload and hides after release.
+- [ ] Refresh happens on tab visibility without polling in the background.
+- [ ] Settings and ten locales are wired; `npm run ci` passes.
+
+### T-017 — Show purchase date, family sharing and owned-elsewhere state
+
+- **Status:** todo
+- **Priority:** P3
+- **Size:** M
+- **Area:** app metadata
+- **Depends on:** T-007
+- **Touches:** new `src/features/appmeta/`, `src/features/dlc/api.js`,
+  `src/i18n/locales/`
+
+**Goal.** On app pages, show the purchase date for owned games, a
+family-sharing notice and “owned elsewhere” indicators.
+
+**Acceptance criteria**
+
+- [ ] Data comes from the live session and `dynamicstore`; signed-out
+      visitors see nothing and no error.
+- [ ] Results are cached per app for the session and never produce a false
+      positive.
+- [ ] Each indicator is independently toggleable in settings.
+- [ ] Strings exist in all ten locales; `npm run ci` passes.
+
+### T-018 — Add media enhancements for screenshots and videos
+
+- **Status:** todo
+- **Priority:** P3
+- **Size:** M
+- **Area:** media
+- **Depends on:** —
+- **Touches:** `src/ui/viewer.js`, new `src/features/media/`,
+  `src/features/settings/`, `src/i18n/locales/`
+
+**Goal.** Open Steam screenshots in the existing fullscreen viewer, expand
+embedded media in place, prevent videos from pausing on tab switch and
+deduplicate repeated screenshots.
+
+**Acceptance criteria**
+
+- [ ] The viewer keeps its keyboard, zoom, pan and gallery behaviour and
+      never regresses click/drag handling.
+- [ ] Each enhancement has its own toggle and works on app and community
+      pages.
+- [ ] Steam's own media controls and layout keep working when a toggle is
+      off.
+- [ ] Strings exist in all ten locales; `npm run ci` passes.
+
+### T-019 — Add achievement and badge progress to app pages
+
+- **Status:** todo
+- **Priority:** P3
+- **Size:** M
+- **Area:** app metadata
+- **Depends on:** —
+- **Touches:** new `src/features/progress/`, `src/features/settings/`,
+  `src/i18n/locales/`
+
+**Goal.** Show an achievement completion bar and badge progress for owned
+games on app pages.
+
+**Acceptance criteria**
+
+- [ ] Data comes from the live session, is cached, and signed-out visitors
+      get a no-op.
+- [ ] The bar is compact, readable at sidebar width, and uses design tokens.
+- [ ] Each indicator can be disabled separately.
+- [ ] Strings exist in all ten locales; `npm run ci` passes.
+
+### T-020 — Add profile links, badges and custom backgrounds
+
+- **Status:** todo
+- **Priority:** P3
+- **Size:** L
+- **Area:** profile
+- **Depends on:** —
+- **Touches:** new `src/features/profile/`, `src/styles/app.css`,
+  `src/i18n/locales/`
+
+**Goal.** Add extra profile links (SteamID, wishlist), supporter badges, a
+Twitch showcase and a local-only custom or pinned profile background.
+
+**Acceptance criteria**
+
+- [ ] Links point at the correct profile sections and work for other users'
+      profiles.
+- [ ] A custom background is stored locally, never uploaded, and can be
+      removed in one action.
+- [ ] The profile stays readable with Steam's own theme and responsive width;
+      the Twitch showcase opens streams externally and never autoplays.
+- [ ] Strings exist in all ten locales; `npm run ci` passes.
+
+### T-021 — Add achievement, badge and review sorting tools
+
+- **Status:** todo
+- **Priority:** P3
+- **Size:** M
+- **Area:** community
+- **Depends on:** —
+- **Touches:** new `src/features/community/`, `src/features/settings/`,
+  `src/i18n/locales/`
+
+**Goal.** Sort achievements on profile stats, reveal hidden achievements,
+sort and filter badges, sort reviews and preserve review filters.
+
+**Acceptance criteria**
+
+- [ ] Sorting and filtering run client-side and are reversible.
+- [ ] Hidden achievements are revealed only when their data is present in the
+      page payload.
+- [ ] Saved review filters restore on the next visit.
+- [ ] Each tool has its own setting; ten locales and `npm run ci` pass.
+
+### T-022 — Add community comment and page quality-of-life tools
+
+- **Status:** todo
+- **Priority:** P3
+- **Size:** M
+- **Area:** community
+- **Depends on:** —
+- **Touches:** new `src/features/community/`, `src/styles/app.css`,
+  `src/i18n/locales/`
+
+**Goal.** Hide spam comments, confirm comment deletion, open a default
+community tab, keep the Steam Subscriber Agreement checkbox state,
+add card-exchange links and favorite emoticons.
+
+**Acceptance criteria**
+
+- [ ] Every tool is an independent settings toggle and is off unless it
+      changes nothing destructive.
+- [ ] Hiding comments never deletes data; deletion still requires a
+      confirmation and performs Steam's own action.
+- [ ] Works in profile, hub and shared-file comment threads.
+- [ ] Strings exist in all ten locales; `npm run ci` passes.
+
+### T-023 — Add friends and groups sorting tools
+
+- **Status:** todo
+- **Priority:** P3
+- **Size:** M
+- **Area:** community
+- **Depends on:** —
+- **Touches:** new `src/features/community/`, `src/i18n/locales/`
+
+**Goal.** Sort friends and groups, append nicknames, add a group-management
+shortcut and invite selected friends to a group.
+
+**Acceptance criteria**
+
+- [ ] Sorting is client-side and does not break Steam's own friend filters.
+- [ ] Nicknames render as escaped text next to the Steam name.
+- [ ] Group actions require an explicit selection and confirmation; no bulk
+      invite fires automatically.
+- [ ] Strings exist in all ten locales; `npm run ci` passes.
+
+### T-024 — Add workshop, guide, games-list and booster tools
+
+- **Status:** todo
+- **Priority:** P3
+- **Size:** M
+- **Area:** community
+- **Depends on:** —
+- **Touches:** new `src/features/community/`, `src/i18n/locales/`
+
+**Goal.** Sort workshop collections, remove the guide language filter, add
+summary statistics to the community games list and a helper for the booster
+pack creator.
+
+**Acceptance criteria**
+
+- [ ] Each tool detects its own page and does nothing elsewhere.
+- [ ] Workshop ordering is restored when the tool is disabled.
+- [ ] Steam's own filters and pagination keep working.
+- [ ] The booster helper only reads the page and never creates packs
+      automatically.
+- [ ] Strings exist in all ten locales; `npm run ci` passes.
+
+### T-025 — Add trade offer item counter and shortcuts
+
+- **Status:** todo
+- **Priority:** P3
+- **Size:** S
+- **Area:** community
+- **Depends on:** —
+- **Touches:** new `src/features/community/`, `src/i18n/locales/`
+
+**Goal.** Count offered and requested items (including stacks) and add a link
+to the user's own trade offers.
+
+**Acceptance criteria**
+
+- [ ] Counts are accurate for single items and stacks on both sides.
+- [ ] The link resolves to the correct trade-offer page.
+- [ ] No trade action is automated; nothing is accepted or declined.
+- [ ] Strings exist in all ten locales; `npm run ci` passes.
+
+### T-026 — Add bulk product-key registration
+
+- **Status:** todo
+- **Priority:** P3
+- **Size:** M
+- **Area:** account
+- **Depends on:** —
+- **Touches:** new `src/features/keys/`, `src/i18n/locales/`
+
+**Goal.** Let the user paste several product keys and register them one by
+one with progress and per-key results.
+
+**Acceptance criteria**
+
+- [ ] Registration starts only from an explicit user action.
+- [ ] Keys are never logged, stored or sent anywhere except Steam's own
+      activation endpoint.
+- [ ] Requests run one at a time; each key reports success, duplicate,
+      invalid or region error, with a retry for transient failures.
+- [ ] Strings exist in all ten locales; `npm run ci` passes.
+
+### T-027 — Add account, wallet, license and Points Shop extras
+
+- **Status:** todo
+- **Priority:** P3
+- **Size:** M
+- **Area:** account
+- **Depends on:** —
+- **Touches:** new `src/features/account/`, `src/i18n/locales/`
+
+**Goal.** Add useful account links, custom wallet/gift-card amounts, a
+licenses summary and a Points Shop background preview.
+
+**Acceptance criteria**
+
+- [ ] Each extra is independent and can be disabled in settings.
+- [ ] No purchase or redemption is automated; summaries are read-only.
+- [ ] Links resolve to the correct Steam pages for the signed-in account.
+- [ ] Strings exist in all ten locales; `npm run ci` passes.
+
+### T-028 — Extend block hiding to the store home page
+
+- **Status:** todo
+- **Priority:** P3
+- **Size:** M
+- **Area:** gamepage / storefront
+- **Depends on:** —
+- **Touches:** `src/features/gamepage/`, `src/features/settings/tabs/`,
+  `src/i18n/locales/`
+
+**Goal.** The existing hideable-block system covers store app pages only.
+Collect the store home sections from a live page and add per-section hiding.
+
+**Acceptance criteria**
+
+- [ ] Section selectors are collected from a live home page and tolerate
+      Steam re-renders.
+- [ ] Hiding is CSS-driven through the existing style element, with one
+      toggle per section and nothing hidden by default.
+- [ ] Navigation and layout stay intact when every section is visible.
+- [ ] Strings exist in all ten locales; `npm run ci` passes.
+
+### T-029 — Evaluate and add IsThereAnyDeal waitlist/collection integration
+
+- **Status:** todo
+- **Priority:** P3
+- **Size:** L
+- **Area:** prices
+- **Depends on:** T-004, T-005
+- **Touches:** new `src/features/itad/`, `vite.config.js`,
+  `src/features/settings/`, `src/i18n/locales/`
+
+**Goal.** Show ITAD waitlist/collection state on store pages and let the user
+add or remove games, if a supported authentication path exists that does not
+require shipping a shared API key.
+
+**Acceptance criteria**
+
+- [ ] The authentication/API approach is documented and approved first; no
+      shared key, password or cookie is bundled or logged.
+- [ ] Any token is stored in GM storage, revocable in one action, and never
+      included in backups.
+- [ ] Network failures degrade to the current behaviour with no broken UI.
+- [ ] Sync is explicit; nothing is added or removed without user action.
+- [ ] Strings exist in all ten locales; `npm run ci` passes.
+
+### T-030 — Add cart price context and history links
+
+- **Status:** todo
+- **Priority:** P3
+- **Size:** M
+- **Area:** cart
+- **Depends on:** T-004
+- **Touches:** new `src/features/cart/`, `src/features/prices/`,
+  `src/i18n/locales/`
+
+**Goal.** On the cart page, add a history link per item, per-item discount
+context and a cart total in the configured display currency.
+
+**Acceptance criteria**
+
+- [ ] The cart is detected on the store and keeps Steam's own totals and
+      checkout controls untouched.
+- [ ] Per-item history links use the same source chosen for `T-004`; missing
+      history degrades to a plain link.
+- [ ] The converted total is clearly marked as approximate and never replaces
+      Steam's own total.
+- [ ] No purchase or checkout action is automated.
+- [ ] Strings exist in all ten locales; `npm run ci` passes.
+
+### T-034 — Show market prices on other users' inventories
+
+- **Status:** todo
+- **Priority:** P3
+- **Size:** M
+- **Area:** inventory
+- **Depends on:** T-011
+- **Touches:** new `src/features/inventory/`, `src/i18n/locales/`
+
+**Goal.** On `/inventory/<steamid>/<appid>/`, show each item's market price
+and the inventory total without offering any actions.
+
+**Context.** SteamDB shows market prices inside other users' inventories.
+T-011 covers your own inventory value and quick sell; viewing someone else's
+inventory has no price context at all.
+
+**Current state.** No inventory module exists. The ownership read in
+`src/features/dlc/api.js` uses `dynamicstore/userdata`; asset ids and market
+hash names are not parsed anywhere. `src/ui/viewer.js` exists for images but
+is unrelated.
+
+**Approach.** Parse the rendered inventory rows, map each item to its market
+hash name, and fetch price overviews through a bounded queue with a cache.
+Render a per-item price and a total in the header. Read-only.
+
+**Scope / non-goals.** No selling or trading on other users' inventories, no
+own-inventory actions (T-011), no private inventories.
+
+**Risks.** Hundreds of items hitting rate limits, private or empty
+inventories, market hash-name encoding, DOM churn while scrolling.
+
+**Plan.** Not written yet; fill it before implementation
+([AGENTS.md § Planning before implementation](AGENTS.md#planning-before-implementation)).
+
+**Acceptance criteria**
+
+- [ ] Visible items show a market price and the page shows an inventory
+      total; private inventories are left untouched.
+- [ ] Requests are capped and cached, and scrolling loads prices
+      progressively.
+- [ ] No action button is added on another user's inventory.
+- [ ] A settings toggle controls the feature; `npm run ci` passes.
+- [ ] Strings exist in all ten locales.
+
+### T-035 — Pre-check the Steam Subscriber Agreement on action pages
+
+- **Status:** todo
+- **Priority:** P3
+- **Size:** S
+- **Area:** account / community
+- **Depends on:** T-022
+- **Touches:** new shared helper, new market/inventory/key modules,
+  `src/i18n/locales/`
+
+**Goal.** Remember the user's prior acceptance and pre-check the Steam
+Subscriber Agreement checkbox on market, inventory and key-activation pages,
+without ever submitting the form.
+
+**Context.** SteamDB automatically accepts the SSA on market, inventory and
+key pages. T-022 only preserves the checkbox state on community pages; the
+purchase-adjacent pages remain manual.
+
+**Current state.** No market, inventory or key feature module exists. T-022
+plans the community checkbox state and is not implemented yet.
+
+**Approach.** Detect the SSA checkbox on each supported page, persist the
+user's own previous choice locally, and pre-check the box on later visits.
+Submission stays with the user; no POST is made by the feature.
+
+**Scope / non-goals.** No auto-accept of other legal dialogs, no purchase or
+activation automation, no acceptance on the user's behalf without a prior
+explicit choice.
+
+**Risks.** Consent UX, Steam markup changes, the checkbox state must remain
+visible and reversible.
+
+**Plan.** Not written yet; fill it before implementation
+([AGENTS.md § Planning before implementation](AGENTS.md#planning-before-implementation)).
+
+**Acceptance criteria**
+
+- [ ] The checkbox is pre-checked only after the user has accepted it once
+      and the feature is enabled; it is off by default.
+- [ ] The feature never submits the form or performs the action.
+- [ ] Works on market, inventory and key-activation pages; other dialogs are
+      untouched.
+- [ ] Strings exist in all ten locales; `npm run ci` passes.
+
+### T-036 — Remove the “You are leaving Steam” warning
+
+- **Status:** todo
+- **Priority:** P3
+- **Size:** S
+- **Area:** links
+- **Depends on:** —
+- **Touches:** `src/features/links/`, `src/features/settings/tabs/links.js`,
+  `src/i18n/locales/`
+
+**Goal.** Opt-in direct navigation for external links without Steam's
+“You are leaving Steam” confirmation page.
+
+**Context.** SteamDB removes Steam's external-link filter. Our own link chips
+and Steam's native external links still route through the warning, adding a
+click for every destination.
+
+**Current state.** No click interception exists; `src/features/links/` only
+builds and renders URLs. Link templates reject non-http(s) destinations.
+
+**Approach.** Intercept clicks on the confirmation control, verify the
+destination is unchanged and http(s), then navigate. Never rewrite or proxy
+the URL; show the real destination in the link title.
+
+**Scope / non-goals.** Only Steam's external-link warning; no other safety
+prompts, no destination rewriting.
+
+**Risks.** Phishing safety, Steam markup changes, accidentally treating an
+in-page link as external.
+
+**Plan.** Not written yet; fill it before implementation
+([AGENTS.md § Planning before implementation](AGENTS.md#planning-before-implementation)).
+
+**Acceptance criteria**
+
+- [ ] The feature is off by default and clearly described as removing a
+      safety warning.
+- [ ] Only http(s) destinations navigate directly; other schemes keep
+      Steam's handling.
+- [ ] The destination is never modified and remains visible in the link.
+- [ ] Strings exist in all ten locales; `npm run ci` passes.
+
+### T-037 — Group achievements by update and DLC
+
+- **Status:** todo
+- **Priority:** P3
+- **Size:** M
+- **Area:** community
+- **Depends on:** T-021
+- **Touches:** new `src/features/community/`, `src/i18n/locales/`
+
+**Goal.** Group achievements on the achievements page by the update or DLC
+that introduced them.
+
+**Context.** SteamDB reworks the achievements page into update/DLC groups.
+T-021 only plans sorting and revealing hidden achievements, leaving one long
+flat list.
+
+**Current state.** No community feature module exists. Achievement metadata
+is only available from the page payload; T-021 plans to read it for sorting
+but does not define grouping.
+
+**Approach.** Parse the achievement metadata already present in the page,
+build collapsible groups with a heading per update/DLC, and keep Steam's own
+search and filters working.
+
+**Scope / non-goals.** No extra requests, no unlocking or editing
+achievements, no change when the page does not expose grouping data.
+
+**Risks.** Payload shape changes, achievements without update metadata,
+performance on large libraries.
+
+**Plan.** Not written yet; fill it before implementation
+([AGENTS.md § Planning before implementation](AGENTS.md#planning-before-implementation)).
+
+**Acceptance criteria**
+
+- [ ] Achievements are grouped under the correct update/DLC headings.
+- [ ] Ungroupable achievements fall back to an “Other” group, never disappear.
+- [ ] Groups collapse and expand, and the original order is restorable.
+- [ ] Steam's search/filter controls keep working.
+- [ ] Strings exist in all ten locales; `npm run ci` passes.
+
+### T-038 — Center the store layout on large displays
+
+- **Status:** todo
+- **Priority:** P3
+- **Size:** S
+- **Area:** styles
+- **Depends on:** —
+- **Touches:** `src/styles/app.css`, `src/features/gamepage/`
+
+**Goal.** Fix Steam's off-centre store container on wide screens.
+
+**Context.** SteamDB explicitly corrects this Valve layout bug. On very wide
+displays the store content can sit left of centre, which makes every injected
+block look misaligned as well.
+
+**Current state.** `src/styles/app.css` contains only styles for our own
+components; no page layout overrides exist. Selectors must be collected from
+a live store page before changing anything.
+
+**Approach.** Inspect the live store container at several widths, then add a
+narrow, breakpoint-gated rule that centres only the store page container.
+Keep the rule page-scoped so community pages are untouched.
+
+**Scope / non-goals.** No visual redesign, no community layout changes, no
+effect below the breakpoint where Steam is already centred.
+
+**Risks.** Steam container renames, responsive regressions, horizontal
+scrollbars, interfering with Steam's own media queries.
+
+**Plan.** Not written yet; fill it before implementation
+([AGENTS.md § Planning before implementation](AGENTS.md#planning-before-implementation)).
+
+**Acceptance criteria**
+
+- [ ] Content is centred at 1920 px and wider; 1280 px and narrower are
+      unchanged.
+- [ ] No horizontal scrolling appears at any tested width.
+- [ ] Community pages and the injected blocks keep their layout.
+- [ ] `npm run ci` passes.
+
+### T-039 — Integrate with steamdb.info ownership marks and actions
+
+- **Status:** todo
+- **Priority:** P3
+- **Size:** L
+- **Area:** integration
+- **Depends on:** T-007
+- **Touches:** `vite.config.js` (`@match`), new `src/features/steamdb/`,
+  `src/features/settings/`, `src/i18n/locales/`
+
+**Goal.** Mark owned, wishlisted and in-cart apps/packages on steamdb.info,
+and offer wishlist/follow/ignore actions there, if SteamDB's terms allow it.
+
+**Context.** The SteamDB extension enhances steamdb.info with data read from
+the Steam store. Our userscript already has an ownership parser and
+wishlist/follow/ignore POST logic for region-bypassed pages, so the same
+information could be shown on SteamDB pages.
+
+**Current state.** No `steamdb.info` `@match` exists. `src/features/dlc/api.js`
+reads `dynamicstore/userdata`; `src/features/region/queue.js` parses the live
+session and posts wishlist/follow/ignore actions.
+
+**Approach.** Research SteamDB's terms and the Chrome/Firefox permission
+impact first, then decide whether to add the match. If approved, reuse the
+ownership/session helpers, mark apps and packages on SteamDB pages, and make
+each action explicit.
+
+**Scope / non-goals.** No scraping SteamDB data back into Steam, no
+credentials, no automatic actions, no permission expansion beyond the
+SteamDB host.
+
+**Risks.** Third-party terms of service, cross-site permissions, session
+actions on a third-party domain, maintenance against SteamDB markup.
+
+**Plan.** Not written yet; fill it before implementation
+([AGENTS.md § Planning before implementation](AGENTS.md#planning-before-implementation)).
+
+**Acceptance criteria**
+
+- [ ] A written decision on feasibility and terms exists before code; if the
+      answer is no, the task is closed with the reason.
+- [ ] If implemented, owned/wishlisted/in-cart marks are correct and every
+      action is explicit and reversible.
+- [ ] No permission is added beyond `steamdb.info`; no Steam data is uploaded.
+- [ ] The feature can be disabled; strings exist in all ten locales.
+- [ ] `npm run ci` passes.
+
+### T-040 — Support trade offer URL item prefill
+
+- **Status:** todo
+- **Priority:** P3
+- **Size:** M
+- **Area:** community
+- **Depends on:** —
+- **Touches:** new `src/features/community/`, `src/i18n/locales/`
+
+**Goal.** Parse `for_item` and `my_item` query parameters on
+`/tradeoffer/new/` and add the referenced items to the trade window.
+
+**Context.** SteamDB supports Steam trade-offer URL parameters so a link can
+open a trade with items already selected. Steam Plus has no trade-offer
+surface.
+
+**Current state.** No trade-offer module exists. The live session is parsed
+in `src/features/region/queue.js`; asset ids are not handled anywhere. The
+parameter format is `appid_contextid_assetid`, and several parameters may be
+present.
+
+**Approach.** Parse and validate the parameters, load the sender's inventory
+through the live session, and add matching items using Steam's own trade
+window controls. Invalid, private or unowned ids are skipped with a notice.
+
+**Scope / non-goals.** No accepting, declining or sending a trade; no
+automatic confirmation; no persistence of asset ids.
+
+**Risks.** Session and asset-id handling, Steam trade UI changes, malicious
+links pointing at unexpected items (show exactly what was added), no logging
+of private asset data.
+
+**Plan.** Not written yet; fill it before implementation
+([AGENTS.md § Planning before implementation](AGENTS.md#planning-before-implementation)).
+
+**Acceptance criteria**
+
+- [ ] Both parameters are parsed, multiple items are supported, and valid
+      items appear in the correct trade side.
+- [ ] Invalid, private or unauthorized ids are ignored with a visible notice.
+- [ ] Nothing is accepted, declined or sent automatically.
+- [ ] Asset ids and session data are not logged or persisted.
+- [ ] Strings exist in all ten locales; `npm run ci` passes.
+
+### T-041 — Highlight free packages and temporary free promotions
+
+- **Status:** todo
+- **Priority:** P3
+- **Size:** M
+- **Area:** prices / listings
+- **Depends on:** T-007
+- **Touches:** `src/features/prices/`, new listing badge helper,
+  `src/i18n/locales/`
+
+**Goal.** Badge apps and packages that are genuinely free to keep or
+temporarily 100% off.
+
+**Context.** SteamDB has a free-packages feature that surfaces giveaways and
+temporary free promotions. Steam Plus only renders the current price and
+discount, so a 100%-off promotion looks like an ordinary discount.
+
+**Current state.** `src/features/prices/api.js` fetches `price_overview` for
+the selected regions; there is no package-level scan, promotion expiry or
+listing badge layer. Listing badges are only planned in T-007.
+
+**Approach.** Confirm free status from same-origin package/app data, cache it
+with a short TTL, and render a badge on app pages and listing capsules. Show
+the expiry when the source provides one; otherwise label it as “free
+promotion” without guessing a date.
+
+**Scope / non-goals.** No auto-claim, no auto-add to library, no region-lock
+bypass changes, no false “free to keep” claims.
+
+**Risks.** False positives, region-specific promotions, short-lived offers,
+rate limits, Steam changing the package payload.
+
+**Plan.** Not written yet; fill it before implementation
+([AGENTS.md § Planning before implementation](AGENTS.md#planning-before-implementation)).
+
+**Acceptance criteria**
+
+- [ ] Badges appear only for confirmed free or 100%-off items, never from a
+      guess.
+- [ ] Expiry is shown when available; unknown expiry is stated as unknown.
+- [ ] Disabling the feature removes all badges and makes no requests.
+- [ ] Works signed out and through SPA navigation.
+- [ ] Strings exist in all ten locales; `npm run ci` passes.
+
+## Blocked
+
+_No blocked tasks._
+
+## Done
+
+- **T-000** Task backlog introduced — `TODO.md` plus the workflow in
+  `AGENTS.md` — v0.30.6, 2026-11-22.
