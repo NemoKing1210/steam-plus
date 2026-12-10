@@ -9,6 +9,7 @@ export const aboutTab = {
   titleKey: 'tab.about',
   icon: 'info',
   descKey: 'tab.about.desc',
+  group: 'system',
   renderInto(pane) {
     const about = el('div', 'sp-about');
     const hero = el('div', 'sp-about__hero');

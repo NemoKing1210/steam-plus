@@ -1,5 +1,5 @@
 import { SCRIPT_NAME } from '../../../core/constants.js';
-import { getSettings, saveSettings } from '../../../core/settings.js';
+import { getSavedSettings, saveSettings } from '../../../core/settings.js';
 import { emit } from '../../../core/bus.js';
 import { configureLocale, t } from '../../../i18n/index.js';
 import { clearTranslationCache } from '../../../translation/cache.js';
@@ -52,9 +52,9 @@ export function parseBackupPayload(text) {
 }
 
 function applyImportedSettings(patch) {
-  const previousTarget = getSettings().translation.targetLanguage;
+  const previousTarget = getSavedSettings().translation.targetLanguage;
   saveSettings(patch);
-  const next = getSettings();
+  const next = getSavedSettings();
   configureLocale(next.language);
   emit('settings:language', next.language);
   emit('settings:translation');
@@ -84,6 +84,7 @@ export const backupTab = {
   titleKey: 'tab.backup',
   icon: 'backup',
   descKey: 'tab.backup.desc',
+  group: 'system',
   renderInto(pane) {
     const exportSection = createSection({ icon: 'backup', title: t('backup.export') });
     exportSection.appendChild(createHint(t('backup.exportDesc')));
@@ -91,7 +92,7 @@ export const backupTab = {
     exportStatus.setAttribute('aria-live', 'polite');
     exportSection.appendChild(
       createButton(t('backup.download'), () => {
-        const payload = buildBackupPayload(getSettings(), getScriptVersion());
+        const payload = buildBackupPayload(getSavedSettings(), getScriptVersion());
         downloadTextFile('steam-plus-settings.json', JSON.stringify(payload, null, 2));
       }),
     );
@@ -99,7 +100,7 @@ export const backupTab = {
       createButton(
         t('backup.copy'),
         async () => {
-          const payload = buildBackupPayload(getSettings(), getScriptVersion());
+          const payload = buildBackupPayload(getSavedSettings(), getScriptVersion());
           try {
             if (!navigator.clipboard) throw new Error('clipboard unavailable');
             await navigator.clipboard.writeText(JSON.stringify(payload, null, 2));

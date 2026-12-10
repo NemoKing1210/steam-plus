@@ -245,8 +245,9 @@ open and back on close, visible focus, reduced-motion support.
       horizontal scrolling and returns exactly on close; `aria-expanded`
       tracks the state.
 - [ ] Dock width is drag- and keyboard-resizable, clamped to 360–800 px,
-      remembered across reloads; the rail collapses to compact icons below
-      1366 px and the dock goes full-screen below 1136 px.
+      remembered across reloads; the rail collapses to compact icons when the
+      clamped rail is narrower than 470 px, and the dock goes full-screen
+      below 1136 px.
 - [ ] The rail shows grouped pages (Settings / System) with icons and
       tooltips, supports click, arrow keys, Home/End, and remembers the last
       page.

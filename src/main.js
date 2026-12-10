@@ -55,7 +55,7 @@ function attachScanObserver() {
     eachNode(mutations, (mutation) => {
       eachNode(mutation.addedNodes, (node) => {
         if (node.nodeType !== Node.ELEMENT_NODE) return;
-        if (node.closest('.sp-panel-overlay, .sp-confirm-overlay, .sp-toasts, .sp-settings-btn, .sp-prices, .sp-links, .sp-dlc, .sp-viewer-overlay, .sp-region-banner, .sp-region-offer, .sp-region-status, .sp-region-loader, .sp-region-othersite-reload, .sp-search-overlay, .sp-searchbox')) return;
+        if (node.closest('.sp-panel-dock, .sp-confirm-overlay, .sp-toasts, .sp-settings-btn, .sp-prices, .sp-links, .sp-dlc, .sp-viewer-overlay, .sp-region-banner, .sp-region-offer, .sp-region-status, .sp-region-loader, .sp-region-othersite-reload, .sp-search-overlay, .sp-searchbox')) return;
         pendingScanNodes.push(node);
       });
     });

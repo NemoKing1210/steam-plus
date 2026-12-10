@@ -145,6 +145,7 @@ export const cacheTab = {
   titleKey: 'tab.cache',
   icon: 'database',
   descKey: 'tab.cache.desc',
+  group: 'system',
   renderInto(pane) {
     const usageSection = createSection({ icon: 'database', title: t('cache.usage') });
     const meterSlot = el('div', 'sp-cache-meter-slot');
@@ -176,7 +177,7 @@ export const cacheTab = {
     const clearButton = createButton(t('cache.clear'), () => {
       const stats = getTranslationCacheStats();
       clearTranslationCache();
-      const overlay = document.getElementById('sp-panel-overlay');
+      const overlay = document.getElementById('sp-settings-dock');
       const status = overlay?.querySelector('[data-sp-cache-status]');
       if (status) {
         status.textContent = stats.totalCount > 0

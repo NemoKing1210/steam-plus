@@ -22,6 +22,8 @@ export const regionTab = {
   titleKey: 'tab.region',
   icon: 'globe',
   descKey: 'tab.region.desc',
+  livePreview: false,
+  saveReason: 'panel.onSaveReload',
   renderInto(pane, draft) {
     const rg = draft.region;
 

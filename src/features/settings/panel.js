@@ -1,29 +1,101 @@
-import { SCRIPT_NAME, getDefaults } from '../../core/constants.js';
-import { configureLocale } from '../../i18n/index.js';
+import {
+  SCRIPT_NAME,
+  SETTINGS_DOCK_KEY,
+  SETTINGS_PREVIEW_DEBOUNCE_MS,
+  SETTINGS_TAB_KEY,
+  getDefaults,
+} from '../../core/constants.js';
+import { configureLocale, t } from '../../i18n/index.js';
 import { emit } from '../../core/bus.js';
-import { getSettings, saveSettings } from '../../core/settings.js';
+import {
+  beginSettingsPreview,
+  endSettingsPreview,
+  mergeSettingsPatch,
+  onSettingsSaved,
+  saveSettings,
+  setSettingsPreview,
+  snapshotSettings,
+} from '../../core/settings.js';
 import { el } from '../../utils/dom.js';
-import { t } from '../../i18n/index.js';
 import { paintCachePane } from './tabs/cache-pane.js';
 import { clearTranslationCache } from '../../translation/cache.js';
 import { confirmDialog } from './confirm.js';
 import { showToast } from '../../ui/toast.js';
 import { getIconSvg, refreshSegmented } from './controls.js';
-import { lockPageScroll, unlockPageScroll } from '../../utils/scrollLock.js';
-import { isViewerOpen } from '../../ui/viewer.js';
+import {
+  DOCK_DEFAULT,
+  DOCK_MAX,
+  DOCK_MIN,
+  clampDockWidth,
+  dockOffset,
+  isCompactDock,
+  isFullDock,
+} from './dock.js';
+import { applySafePreview, changedSections } from './preview-model.js';
 
-/**
- * Settings panel shell in the style of steam-gamestatus: sticky header with
- * title + close, a home screen listing the settings pages vertically, a
- * scrollable body with a per-page back crumb, and a sticky footer with
- * Reset / Cancel / Save. Pages render into a mutable draft; nothing is
- * persisted until Save.
- */
+const SECTION_EVENTS = {
+  translation: 'settings:translation',
+  gamepage: 'settings:gamepage',
+  prices: 'settings:prices',
+  links: 'settings:links',
+  dlc: 'settings:dlc',
+  region: 'settings:region',
+};
+
 const pages = new Map();
 let activePageId = null;
 let panelOpen = false;
 let draft = null;
-let escapeListenerInstalled = false;
+let baseline = null;
+let lastApplied = null;
+
+let dockRoot = null;
+let panelEl = null;
+let railEl = null;
+let headTitleEl = null;
+let chipsEl = null;
+let statusEl = null;
+let saveButton = null;
+let searchInput = null;
+let searchClear = null;
+
+let previousFocus = null;
+let closeTimer = 0;
+let previewTimer = 0;
+let relabelQueued = false;
+let ownSave = false;
+let unsubscribeSaved = null;
+let dragging = null;
+let resizeRaf = 0;
+
+let wantedWidth = readStoredWidth();
+
+function clone(value) {
+  return JSON.parse(JSON.stringify(value));
+}
+
+function readStored(key, fallback) {
+  try {
+    const value = GM_getValue(key, fallback);
+    return value === undefined ? fallback : value;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeStored(key, value) {
+  try {
+    GM_setValue(key, value);
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+function readStoredWidth() {
+  const value = Number(readStored(SETTINGS_DOCK_KEY, DOCK_DEFAULT));
+  if (!Number.isFinite(value) || value <= 0) return DOCK_DEFAULT;
+  return Math.min(DOCK_MAX, Math.max(DOCK_MIN, Math.round(value)));
+}
 
 export function getScriptVersion() {
   try {
@@ -36,139 +108,534 @@ export function getScriptVersion() {
   return '';
 }
 
-function installEscapeClose() {
-  if (escapeListenerInstalled) return;
-  escapeListenerInstalled = true;
-  document.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || !panelOpen) return;
-    if (activePageId) showHome();
-    else togglePanel(false);
-  });
-}
-
 export function registerPage(page) {
   if (!page?.id || typeof page.renderInto !== 'function') return;
   pages.set(page.id, page);
 }
 
-function buildHomeView() {
-  const home = el('div', 'sp-panel__view sp-panel__home');
-  const list = el('nav', 'sp-panel__nav');
-  list.setAttribute('aria-label', t('menu.settings'));
+function resolveInitialPage() {
+  const stored = readStored(SETTINGS_TAB_KEY, '');
+  if (typeof stored === 'string' && pages.has(stored)) return stored;
+  return pages.keys().next().value || null;
+}
 
-  for (const [id, page] of pages) {
-    const item = el('button', 'sp-panel__nav-item');
-    item.type = 'button';
+function updateTriggerState(open) {
+  const trigger = document.getElementById('sp-settings-btn');
+  if (!trigger) return;
+  trigger.classList.toggle('is-open', open);
+  trigger.setAttribute('aria-expanded', String(open));
+}
 
-    if (page.icon && getIconSvg(page.icon)) {
-      const icon = el('span', 'sp-panel__nav-icon');
-      icon.setAttribute('aria-hidden', 'true');
-      icon.innerHTML = getIconSvg(page.icon);
-      item.appendChild(icon);
+function countLeafChanges(next, prev) {
+  if (Array.isArray(next) || Array.isArray(prev)) {
+    return JSON.stringify(next) === JSON.stringify(prev) ? 0 : 1;
+  }
+  if (next && prev && typeof next === 'object' && typeof prev === 'object') {
+    const keys = new Set([...Object.keys(next), ...Object.keys(prev)]);
+    let count = 0;
+    for (const key of keys) count += countLeafChanges(next[key], prev[key]);
+    return count;
+  }
+  return next === prev ? 0 : 1;
+}
+
+function chip(text, tone) {
+  return el('span', `sp-panel-dock__chip sp-panel-dock__chip--${tone}`, text);
+}
+
+function buildHeader() {
+  const header = el('header', 'sp-panel-dock__header');
+
+  const brand = el('div', 'sp-panel-dock__brand');
+  brand.appendChild(el('span', 'sp-panel__title', SCRIPT_NAME));
+  const version = getScriptVersion();
+  if (version) brand.appendChild(el('span', 'sp-panel__version', `v${version}`));
+
+  const search = el('div', 'sp-panel-dock__search');
+  const searchIcon = el('span', 'sp-panel-dock__search-icon');
+  searchIcon.setAttribute('aria-hidden', 'true');
+  searchIcon.innerHTML = getIconSvg('search');
+  searchInput = document.createElement('input');
+  searchInput.type = 'text';
+  searchInput.className = 'sp-panel-dock__search-input';
+  searchInput.placeholder = t('panel.searchPlaceholder');
+  searchInput.setAttribute('aria-label', t('panel.search'));
+  searchInput.setAttribute('autocomplete', 'off');
+  searchInput.setAttribute('spellcheck', 'false');
+  searchInput.dataset.spSearch = '';
+  searchClear = el('button', 'sp-panel-dock__search-clear', '×');
+  searchClear.type = 'button';
+  searchClear.setAttribute('aria-label', t('panel.searchClear'));
+  searchClear.dataset.spSearchClear = '';
+  searchClear.hidden = true;
+  searchInput.addEventListener('input', () => {
+    searchClear.hidden = !searchInput.value;
+  });
+  search.append(searchIcon, searchInput, searchClear);
+
+  const close = el('button', 'sp-panel__close sp-panel-dock__close', '×');
+  close.type = 'button';
+  close.dataset.sp = 'close';
+  close.setAttribute('aria-label', t('common.close'));
+
+  header.append(brand, search, close);
+  return header;
+}
+
+function buildRail() {
+  railEl.replaceChildren();
+  const groups = [
+    ['settings', t('panel.groupSettings')],
+    ['system', t('panel.groupSystem')],
+  ];
+  for (const [group, label] of groups) {
+    const groupPages = [...pages.values()].filter(
+      (page) => (page.group === 'system' ? 'system' : 'settings') === group,
+    );
+    if (!groupPages.length) continue;
+    railEl.appendChild(el('div', 'sp-panel-dock__rail-group', label));
+    for (const page of groupPages) {
+      const item = el('button', 'sp-panel-dock__rail-item');
+      item.type = 'button';
+      item.dataset.spPageId = page.id;
+      item.setAttribute('aria-controls', `sp-settings-page-${page.id}`);
+      item.setAttribute('aria-current', String(page.id === activePageId));
+      item.tabIndex = page.id === activePageId ? 0 : -1;
+      item.title = page.descKey ? `${t(page.titleKey)} — ${t(page.descKey)}` : t(page.titleKey);
+      if (page.icon && getIconSvg(page.icon)) {
+        const icon = el('span', 'sp-panel-dock__rail-icon');
+        icon.setAttribute('aria-hidden', 'true');
+        icon.innerHTML = getIconSvg(page.icon);
+        item.appendChild(icon);
+      }
+      item.appendChild(el('span', 'sp-panel-dock__rail-label', t(page.titleKey)));
+      if (page.id === 'cache') {
+        const badge = el('span', 'sp-panel__tab-badge');
+        badge.dataset.spCacheTabBadge = '';
+        item.appendChild(badge);
+      }
+      item.addEventListener('click', () => switchPanelPage(page.id));
+      item.addEventListener('keydown', onRailKeydown);
+      railEl.appendChild(item);
     }
+  }
+}
 
-    const text = el('span', 'sp-panel__nav-text');
-    text.appendChild(el('span', 'sp-panel__nav-title', t(page.titleKey)));
-    if (page.descKey) {
-      text.appendChild(el('span', 'sp-panel__nav-desc', t(page.descKey)));
-    }
-    item.appendChild(text);
+function buildFooter() {
+  const footer = el('footer', 'sp-panel__footer sp-panel-dock__footer');
+  statusEl = el('div', 'sp-panel-dock__status');
+  statusEl.setAttribute('aria-live', 'polite');
 
-    if (id === 'cache') {
-      const badge = el('span', 'sp-panel__tab-badge');
-      badge.dataset.spCacheTabBadge = '';
-      item.appendChild(badge);
-    }
-    item.appendChild(el('span', 'sp-panel__nav-chevron', '›'));
+  const actions = el('div', 'sp-panel__footer-actions');
+  const resetButton = el('button', 'sp-button sp-button--danger', t('common.reset'));
+  resetButton.type = 'button';
+  resetButton.dataset.sp = 'reset';
+  resetButton.style.marginRight = 'auto';
+  const cancelButton = el('button', 'sp-button sp-button--ghost', t('common.cancel'));
+  cancelButton.type = 'button';
+  cancelButton.dataset.sp = 'close';
+  saveButton = el('button', 'sp-button', t('common.save'));
+  saveButton.type = 'button';
+  saveButton.dataset.sp = 'save';
+  actions.append(resetButton, cancelButton, saveButton);
+  footer.append(statusEl, actions);
+  return footer;
+}
 
-    item.addEventListener('click', () => switchPanelPage(id));
-    list.appendChild(item);
+function buildDock() {
+  dockRoot = el('div', 'sp-panel-dock');
+  dockRoot.id = 'sp-settings-dock';
+  dockRoot.hidden = true;
+
+  panelEl = el('div', 'sp-panel sp-panel-dock__panel');
+  panelEl.setAttribute('role', 'complementary');
+  panelEl.setAttribute('aria-label', t('menu.settings'));
+
+  const resizer = el('div', 'sp-panel-dock__resizer');
+  resizer.setAttribute('role', 'separator');
+  resizer.setAttribute('aria-orientation', 'vertical');
+  resizer.setAttribute('aria-label', t('panel.resize'));
+  resizer.setAttribute('aria-valuemin', String(DOCK_MIN));
+  resizer.setAttribute('aria-valuemax', String(DOCK_MAX));
+  resizer.tabIndex = 0;
+  resizer.addEventListener('pointerdown', onResizeStart);
+  resizer.addEventListener('keydown', onResizerKeydown);
+
+  const main = el('div', 'sp-panel-dock__main');
+  railEl = el('nav', 'sp-panel-dock__rail');
+  railEl.setAttribute('aria-label', t('menu.settings'));
+  buildRail();
+
+  const content = el('div', 'sp-panel-dock__content');
+  const head = el('div', 'sp-panel-dock__head');
+  headTitleEl = el('h2', 'sp-panel-dock__title');
+  chipsEl = el('div', 'sp-panel-dock__chips');
+  head.append(headTitleEl, chipsEl);
+
+  const pagesEl = el('div', 'sp-panel__body sp-panel-dock__pages');
+  for (const id of pages.keys()) {
+    const section = el('section', 'sp-panel-dock__page');
+    section.id = `sp-settings-page-${id}`;
+    section.dataset.spPage = id;
+    section.hidden = true;
+    pagesEl.appendChild(section);
   }
 
-  home.appendChild(list);
-  return home;
+  content.append(head, pagesEl, buildFooter());
+  main.append(railEl, content);
+  panelEl.append(resizer, buildHeader(), main);
+  dockRoot.appendChild(panelEl);
+  document.body.appendChild(dockRoot);
 }
 
-function buildPageView(id) {
-  const page = pages.get(id);
-  if (!page) return buildHomeView();
-
-  const view = el('div', 'sp-panel__view sp-panel__page');
-  const crumb = el('div', 'sp-panel__crumb');
-  const back = el('button', 'sp-panel__back', `‹ ${t('panel.back')}`);
-  back.type = 'button';
-  back.setAttribute('aria-label', t('panel.back'));
-  back.addEventListener('click', showHome);
-  crumb.append(back, el('span', 'sp-panel__crumb-title', t(page.titleKey)));
-  view.appendChild(crumb);
-
-  const content = el('div', 'sp-panel__page-content');
-  page.renderInto(content, draft);
-  view.appendChild(content);
-  return view;
-}
-
-function mountView(body, view, dir) {
-  body.dataset.spDir = dir;
-  body.replaceChildren(view);
-  body.scrollTop = 0;
-}
-
-function renderCurrentView() {
-  const overlay = document.getElementById('sp-panel-overlay');
-  if (!overlay || !draft) return;
-  const body = overlay.querySelector('.sp-panel__body');
-  const view = activePageId ? buildPageView(activePageId) : buildHomeView();
-  mountView(body, view, activePageId ? 'fwd' : 'back');
-  paintCachePane(overlay);
-  requestAnimationFrame(() => refreshSegmented(overlay));
-}
-
-export function showHome() {
-  activePageId = null;
-  renderCurrentView();
+function onRailKeydown(event) {
+  const keys = ['ArrowDown', 'ArrowUp', 'Home', 'End'];
+  if (!keys.includes(event.key) || !railEl) return;
+  const items = [...railEl.querySelectorAll('button[data-sp-page-id]')];
+  if (!items.length) return;
+  event.preventDefault();
+  const index = items.indexOf(event.currentTarget);
+  let next = index;
+  if (event.key === 'ArrowDown') next = (index + 1) % items.length;
+  if (event.key === 'ArrowUp') next = (index - 1 + items.length) % items.length;
+  if (event.key === 'Home') next = 0;
+  if (event.key === 'End') next = items.length - 1;
+  switchPanelPage(items[next].dataset.spPageId);
 }
 
 export function switchPanelPage(id) {
-  const overlay = document.getElementById('sp-panel-overlay');
-  if (!overlay || !pages.has(id) || !draft || id === activePageId) return;
+  if (!panelOpen || !draft || !pages.has(id)) return;
   activePageId = id;
-  renderCurrentView();
+  writeStored(SETTINGS_TAB_KEY, id);
+  renderContent();
+  railEl?.querySelector(`button[data-sp-page-id="${id}"]`)?.focus({ preventScroll: true });
 }
 
-/**
- * Re-read persisted settings into the open panel draft and repaint the
- * current view. Used after an external change (backup import) that bypasses
- * the footer Save flow.
- */
-export function refreshPanelDraft() {
-  if (!draft) return;
-  draft = JSON.parse(JSON.stringify(getSettings()));
-  renderCurrentView();
+function updateHead() {
+  const page = pages.get(activePageId);
+  headTitleEl.textContent = page ? t(page.titleKey) : '';
+  chipsEl.replaceChildren();
+  if (!page || page.group === 'system') return;
+  if (page.livePreview !== false) chipsEl.appendChild(chip(t('panel.livePreview'), 'live'));
+  if (page.saveReason) chipsEl.appendChild(chip(t(page.saveReason), 'save'));
 }
 
-function persistPanelForm() {
-  if (!draft) return;
-  const previousTarget = getSettings().translation.targetLanguage;
-  saveSettings({
-    language: draft.language,
-    translation: draft.translation,
-    gamepage: draft.gamepage,
-    prices: draft.prices,
-    links: draft.links,
-    dlc: draft.dlc,
-    region: draft.region,
-    toasts: draft.toasts,
+function updateRailState() {
+  if (!railEl) return;
+  for (const item of railEl.querySelectorAll('button[data-sp-page-id]')) {
+    const current = item.dataset.spPageId === activePageId;
+    item.setAttribute('aria-current', String(current));
+    item.tabIndex = current ? 0 : -1;
+  }
+}
+
+function updateFooter() {
+  if (!statusEl || !draft || !baseline) return;
+  const count = countLeafChanges(draft, baseline);
+  statusEl.textContent = count
+    ? t('panel.unsavedChanges', { count })
+    : t('panel.noChanges');
+  statusEl.classList.toggle('is-dirty', count > 0);
+  if (saveButton) saveButton.disabled = count === 0;
+}
+
+function ensurePage(id) {
+  if (!dockRoot || !draft || !id) return;
+  const section = dockRoot.querySelector(`[data-sp-page="${id}"]`);
+  const page = pages.get(id);
+  if (!section || !page || section.dataset.spBuilt) return;
+  section.replaceChildren();
+  page.renderInto(section, draft);
+  section.dataset.spBuilt = '1';
+  refreshSegmented(section);
+  if (id === 'cache') paintCachePane(dockRoot);
+}
+
+function rebuildBuiltPages() {
+  if (!dockRoot) return;
+  for (const section of dockRoot.querySelectorAll('[data-sp-page]')) {
+    if (!section.dataset.spBuilt) continue;
+    delete section.dataset.spBuilt;
+    section.replaceChildren();
+  }
+  ensurePage(activePageId);
+}
+
+function renderContent() {
+  if (!dockRoot) return;
+  updateHead();
+  updateRailState();
+  for (const section of dockRoot.querySelectorAll('[data-sp-page]')) {
+    section.hidden = section.dataset.spPage !== activePageId;
+  }
+  ensurePage(activePageId);
+  updateFooter();
+  paintCachePane(dockRoot);
+  requestAnimationFrame(() => refreshSegmented(dockRoot));
+}
+
+function emitSections(sections, language) {
+  for (const section of sections) {
+    const event = SECTION_EVENTS[section];
+    if (event) {
+      emit(event);
+      continue;
+    }
+    if (section === 'language' || section === 'toasts') {
+      emit('settings:language', language);
+    }
+  }
+}
+
+function applyPreviewNow() {
+  if (!panelOpen || !draft || !baseline) return;
+  const safe = applySafePreview(draft, baseline);
+  setSettingsPreview(safe);
+  const changed = changedSections(safe, lastApplied);
+  const languageChanged = safe.language !== lastApplied?.language;
+  lastApplied = safe;
+  if (languageChanged) {
+    configureLocale(safe.language);
+    queueRelabel();
+  }
+  emitSections(changed, safe.language);
+  updateFooter();
+}
+
+function schedulePreview() {
+  if (!panelOpen || !draft) return;
+  window.clearTimeout(previewTimer);
+  previewTimer = window.setTimeout(() => {
+    previewTimer = 0;
+    applyPreviewNow();
+  }, SETTINGS_PREVIEW_DEBOUNCE_MS);
+}
+
+function relabelChrome() {
+  if (!dockRoot) return;
+  panelEl?.setAttribute('aria-label', t('menu.settings'));
+  railEl?.setAttribute('aria-label', t('menu.settings'));
+  buildRail();
+  const resizer = dockRoot.querySelector('.sp-panel-dock__resizer');
+  resizer?.setAttribute('aria-label', t('panel.resize'));
+  const close = dockRoot.querySelector('.sp-panel-dock__close');
+  close?.setAttribute('aria-label', t('common.close'));
+  if (searchInput) {
+    searchInput.placeholder = t('panel.searchPlaceholder');
+    searchInput.setAttribute('aria-label', t('panel.search'));
+  }
+  searchClear?.setAttribute('aria-label', t('panel.searchClear'));
+  const reset = dockRoot.querySelector('[data-sp="reset"]');
+  if (reset) reset.textContent = t('common.reset');
+  const cancel = dockRoot.querySelector('[data-sp="close"].sp-button');
+  if (cancel) cancel.textContent = t('common.cancel');
+  if (saveButton) saveButton.textContent = t('common.save');
+  updateHead();
+  updateFooter();
+}
+
+function queueRelabel() {
+  if (relabelQueued) return;
+  relabelQueued = true;
+  queueMicrotask(() => {
+    relabelQueued = false;
+    if (!panelOpen || !dockRoot) return;
+    relabelChrome();
+    rebuildBuiltPages();
+    paintCachePane(dockRoot);
   });
-  configureLocale(draft.language);
-  emit('settings:language', draft.language);
-  emit('settings:translation');
-  emit('settings:gamepage');
-  emit('settings:prices');
-  emit('settings:links');
-  emit('settings:dlc');
-  emit('settings:region');
-  if (draft.translation.targetLanguage !== previousTarget) {
+}
+
+function replaceDraft(next) {
+  for (const key of Object.keys(draft)) delete draft[key];
+  Object.assign(draft, clone(next));
+}
+
+function handleSettingsSaved(next, patch) {
+  if (ownSave || !panelOpen || !draft) return;
+  baseline = clone(next);
+  replaceDraft(mergeSettingsPatch(draft, patch));
+  const languageChanged = next.language !== lastApplied?.language;
+  if (languageChanged) {
+    configureLocale(next.language);
+    queueRelabel();
+  }
+  rebuildBuiltPages();
+  updateFooter();
+  schedulePreview();
+}
+
+function onDockClick(event) {
+  if (event.target.closest?.('[data-sp-search-clear]')) {
+    clearSearch();
+    return;
+  }
+  const action = event.target.closest?.('[data-sp]')?.dataset.sp;
+  if (action === 'close') {
+    closeDock({ restore: true });
+    return;
+  }
+  if (action === 'save') {
+    saveDock();
+    return;
+  }
+  if (action === 'reset') {
+    void resetDock();
+    return;
+  }
+  if (action === 'cache-list-toggle') {
+    event.preventDefault();
+    const toggle = event.target.closest('[data-sp="cache-list-toggle"]');
+    const expanded = toggle.getAttribute('aria-expanded') === 'true';
+    toggle.setAttribute('aria-expanded', String(!expanded));
+    const list = dockRoot.querySelector('[data-sp-cache-list]');
+    if (list) list.hidden = expanded;
+    return;
+  }
+  if (action === 'cache-remove') {
+    event.preventDefault();
+    const button = event.target.closest('[data-sp="cache-remove"]');
+    paintCachePane(dockRoot, { removeKey: button.dataset.spCacheKey });
+  }
+}
+
+function onDraftMutated(event) {
+  if (!panelOpen || !draft) return;
+  if (event.target.closest?.('[data-sp-search]')) return;
+  updateFooter();
+  schedulePreview();
+}
+
+function clearSearch() {
+  if (!searchInput) return;
+  searchInput.value = '';
+  if (searchClear) searchClear.hidden = true;
+  searchInput.focus({ preventScroll: true });
+}
+
+function onWindowKeydown(event) {
+  if (!panelOpen || !dockRoot) return;
+  const inside = dockRoot.contains(document.activeElement) || document.activeElement === document.body;
+  if (!inside) return;
+  if (event.key === 'Escape') {
+    if (searchInput && searchInput.value) {
+      event.preventDefault();
+      clearSearch();
+      return;
+    }
+    event.preventDefault();
+    closeDock({ restore: true });
+    return;
+  }
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+    event.preventDefault();
+    searchInput?.focus();
+    searchInput?.select();
+  }
+}
+
+function applyGeometry() {
+  if (!dockRoot || !panelEl) return;
+  const viewport = window.innerWidth;
+  const width = clampDockWidth(wantedWidth, viewport);
+  const full = isFullDock(viewport);
+  panelEl.style.width = full ? '100%' : `${width}px`;
+  document.documentElement.style.setProperty('--sp-settings-panel', `${width}px`);
+  document.documentElement.style.setProperty('--sp-settings-dock', `${dockOffset(width, viewport)}px`);
+  dockRoot.classList.toggle('is-full', full);
+  dockRoot.classList.toggle('is-compact', isCompactDock(width, viewport));
+  const resizer = dockRoot.querySelector('.sp-panel-dock__resizer');
+  if (resizer) {
+    resizer.setAttribute('aria-valuenow', String(width));
+    resizer.tabIndex = full ? -1 : 0;
+  }
+}
+
+function onWindowResize() {
+  if (!panelOpen) return;
+  document.documentElement.classList.toggle('sp-settings-full', isFullDock(window.innerWidth));
+  applyGeometry();
+}
+
+function onResizeStart(event) {
+  if (!panelOpen || isFullDock(window.innerWidth)) return;
+  event.preventDefault();
+  dragging = {
+    startX: event.clientX,
+    startWidth: clampDockWidth(wantedWidth, window.innerWidth),
+  };
+  document.documentElement.classList.add('sp-settings-resizing');
+  window.addEventListener('pointermove', onResizeMove);
+  window.addEventListener('pointerup', onResizeEnd, { once: true });
+  window.addEventListener('pointercancel', onResizeEnd, { once: true });
+}
+
+function onResizeMove(event) {
+  if (!dragging) return;
+  const next = dragging.startWidth + (dragging.startX - event.clientX);
+  wantedWidth = Math.min(DOCK_MAX, Math.max(DOCK_MIN, Math.round(next)));
+  if (resizeRaf) return;
+  resizeRaf = requestAnimationFrame(() => {
+    resizeRaf = 0;
+    applyGeometry();
+  });
+}
+
+function onResizeEnd() {
+  if (!dragging) return;
+  dragging = null;
+  if (resizeRaf) {
+    cancelAnimationFrame(resizeRaf);
+    resizeRaf = 0;
+  }
+  window.removeEventListener('pointermove', onResizeMove);
+  window.removeEventListener('pointerup', onResizeEnd);
+  window.removeEventListener('pointercancel', onResizeEnd);
+  document.documentElement.classList.remove('sp-settings-resizing');
+  writeStored(SETTINGS_DOCK_KEY, wantedWidth);
+  applyGeometry();
+}
+
+function onResizerKeydown(event) {
+  if (!panelOpen) return;
+  const step = event.shiftKey ? 48 : 16;
+  let next = wantedWidth;
+  if (event.key === 'ArrowLeft') next += step;
+  else if (event.key === 'ArrowRight') next -= step;
+  else if (event.key === 'Home') next = DOCK_MIN;
+  else if (event.key === 'End') next = DOCK_MAX;
+  else return;
+  event.preventDefault();
+  wantedWidth = Math.min(DOCK_MAX, Math.max(DOCK_MIN, Math.round(next)));
+  writeStored(SETTINGS_DOCK_KEY, wantedWidth);
+  applyGeometry();
+}
+
+async function resetDock() {
+  const confirmed = await confirmDialog({
+    title: t('common.reset'),
+    message: t('reset.confirm'),
+    confirmLabel: t('common.reset'),
+  });
+  if (!confirmed || !panelOpen || !draft) return;
+  replaceDraft(getDefaults());
+  rebuildBuiltPages();
+  updateFooter();
+  applyPreviewNow();
+}
+
+function saveDock() {
+  if (!draft) return;
+  const previousTarget = baseline?.translation?.targetLanguage;
+  ownSave = true;
+  endSettingsPreview();
+  const saved = saveSettings(clone(draft));
+  ownSave = false;
+  baseline = clone(saved);
+  configureLocale(saved.language);
+  emit('settings:language', saved.language);
+  for (const event of Object.values(SECTION_EVENTS)) emit(event);
+  if (saved.translation.targetLanguage !== previousTarget) {
     clearTranslationCache();
     showToast({
       type: 'success',
@@ -178,149 +645,131 @@ function persistPanelForm() {
   } else {
     showToast({ type: 'success', title: t('toast.saved') });
   }
+  closeDock({ restore: false });
 }
 
-function ensurePanel() {
-  if (document.getElementById('sp-panel-overlay')) return;
+function restoreFocus() {
+  const target = previousFocus;
+  previousFocus = null;
+  if (target && target.isConnected && typeof target.focus === 'function') {
+    target.focus({ preventScroll: true });
+  }
+}
 
-  const overlay = el('div', 'sp-panel-overlay');
-  overlay.id = 'sp-panel-overlay';
-  overlay.hidden = true;
-  overlay.setAttribute('role', 'presentation');
-
-  const panel = el('div', 'sp-panel');
-  panel.setAttribute('role', 'dialog');
-  panel.setAttribute('aria-modal', 'true');
-  panel.setAttribute('aria-label', t('menu.settings'));
-
-  const header = el('div', 'sp-panel__header');
-  const titleBlock = el('div');
-  const titleRow = el('div', 'sp-panel__title-row');
-  titleRow.appendChild(el('div', 'sp-panel__title', SCRIPT_NAME));
-  const version = getScriptVersion();
-  if (version) titleRow.appendChild(el('span', 'sp-panel__version', `v${version}`));
-  titleBlock.appendChild(titleRow);
-  titleBlock.appendChild(el('div', 'sp-panel__subtitle', t('panel.subtitle')));
-  header.appendChild(titleBlock);
-  const closeButton = el('button', 'sp-panel__close', '×');
-  closeButton.type = 'button';
-  closeButton.dataset.sp = 'close';
-  closeButton.setAttribute('aria-label', t('common.close'));
-  header.appendChild(closeButton);
-
-  const body = el('div', 'sp-panel__body');
-
-  const footer = el('div', 'sp-panel__footer');
-  const footerActions = el('div', 'sp-panel__footer-actions');
-  const resetButton = el('button', 'sp-button sp-button--danger', t('common.reset'));
-  resetButton.type = 'button';
-  resetButton.dataset.sp = 'reset';
-  resetButton.style.marginRight = 'auto';
-  const cancelButton = el('button', 'sp-button sp-button--ghost', t('common.cancel'));
-  cancelButton.type = 'button';
-  cancelButton.dataset.sp = 'close';
-  const saveButton = el('button', 'sp-button', t('common.save'));
-  saveButton.type = 'button';
-  saveButton.dataset.sp = 'save';
-  footerActions.append(resetButton, cancelButton, saveButton);
-  footer.appendChild(footerActions);
-
-  panel.append(header, body, footer);
-  overlay.appendChild(panel);
-  document.body.appendChild(overlay);
-
-  overlay.addEventListener('click', (event) => {
-    if (event.target === overlay) {
-      togglePanel(false);
-      return;
-    }
-    if (event.target.closest?.('[data-sp="close"]')) {
-      togglePanel(false);
-      return;
-    }
-    if (event.target.closest?.('[data-sp="save"]')) {
-      persistPanelForm();
-      togglePanel(false);
-      return;
-    }
-    if (event.target.closest?.('[data-sp="reset"]')) {
-      void confirmDialog({
-        title: t('common.reset'),
-        message: t('reset.confirm'),
-        confirmLabel: t('common.reset'),
-      }).then((confirmed) => {
-        if (!confirmed || !draft) return;
-        draft = getDefaults();
-        renderCurrentView();
-      });
-      return;
-    }
-    const listToggle = event.target.closest?.('[data-sp="cache-list-toggle"]');
-    if (listToggle) {
-      event.preventDefault();
-      const expanded = listToggle.getAttribute('aria-expanded') === 'true';
-      listToggle.setAttribute('aria-expanded', String(!expanded));
-      const list = overlay.querySelector('[data-sp-cache-list]');
-      if (list) list.hidden = expanded;
-      return;
-    }
-    const removeButton = event.target.closest?.('[data-sp="cache-remove"]');
-    if (removeButton) {
-      event.preventDefault();
-      paintCachePane(overlay, { removeKey: removeButton.dataset.spCacheKey });
-    }
-  });
+function restorePreview(connected) {
+  const sections = lastApplied && baseline ? changedSections(lastApplied, baseline) : [];
+  const language = baseline?.language;
+  endSettingsPreview();
+  if (language) configureLocale(language);
+  if (connected) emitSections(sections, language);
 }
 
 export function togglePanel(force) {
-  ensurePanel();
-  const overlay = document.getElementById('sp-panel-overlay');
-  if (!overlay) return;
-  installEscapeClose();
+  const open = typeof force === 'boolean' ? force : !panelOpen;
+  if (open === panelOpen) return;
+  if (open) openDock();
+  else closeDock({ restore: true });
+}
 
-  panelOpen = typeof force === 'boolean' ? force : !panelOpen;
-  overlay.hidden = !panelOpen;
-  document.getElementById('sp-settings-btn')?.classList.toggle('is-open', panelOpen);
-  setBodyScrollLocked(panelOpen);
+function installWindowListeners() {
+  window.addEventListener('resize', onWindowResize);
+  window.addEventListener('keydown', onWindowKeydown);
+}
 
-  if (panelOpen) {
-    draft = JSON.parse(JSON.stringify(getSettings()));
-    activePageId = null;
-    renderCurrentView();
+function removeWindowListeners() {
+  window.removeEventListener('resize', onWindowResize);
+  window.removeEventListener('keydown', onWindowKeydown);
+  onResizeEnd();
+}
+
+function openDock() {
+  if (panelOpen) return;
+  if (closeTimer) {
+    clearTimeout(closeTimer);
+    closeTimer = 0;
+  }
+  if (dockRoot) {
+    dockRoot.remove();
+    dockRoot = null;
+  }
+  previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  baseline = snapshotSettings();
+  draft = clone(baseline);
+  lastApplied = clone(baseline);
+  beginSettingsPreview();
+  setSettingsPreview(draft);
+  activePageId = resolveInitialPage();
+  buildDock();
+  dockRoot.addEventListener('click', onDockClick);
+  dockRoot.addEventListener('click', onDraftMutated);
+  dockRoot.addEventListener('change', onDraftMutated);
+  dockRoot.addEventListener('input', onDraftMutated);
+  panelOpen = true;
+  dockRoot.hidden = false;
+  installWindowListeners();
+  unsubscribeSaved = onSettingsSaved(handleSettingsSaved);
+  updateTriggerState(true);
+  document.documentElement.classList.add('sp-settings-docked');
+  document.documentElement.classList.toggle('sp-settings-full', isFullDock(window.innerWidth));
+  applyGeometry();
+  renderContent();
+  window.setTimeout(() => {
+    if (!panelOpen || !dockRoot) return;
+    dockRoot.classList.add('is-open');
+    railEl?.querySelector('button[aria-current="true"]')?.focus({ preventScroll: true });
+  }, 20);
+}
+
+function closeDock({ restore = true } = {}) {
+  if (!panelOpen) return;
+  const root = dockRoot;
+  const connected = !!root?.isConnected;
+  if (restore) restorePreview(connected);
+  panelOpen = false;
+  removeWindowListeners();
+  unsubscribeSaved?.();
+  unsubscribeSaved = null;
+  updateTriggerState(false);
+  window.clearTimeout(previewTimer);
+  previewTimer = 0;
+  document.documentElement.classList.remove(
+    'sp-settings-docked',
+    'sp-settings-full',
+    'sp-settings-resizing',
+  );
+  document.documentElement.style.removeProperty('--sp-settings-dock');
+  document.documentElement.style.removeProperty('--sp-settings-panel');
+  restoreFocus();
+  draft = null;
+  baseline = null;
+  lastApplied = null;
+  if (root && connected) {
+    root.classList.remove('is-open');
+    closeTimer = window.setTimeout(() => {
+      root.remove();
+      if (dockRoot === root) dockRoot = null;
+      closeTimer = 0;
+    }, 280);
   } else {
-    draft = null;
+    if (dockRoot === root) dockRoot = null;
   }
 }
 
-let guardInstalled = false;
-
-function isEventInsidePanelScroller(target) {
-  const body = document.querySelector('#sp-panel-overlay .sp-panel__body');
-  return !!(body && target instanceof Node && body.contains(target));
-}
-
-// The page pinning itself lives in utils/scrollLock.js (shared, counted);
-// the guard only stops wheel/touch from scrolling the pinned page when the
-// pointer is outside the panel's own scroller.
-function onModalScrollGuard(event) {
-  if (!panelOpen || isViewerOpen()) return;
-  if (isEventInsidePanelScroller(event.target)) return;
-  event.preventDefault();
-}
-
-function setBodyScrollLocked(locked) {
-  if (locked) {
-    lockPageScroll();
-    if (guardInstalled) return;
-    guardInstalled = true;
-    document.addEventListener('wheel', onModalScrollGuard, { passive: false, capture: true });
-    document.addEventListener('touchmove', onModalScrollGuard, { passive: false, capture: true });
-    return;
-  }
-
-  unlockPageScroll();
-  if (!guardInstalled) return;
-  guardInstalled = false;
-  document.removeEventListener('wheel', onModalScrollGuard, { capture: true });
-  document.removeEventListener('touchmove', onModalScrollGuard, { capture: true });
+/**
+ * Re-read persisted settings into the open panel draft and repaint every
+ * built page. Used after an external change (backup import) that bypasses
+ * the footer Save flow.
+ */
+export function refreshPanelDraft() {
+  if (!panelOpen || !dockRoot || !draft) return;
+  endSettingsPreview();
+  baseline = snapshotSettings();
+  replaceDraft(baseline);
+  lastApplied = clone(baseline);
+  beginSettingsPreview();
+  setSettingsPreview(clone(baseline));
+  configureLocale(baseline.language);
+  relabelChrome();
+  rebuildBuiltPages();
+  renderContent();
 }

@@ -6,6 +6,9 @@ export const SETTINGS_KEY = 'sp_settings_v1';
 export const TRANSLATION_CACHE_KEY = 'sp_translation_cache_v1';
 export const PRICES_CACHE_KEY = 'sp_prices_cache_v1';
 export const DLC_CACHE_KEY = 'sp_dlc_cache_v1';
+export const SETTINGS_DOCK_KEY = 'sp_settings_dock_v1';
+export const SETTINGS_TAB_KEY = 'sp_settings_tab_v1';
+export const SETTINGS_PREVIEW_KEY = 'sp_settings_preview_v1';
 
 /** Translation cache TTL, ms (7 days). */
 export const TRANSLATION_CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -49,6 +52,8 @@ export const SEARCH_MAX_ROWS = 20;
 export const SEARCH_ROW_OPTIONS = [3, 5, 8, 10, 15, 20];
 /** Debounce for DOM mutation rescans. */
 export const SCAN_DEBOUNCE_MS = 450;
+/** Debounce for applying a settings draft to the live page, ms. */
+export const SETTINGS_PREVIEW_DEBOUNCE_MS = 120;
 /** CSS class prefix used by every element we create (excluded from scans). */
 export const CSS_PREFIX = 'sp-';
 

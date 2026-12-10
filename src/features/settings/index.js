@@ -1,5 +1,5 @@
 import { getDefaults, SCRIPT_NAME } from '../../core/constants.js';
-import { getSettings } from '../../core/settings.js';
+import { getSavedSettings } from '../../core/settings.js';
 import { on } from '../../core/bus.js';
 import { t } from '../../i18n/index.js';
 import { registerPage, togglePanel } from './panel.js';
@@ -89,6 +89,8 @@ function injectAccountMenuItem(menu) {
   item.className = 'popup_menu_item sp-menu-item sp-settings-btn';
   item.href = '#';
   item.title = t('menu.settings');
+  item.setAttribute('aria-controls', 'sp-settings-dock');
+  item.setAttribute('aria-expanded', 'false');
   const label = document.createElement('span');
   label.textContent = t('menu.settings');
   item.appendChild(label);
@@ -107,6 +109,8 @@ function injectHeaderFallback(host) {
   button.id = BUTTON_ID;
   button.className = 'sp-header-btn sp-settings-btn';
   button.title = t('menu.settings');
+  button.setAttribute('aria-controls', 'sp-settings-dock');
+  button.setAttribute('aria-expanded', 'false');
   button.innerHTML = `
     <span class="sp-header-btn__text"></span>
     <span class="sp-header-btn__dot" aria-hidden="true"></span>`;
@@ -120,7 +124,7 @@ function injectHeaderFallback(host) {
 
 function isCustomized() {
   try {
-    return JSON.stringify(getSettings()) !== JSON.stringify(getDefaults());
+    return JSON.stringify(getSavedSettings()) !== JSON.stringify(getDefaults());
   } catch {
     return false;
   }
@@ -177,7 +181,11 @@ export function initSettingsFeature() {
   on('settings:translation', updateSettingsButtonState);
   on('settings:gamepage', updateSettingsButtonState);
   on('settings:prices', updateSettingsButtonState);
+  on('settings:links', updateSettingsButtonState);
+  on('settings:dlc', updateSettingsButtonState);
+  on('settings:region', updateSettingsButtonState);
   on('settings:language', updateSettingsButtonState);
+  on('region:rewrote', () => togglePanel(false));
   if (typeof GM_registerMenuCommand === 'function') {
     GM_registerMenuCommand(t('menu.settings'), () => togglePanel(true));
   }
