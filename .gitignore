@@ -1,6 +1,8 @@
 node_modules/
 dist/
 tmp/
+.superpowers/
+docs/superpowers/
 *.local
 .DS_Store
 Thumbs.db

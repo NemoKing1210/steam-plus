@@ -75,7 +75,206 @@ parity, ToS and rate limits.
 
 ## In progress
 
-_No tasks in progress._
+### T-042 — Rebuild the settings UI as a docked side panel with live preview
+
+- **Status:** in-progress
+- **Priority:** P1
+- **Size:** L
+- **Area:** settings
+- **Depends on:** —
+- **Touches:** `src/core/constants.js`, `src/core/settings.js`,
+  `src/features/settings/dock.js`, `src/features/settings/panel.js`,
+  `src/features/settings/preview-model.js`, `src/features/settings/search.js`,
+  `src/features/settings/previews/`, `src/features/settings/controls.js`,
+  `src/features/settings/index.js`, `src/features/settings/tabs/*.js`,
+  `src/features/prices/index.js`, `src/features/dlc/index.js`,
+  `src/features/links/index.js`, `src/features/gamepage/index.js`,
+  `src/translation/engine.js`, `src/translation/ui/controller.js`,
+  `src/main.js`, `src/utils/dom.js`, `src/styles/tokens.css`,
+  `src/styles/app.css`, `src/i18n/locales/*.js`, `DESIGN.md`, `AGENTS.md`,
+  `CHANGELOG.md`, `README.md`, `package.json`, `package-lock.json`,
+  `tests/`, `package.json` scripts
+
+- **Start date:** 2026-12-11
+
+**Goal.** Replace the centered settings modal with a non-modal docked panel
+on the right (modelled on youtube-plus): a grouped icon rail, a search field,
+a pinned live-preview board, and instant preview of every setting that can be
+applied without a request or reload. Network- and reload-sensitive settings
+keep applying on Save only, with an explicit “Applies on save” chip.
+
+**Context.** The current settings UI is a centered modal that covers the page
+and cannot show what a setting does. Users change a layout or display option,
+close the panel, inspect the page, and reopen it to adjust again. The user
+asked for a side panel like the one in `NemoKing1210/youtube-plus`, with
+preview blocks, hints and search, so settings can be judged against the live
+page while the panel stays open.
+
+**Current state.** `src/features/settings/panel.js` builds the single
+`.sp-panel-overlay` modal lazily: a home screen with ten page buttons, a
+`‹ Back` crumb, a sticky footer (Reset / Cancel / Save) and a mutable draft.
+`registerPage(page)`, `togglePanel(force)` and `refreshPanelDraft()` are the
+public API. Pages in `src/features/settings/tabs/` render through
+`renderInto(pane, draft)` and mutate the draft only; nothing is persisted
+until Save. `src/core/settings.js` holds one module-level `settings` object;
+`saveSettings(patch)` merges, normalizes and persists it, and deliberately
+does not emit bus events. `src/utils/dom.js:56` (`isOwnUi`) and
+`src/main.js:58` exclude `.sp-panel-overlay` from content scans. Prices, DLC,
+links and game-page hiding already expose `apply*Settings()` bus listeners;
+prices and DLC fetch data when they mount. There is no test runner, no dock,
+no search and no preview layer.
+
+**Approach.** Evolve the existing shell instead of rewriting the pages: keep
+`registerPage`/`renderInto` and all ten pages, replace the overlay chrome with
+a dock, and add four new subsystems.
+
+1. **Dock.** A right-hand non-modal rail with a grouped icon rail
+   (Settings / System), header with title, version chip, search and close, a
+   pinned preview board under the title, scrolling page content, and the
+   existing sticky footer. Pure geometry in `dock.js`: `DOCK_MIN = 360`,
+   `DOCK_MAX = 800`, `DOCK_DEFAULT = 620`, `DOCK_COMPACT = 470` (rail-only
+   when the page cannot fit the page minimum), `DOCK_GAP = 16`,
+   `DOCK_PAGE_MIN = 760`, `DOCK_FULL = DOCK_MIN + DOCK_GAP + DOCK_PAGE_MIN =
+   1136`. At or above `DOCK_FULL` the page is pushed left with padding and
+   the rail docks; below it the dock goes full-screen so Steam never has to
+   render into less than 760 px. Width is drag- and keyboard-resizable,
+   clamped, and remembered in `sp_settings_dock_v1`; the active page is
+   remembered in `sp_settings_tab_v1`; the preview board’s expanded state in
+   `sp_settings_preview_v1`.
+2. **Preview layer.** `src/core/settings.js` gains `savedSettings` and
+   `previewSettings`. `getSettings()` returns the preview while active,
+   `getSavedSettings()` always returns the saved layer, `saveSettings()`
+   patches both and notifies `onSettingsSaved` listeners. `begin`/`end`
+   preview, `setSettingsPreview(patch)`, `snapshotSettings()` and
+   `isPreviewing()` complete the API. This lets external writers (store search
+   overlay rows, backup import) persist while a draft is open without
+   committing the draft, and lets Cancel discard the preview without losing
+   the external write.
+3. **Safe vs on-save split.** `preview-model.js` declares `PREVIEW_ON_SAVE`:
+   `translation.provider`, `translation.targetLanguage`, `prices.enabled`,
+   `prices.autoLoad`, `prices.regions`, `prices.convertTo`, `prices.fxTtl`,
+   `dlc.enabled`, and the whole `region` block. Every other setting previews
+   live. Safe previews call the existing apply functions: game-page CSS,
+   links remount (no network), prices/DLC repaint-and-reposition only through
+   `applyPricesPreview()` / `applyDlcPreview()` (no fetch), translation
+   display via controller `onConfigChange`, with auto-trigger suppressed while
+   `isPreviewing()`. On-save controls carry a visible chip and a hint.
+4. **Preview boards and search.** `previews/index.js` registers one board per
+   page: General (toast sample), Translation (sample text in the chosen
+   display mode), Game page (miniature page with hideable blocks), Prices
+   (sample comparison table), Links (sample chip row), Add-ons (sample rows),
+   Region (offer/banner sample). A board renders from the draft and reacts to
+   draft changes; it is pinned under the page title. Search indexes every
+   control deterministically via `data-sp-find` ordinals assigned by the
+   control factories and labels read from the rendered panes; results show
+   page + label + group, and jumping switches page, scrolls to the control and
+   flashes it. No per-tab declarative index.
+
+**Scope / non-goals.** No settings schema or default changes. No new network
+provider, endpoint, `@match`, `@connect` or permission. No live preview of
+provider/target language, price fetching/regions/conversion, DLC enabling or
+region mode — those keep the on-save flow. No redesign of tab content beyond
+preview chips/hints and the grouping/search hooks. No persistence of the
+draft itself.
+
+**Risks.** Steam layout shift when the page is narrowed (hard `760 px` page
+minimum, `min-width: 0` on known containers, `overflow-x: hidden` while
+docked, full mode below 1136 px). External writes during preview (the
+two-layer model above). Network during preview (prices/DLC/translation
+guards; verify zero requests while toggling safe controls). Region
+`document.write` destroys the dock (close the panel on `region:rewrote`).
+Steam SPA re-renders (CSS on `<html>`/`<body>`, re-query anchors). Search
+index cost on open (measure; build lazily if over ~50 ms). Locale parity
+across ten files. GM storage values clamped and defaulted. Accessibility: a
+non-modal `complementary` landmark with no focus trap, focus to the rail on
+open and back on close, visible focus, reduced-motion support.
+
+**Plan.**
+
+1. **Backlog and tooling.** Record this entry. Add Node’s built-in test runner
+   (`"test": "node --test tests"`), make `ci` run tests before build +
+   artifact verification, and add `tests/locales.test.js` for key parity and
+   key order. Verification: `npm test` runs; locale test passes on the current
+   tree.
+2. **Pure modules + tests.** `dock.js` (`clampDockWidth`, `dockOffset`,
+   `isFullDock`, `isCompactDock`), `preview-model.js` (`PREVIEW_ON_SAVE`,
+   `safeDraft`, section-change detection) and the search matcher/index
+   builder, each test-first. Verification: unit tests cover the clamp edges,
+   every on-save path, and label/token matching.
+3. **Core preview layer.** Refactor `src/core/settings.js` into
+   `normalizeSettings`, `mergeSettingsPatch`, saved/preview layers and the new
+   API. Tests cover: preview does not touch saved; `saveSettings` patches both
+   layers; `getSavedSettings()` during preview; external write survives
+   Save/Cancel; reset clears both.
+4. **Locales.** Add the minimum key set (`panel.search*`,
+   `panel.livePreview`, `panel.appliesOnSave`, `panel.unsavedChanges`,
+   `panel.noChanges`, `panel.preview*`, `panel.close`, `panel.resize`,
+   `panel.groupSettings`, `panel.groupSystem`, `panel.searchJumpHint`,
+   `panel.previewHint`), remove `panel.subtitle`/`panel.back`, and update
+   `general.saveHint` in all ten files with identical key order.
+5. **Dock shell.** Rewrite `panel.js`: root `#sp-panel-dock` with rail, header,
+   search slot, pinned preview slot, page body, footer and resizer; page
+   switching with keyboard support; draft lifecycle; Save/Cancel/Reset;
+   language relabel; cache badge repaint; focus restore; open/close
+   animation; `aria-expanded` on the trigger; close on `region:rewrote`.
+   Replace the scan exclusion in `isOwnUi()` and `main.js` with
+   `.sp-panel-dock`; keep the confirm dialog above the dock and the viewer
+   above both.
+6. **Search.** Index the rendered pages through `data-sp-find`/`data-sp-label`
+   assigned by `controls.js`, rank results, render the result list, and
+   implement jump + flash + focus.
+7. **Preview infrastructure and boards.** Registry, pinned board shell,
+   caption/hint, collapse toggle, and one board per page. Wire
+   `preview-model.js` into the panel’s draft updates and the apply functions,
+   including the no-network guards in prices, DLC and translation.
+8. **Docs, version, verification.** Update `DESIGN.md` (dock/rail/search/
+   boards/chips/resizer), `AGENTS.md` (settings module reference, scan
+   exclusions, settings table if keys are added), `tokens.css`/`app.css`;
+   bump to `0.31.0`, synchronize `package-lock.json`, `CHANGELOG.md`,
+   `README.md` badge and Status; run `npm test` and `npm run ci`; run the live
+   matrix at 1920/1440/1366/1280/1140 (docked) and 1024/900/800 (full).
+   Verification: dock open/close and restore, resize persistence, rail
+   keyboard, search jump, live preview per board, on-save chips, Cancel/Reset,
+   external write, zero network during safe preview, region rewrite, reduced
+   motion and keyboard-only.
+
+**Acceptance criteria**
+
+- [ ] The settings UI opens as a right-hand non-modal dock from the account
+      dropdown and from the header fallback; the page shifts without
+      horizontal scrolling and returns exactly on close; `aria-expanded`
+      tracks the state.
+- [ ] Dock width is drag- and keyboard-resizable, clamped to 360–800 px,
+      remembered across reloads; the rail collapses to compact icons below
+      1366 px and the dock goes full-screen below 1136 px.
+- [ ] The rail shows grouped pages (Settings / System) with icons and
+      tooltips, supports click, arrow keys, Home/End, and remembers the last
+      page.
+- [ ] Search finds a known control on every page, shows page + label, and
+      jumps to it with scroll, focus and a flash; an empty query and no
+      matches have distinct empty states.
+- [ ] Every safe setting previews on the live page from the draft, with zero
+      network requests, including game-page hiding, link chips, price/DLC
+      display and translation display; every on-save setting shows an
+      “Applies on save” chip and does not touch the page until Save.
+- [ ] A pinned preview board renders on every page, reflects the draft, and
+      collapses/expands with the remembered state.
+- [ ] Save persists and applies; Cancel restores every previewed change;
+      Reset previews defaults and only refills after confirmation. An external
+      save during preview survives both Save and Cancel, and backup export
+      contains saved values.
+- [ ] Opening the panel and toggling every safe control on a cached page
+      performs no new requests; provider/target, prices regions/conversion,
+      DLC enabling and all region settings do not apply until Save.
+- [ ] A region guest rewrite closes the dock, and the panel reopens cleanly on
+      the new document.
+- [ ] All ten locales contain the new keys in identical order; the locale test
+      passes.
+- [ ] `npm test` and `npm run ci` pass; version `0.31.0` in `package.json` and
+      `package-lock.json`, `CHANGELOG.md` entry, README badge and Status
+      synchronized.
+- [ ] `DESIGN.md` and `AGENTS.md` describe the dock, rail, search, boards and
+      scan exclusions.
 
 ## Next
 
