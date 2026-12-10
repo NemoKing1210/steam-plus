@@ -17,7 +17,7 @@ import {
   setSettingsPreview,
   snapshotSettings,
 } from '../../core/settings.js';
-import { el } from '../../utils/dom.js';
+import { eachNode, el, toArray } from '../../utils/dom.js';
 import { logInfo } from '../../core/debug.js';
 import { paintCachePane } from './tabs/cache-pane.js';
 import { clearTranslationCache } from '../../translation/cache.js';
@@ -413,7 +413,7 @@ function buildDock() {
 function onRailKeydown(event) {
   const keys = ['ArrowDown', 'ArrowUp', 'Home', 'End'];
   if (!keys.includes(event.key) || !railEl) return;
-  const items = [...railEl.querySelectorAll('button[data-sp-page-id]')];
+  const items = toArray(railEl.querySelectorAll('button[data-sp-page-id]'));
   if (!items.length) return;
   event.preventDefault();
   const index = items.indexOf(event.currentTarget);
@@ -448,11 +448,11 @@ function updateHead() {
 
 function updateRailState() {
   if (!railEl) return;
-  for (const item of railEl.querySelectorAll('button[data-sp-page-id]')) {
+  eachNode(railEl.querySelectorAll('button[data-sp-page-id]'), (item) => {
     const current = item.dataset.spPageId === activePageId;
     item.setAttribute('aria-current', String(current));
     item.tabIndex = current ? 0 : -1;
-  }
+  });
 }
 
 function updateFooter() {
@@ -479,11 +479,11 @@ function ensurePage(id) {
 
 function rebuildBuiltPages() {
   if (!dockRoot) return;
-  for (const section of dockRoot.querySelectorAll('[data-sp-page]')) {
-    if (!section.dataset.spBuilt) continue;
+  eachNode(dockRoot.querySelectorAll('[data-sp-page]'), (section) => {
+    if (!section.dataset.spBuilt) return;
     delete section.dataset.spBuilt;
     section.replaceChildren();
-  }
+  });
   buildAllPages();
 }
 
@@ -498,9 +498,9 @@ function buildAllPages() {
   if (!dockRoot) return;
   const started = performance.now();
   resetFindCounter();
-  for (const section of dockRoot.querySelectorAll('[data-sp-page]')) {
+  eachNode(dockRoot.querySelectorAll('[data-sp-page]'), (section) => {
     ensurePage(section.dataset.spPage);
-  }
+  });
   const cost = performance.now() - started;
   if (cost > SEARCH_INDEX_BUDGET_MS) {
     searchIndex = null;
@@ -516,13 +516,13 @@ function buildAllPages() {
 function buildSearchIndex() {
   searchIndex = [];
   if (!dockRoot) return;
-  for (const section of dockRoot.querySelectorAll('[data-sp-page]')) {
+  eachNode(dockRoot.querySelectorAll('[data-sp-page]'), (section) => {
     const page = pages.get(section.dataset.spPage);
-    if (!page) continue;
+    if (!page) return;
     const pageTitle = t(page.titleKey);
-    for (const node of section.querySelectorAll('[data-sp-find]')) {
+    eachNode(section.querySelectorAll('[data-sp-find]'), (node) => {
       const label = node.dataset.spLabel;
-      if (!label) continue;
+      if (!label) return;
       const hint = node.querySelector('.sp-hint');
       const sectionTitle = node
         .closest('.sp-panel__section')
@@ -535,8 +535,8 @@ function buildSearchIndex() {
         pageId: page.id,
         node,
       });
-    }
-  }
+    });
+  });
 }
 
 function ensureSearchIndex() {
@@ -548,9 +548,9 @@ function renderContent() {
   if (!dockRoot) return;
   updateHead();
   updateRailState();
-  for (const section of dockRoot.querySelectorAll('[data-sp-page]')) {
+  eachNode(dockRoot.querySelectorAll('[data-sp-page]'), (section) => {
     section.hidden = section.dataset.spPage !== activePageId;
-  }
+  });
   ensurePage(activePageId);
   renderPreview();
   updateFooter();
@@ -653,6 +653,7 @@ function handleSettingsSaved(next, patch) {
   if (ownSave || !panelOpen || !draft) return;
   baseline = clone(next);
   replaceDraft(mergeSettingsPatch(draft, patch));
+  lastApplied = applySafePreview(draft, baseline);
   const languageChanged = next.language !== lastApplied?.language;
   if (languageChanged) {
     configureLocale(next.language);
@@ -781,12 +782,12 @@ function setActiveResult(index) {
   const next = Math.min(searchMatches.length - 1, Math.max(0, index));
   if (next === activeResult) return;
   activeResult = next;
-  for (const option of searchResultsEl.querySelectorAll('[data-sp-result]')) {
+  eachNode(searchResultsEl.querySelectorAll('[data-sp-result]'), (option) => {
     const current = Number(option.dataset.spResult) === next;
     option.classList.toggle('is-active', current);
     option.setAttribute('aria-selected', String(current));
     if (current) option.scrollIntoView({ block: 'nearest' });
-  }
+  });
   searchInput?.setAttribute('aria-activedescendant', `sp-settings-result-${next}`);
 }
 

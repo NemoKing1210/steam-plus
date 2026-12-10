@@ -63,6 +63,17 @@
 .sp-panel [hidden] {
   display: none;
 }
+html.sp-modal-open,
+html.sp-modal-open body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+html.sp-modal-open body {
+  position: fixed;
+  left: 0;
+  right: 0;
+  width: 100%;
+}
 .sp-panel-dock__panel {
   pointer-events: auto;
   position: absolute;

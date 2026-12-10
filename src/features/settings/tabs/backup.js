@@ -1,5 +1,5 @@
 import { SCRIPT_NAME } from '../../../core/constants.js';
-import { getSavedSettings, saveSettings } from '../../../core/settings.js';
+import { getSavedSettings, endSettingsPreview, saveSettings } from '../../../core/settings.js';
 import { emit } from '../../../core/bus.js';
 import { configureLocale, t } from '../../../i18n/index.js';
 import { clearTranslationCache } from '../../../translation/cache.js';
@@ -53,6 +53,7 @@ export function parseBackupPayload(text) {
 
 function applyImportedSettings(patch) {
   const previousTarget = getSavedSettings().translation.targetLanguage;
+  endSettingsPreview();
   saveSettings(patch);
   const next = getSavedSettings();
   configureLocale(next.language);

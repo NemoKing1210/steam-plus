@@ -131,14 +131,14 @@ font: 12px/1.4 "Motiva Sans", Arial, Helvetica, sans-serif;
   panel's left edge, `role="separator"`, `aria-orientation="vertical"`,
   `aria-valuenow` = width. Drag or `←`/`→` (16px, 48px with Shift) resizes;
   `Home`/`End` jump to 360/800. A 2px hairline appears on hover/focus/drag.
-- **Overlay** (`.sp-panel-overlay`): `position: fixed; inset: 0`, center the
-  panel, `background: rgba(0,0,0,.72)`, generous padding. Z-index above every
-  Steam and injected layer that must not receive clicks (`1000000`).
+- **Modal overlay layer**: `position: fixed; inset: 0`, center the card,
+  `background: rgba(0,0,0,.72)`, generous padding, z-index above every
+  Steam and injected layer that must not receive clicks (`1000001`+).
   Visibility is the `hidden` attribute (`.sp-panel [hidden]` forces
   `display: none`); the page behind is scroll-locked by pinning `<body>`
   with scrollbar compensation (`sp-modal-open`) while wheel/touch events
-  outside the panel body are swallowed. Used by modal shells (viewer,
-  confirm) and older overlay layouts, not by the dock.
+  outside the card are swallowed. Used by modal shells (viewer, confirm),
+  not by the dock, which pads the page instead of locking it.
 - **Panel** (`.sp-panel`): vertical flex column,
   `width: min(560px, 100%)`, `max-height: min(90vh, 760px)`,
   `overflow: hidden`, background `linear-gradient(180deg, var(--sp-bg-1),
@@ -306,11 +306,11 @@ toasts stay on screen, older ones are evicted; timers pause on hover and
 a thin progress bar shows the remaining time (`duration: 0` pins a toast
 until dismissed). Whole-toast click plus per-action buttons (`primary /
 ghost / danger` tones, small 24px Steam buttons); errors use
-`role="alert"`, others `role="status"`. `z-index: 1000002`, excluded
+`role="alert"`, others `role="status"`. `z-index: 1000003`, excluded
 from content scans.
 
 ### Confirm dialog (`.sp-confirm`)
-Promise-based modal above the panel (`z-index: 1000001`):
+Promise-based modal above the panel (`z-index: 1000002`):
 `confirmDialog({ title, message, confirmLabel, cancelLabel, tone })`
 resolves `true`/`false`. Narrow `400px` card with title, message and
 right-aligned actions (ghost cancel + danger/primary confirm). Closes
@@ -394,7 +394,7 @@ price toggles also switches off its request.
 
 ### Image viewer (`.sp-viewer-overlay`, `.sp-viewer`)
 Fullscreen Steam-styled lightbox for injected images (`src/ui/viewer.js`),
-`z-index: 999999` (under the settings panel, over the region search) over a
+`z-index: 1000001` (above the settings dock, below the confirm dialog) over a
 `rgba(0,0,0,.9)` backdrop; it locks the page behind it with the shared
 `sp-modal-open` scroll lock. Layout: a bar (bold white image title + muted
 `3 / 12` counter on the left, ghost tool buttons −/+ ⟳ ⤢ × on the right),
@@ -433,9 +433,9 @@ overlay modal with the typed text carried over and searched immediately;
 (`.sp-search`, `min(640px, 100%)`, panel gradient, black border) enters
 with `sp-search-in` (fade + 10px rise + slight scale, `.2s`) over an
 `sp-fade-in` backdrop (both off under `prefers-reduced-motion`) and pins
-the page behind exactly like the settings panel (`sp-modal-open` +
+the page behind with the shared `sp-modal-open` lock and
 scrollbar compensation, wheel/touch swallowed outside `.sp-search__results`;
-the panel's own lock wins while it stays open). Content: a sunken input
+the dock's own state wins while it stays open). Content: a sunken input
 row carrying an inline labelless rows select, autofocused input (`Enter`
 jumps to the full Steam results page) and a scrolling result list. The
 guest country comes from the Region settings (country select, `Auto` keeps
@@ -519,7 +519,7 @@ stay excluded from content scans via `isOwnUi()` and the observer filter.
   `:focus-visible`.
 - The settings dock is complementary, not modal: `role="complementary"`,
   no focus trap, the page behind stays reachable. Modal shells
-  (`.sp-panel-overlay`, confirm, viewer) are dialogs: `role="dialog"`,
+  (confirm, viewer) are dialogs: `role="dialog"`,
   `aria-modal`, close on `Escape` and on overlay click, scroll-lock the page
   behind them.
 - The dock rail uses a roving tab index: one `0`, the rest `-1`; arrows and

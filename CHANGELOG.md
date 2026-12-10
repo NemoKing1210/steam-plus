@@ -26,6 +26,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Destructive, error and warning UI now uses defined `--sp-danger` / `--sp-warning` tokens instead of an undefined custom property
+- Restored the `sp-modal-open` page lock so the image viewer, confirm dialog and region search pin the page behind them again
+- Importing a backup while the panel is open now applies the imported on-save settings immediately instead of keeping the old values on the page
+- An external settings write no longer counts as an unsaved region change, so closing the panel stops resetting the open region search overlay
 
 [0.31.0]: https://github.com/NemoKing1210/steam-plus/releases/tag/v0.31.0
 

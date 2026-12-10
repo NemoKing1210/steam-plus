@@ -710,10 +710,11 @@ before the purchase block), `'description'` after `#game_area_description`
 ### `src/utils/scrollLock.js`
 
 `lockPageScroll()` / `unlockPageScroll()` — counted page lock for modal
-overlays (the same `sp-modal-open` pinning the settings panel uses, with
-scrollbar compensation and scroll-position restore). A lock taken while
-another owner already pinned the page is released without touching that
-owner's state, so the viewer and the panel never unlock each other.
+overlays (the non-modal settings dock pads the page instead, so it does not
+take this lock), with scrollbar compensation and scroll-position restore. A
+lock taken while another owner already pinned the page is released without
+touching that owner's state, so the viewer and the confirm dialog never
+unlock each other.
 
 ### `src/styles/tokens.css` + `src/styles/app.css`
 
@@ -918,8 +919,9 @@ Build facts agents need to know:
 - `scripts/copy-dist.mjs` copies `ARTIFACT_FILES` from `dist/` to root;
   `verify-artifacts.mjs` enforces byte identity (CI fails on drift).
 - `tests/*.test.js` covers settings normalization, the preview model, the
-  search index and locale key parity with Node's built-in test runner —
-  add a test there for every pure settings/i18n behaviour change.
+  search index, locale key parity, the `sp-modal-open` scroll-lock rules and
+  the `eachNode` iteration rule with Node's built-in test runner — add a test
+  there for every pure settings/i18n behaviour change.
 - `dist/` and `node_modules/` are gitignored; `package-lock.json` is
   committed.
 
