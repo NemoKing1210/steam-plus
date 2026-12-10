@@ -209,14 +209,16 @@ function normalizeTranslation(raw, fallback) {
 /* Load / save                                                         */
 /* ------------------------------------------------------------------ */
 
-export function loadSettings() {
+function cloneValue(value) {
+  return value === undefined ? undefined : JSON.parse(JSON.stringify(value));
+}
+
+function isPlainObject(value) {
+  return !!value && typeof value === 'object' && !Array.isArray(value);
+}
+
+export function normalizeSettings(raw) {
   const fallback = getDefaults();
-  let raw = null;
-  try {
-    raw = GM_getValue(SETTINGS_KEY, null);
-  } catch {
-    raw = null;
-  }
   if (!raw || typeof raw !== 'object') return fallback;
   return {
     language: normalizeLocale(raw.language, fallback.language),
@@ -230,116 +232,122 @@ export function loadSettings() {
   };
 }
 
-/** @type {ReturnType<typeof loadSettings>} */
-let settings = loadSettings();
+export function loadSettings() {
+  let raw = null;
+  try {
+    raw = GM_getValue(SETTINGS_KEY, null);
+  } catch {
+    raw = null;
+  }
+  return normalizeSettings(raw);
+}
+
+/** Merge a patch one level deep; arrays and primitives replace. */
+export function mergeSettingsPatch(target, patch) {
+  const next = { ...target };
+  for (const key of Object.keys(patch || {})) {
+    const value = patch[key];
+    next[key] = isPlainObject(value) && isPlainObject(target?.[key])
+      ? { ...target[key], ...cloneValue(value) }
+      : cloneValue(value);
+  }
+  return next;
+}
+
+let savedSettings = loadSettings();
+let previewSettings = null;
+const savedListeners = new Set();
 
 export function getSettings() {
-  return settings;
+  return previewSettings ?? savedSettings;
+}
+
+export function getSavedSettings() {
+  return savedSettings;
+}
+
+export function snapshotSettings() {
+  return cloneValue(savedSettings);
+}
+
+export function beginSettingsPreview() {
+  previewSettings = cloneValue(savedSettings);
+}
+
+export function setSettingsPreview(next) {
+  previewSettings = normalizeSettings(next);
+  return previewSettings;
+}
+
+export function endSettingsPreview() {
+  previewSettings = null;
+}
+
+export function isPreviewing() {
+  return previewSettings !== null;
+}
+
+/** Subscribe to persisted writes; returns an unsubscribe function. */
+export function onSettingsSaved(listener) {
+  savedListeners.add(listener);
+  return () => savedListeners.delete(listener);
 }
 
 export function getTranslationSettings() {
-  return settings.translation;
+  return getSettings().translation;
 }
 
 export function getGamepageSettings() {
-  return settings.gamepage;
+  return getSettings().gamepage;
 }
 export function getPricesSettings() {
-  return settings.prices;
+  return getSettings().prices;
 }
 export function getLinksSettings() {
-  return settings.links;
+  return getSettings().links;
 }
 
 export function getDlcSettings() {
-  return settings.dlc;
+  return getSettings().dlc;
 }
 
 export function getRegionSettings() {
-  return settings.region;
+  return getSettings().region;
 }
 
 /**
- * Merge a partial patch, normalize it, persist and notify subscribers.
+ * Merge a partial patch into both layers, normalize, persist and notify
+ * subscribers. The active preview keeps its draft values except where the
+ * patch touches them.
  * @param {Partial<ReturnType<typeof loadSettings>>} patch
  */
 export function saveSettings(patch) {
-  const next = { ...settings, ...patch };
-  if (patch.translation) {
-    next.translation = normalizeTranslation(
-      { ...settings.translation, ...patch.translation },
-      getDefaults().translation,
-    );
-  }
-  settings = next;
-  if (patch.gamepage) {
-    settings = {
-      ...settings,
-      gamepage: normalizeGamepage(
-        { ...settings.gamepage, ...patch.gamepage },
-        getDefaults().gamepage,
-      ),
-    };
-  }
-  if (patch.prices) {
-    settings = {
-      ...settings,
-      prices: normalizePrices(
-        { ...settings.prices, ...patch.prices },
-        getDefaults().prices,
-      ),
-    };
-  }
-  if (patch.links) {
-    settings = {
-      ...settings,
-      links: normalizeLinks(
-        { ...settings.links, ...patch.links },
-        getDefaults().links,
-      ),
-    };
-  }
-  if (patch.dlc) {
-    settings = {
-      ...settings,
-      dlc: normalizeDlc(
-        { ...settings.dlc, ...patch.dlc },
-        getDefaults().dlc,
-      ),
-    };
-  }
-  if (patch.region) {
-    settings = {
-      ...settings,
-      region: normalizeRegion(
-        { ...settings.region, ...patch.region },
-        getDefaults().region,
-      ),
-    };
-  }
-  if (patch.toasts) {
-    settings = {
-      ...settings,
-      toasts: normalizeToasts(
-        { ...settings.toasts, ...patch.toasts },
-        getDefaults().toasts,
-      ),
-    };
+  savedSettings = normalizeSettings(mergeSettingsPatch(savedSettings, patch));
+  if (previewSettings) {
+    previewSettings = normalizeSettings(mergeSettingsPatch(previewSettings, patch));
   }
   try {
-    GM_setValue(SETTINGS_KEY, settings);
+    GM_setValue(SETTINGS_KEY, savedSettings);
   } catch (error) {
     logError(Codes.SETTINGS_PERSIST, 'failed to persist settings', { error });
   }
-  return settings;
+  for (const listener of [...savedListeners]) {
+    try {
+      listener(savedSettings, patch);
+    } catch (error) {
+      logError(Codes.BUS_LISTENER, 'a settings-saved listener threw', { error });
+    }
+  }
+  return savedSettings;
 }
 
 export function resetSettings() {
-  settings = getDefaults();
+  savedSettings = getDefaults();
+  previewSettings = null;
   try {
-    GM_setValue(SETTINGS_KEY, settings);
+    GM_setValue(SETTINGS_KEY, savedSettings);
   } catch {
     /* storage unavailable */
   }
-  return settings;
+  return savedSettings;
 }
