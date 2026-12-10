@@ -24,6 +24,7 @@ export const regionTab = {
   descKey: 'tab.region.desc',
   livePreview: false,
   saveReason: 'panel.onSaveReload',
+  preview: 'region',
   renderInto(pane, draft) {
     const rg = draft.region;
 
@@ -33,6 +34,7 @@ export const regionTab = {
       createSwitchRow({
         checked: rg.enabled !== false,
         label: t('region.enabled'),
+        previewKey: 'enabled',
         onChange: (checked) => {
           rg.enabled = checked;
         },
@@ -43,6 +45,7 @@ export const regionTab = {
       createSwitchRow({
         checked: rg.showBanner === true,
         label: t('region.showBanner'),
+        previewKey: 'banner',
         onChange: (checked) => {
           rg.showBanner = checked;
         },
@@ -53,6 +56,7 @@ export const regionTab = {
       createField({
         label: t('region.mode'),
         hint: t('region.modeDesc'),
+        previewKey: 'mode',
         control: createSegmented(
           [
             { value: 'auto', label: t('regionMode.auto'), icon: 'bolt' },
@@ -69,6 +73,7 @@ export const regionTab = {
       createField({
         label: t('region.country'),
         hint: t('region.countryDesc'),
+        previewKey: 'country',
         control: createSelect(
           [
             { value: '', label: t('common.auto') },

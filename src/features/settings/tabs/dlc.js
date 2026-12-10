@@ -24,6 +24,7 @@ export const dlcTab = {
   titleKey: 'tab.dlc',
   icon: 'tag',
   descKey: 'tab.dlc.desc',
+  preview: 'dlc',
   renderInto(pane, draft) {
     const dl = draft.dlc;
 
@@ -33,6 +34,7 @@ export const dlcTab = {
       createSwitchRow({
         checked: dl.enabled !== false,
         label: t('dlc.enabled'),
+        previewKey: 'enabled',
         saveReason: 'panel.onSaveNetwork',
         onChange: (checked) => {
           dl.enabled = checked;
@@ -57,6 +59,7 @@ export const dlcTab = {
       createField({
         label: t('dlc.sort'),
         hint: t('dlc.sortDesc'),
+        previewKey: 'sort',
         control: createSelect(
           SORTS.map((sort) => ({ value: sort, label: t(`dlcSort.${sort}`) })),
           dl.sort,
@@ -68,11 +71,12 @@ export const dlcTab = {
     );
     pane.appendChild(mainSection);
 
-    const displaySection = createSection({ icon: 'sliders', title: t('dlc.display') });
+    const displaySection = createSection({ icon: 'sliders', title: t('dlc.display'), previewKey: 'display' });
     displaySection.appendChild(
       createSwitchRow({
         checked: dl.collapsed === true,
         label: t('dlc.collapsed'),
+        previewKey: 'display',
         onChange: (checked) => {
           dl.collapsed = checked;
         },
@@ -84,6 +88,7 @@ export const dlcTab = {
         createSwitchRow({
           checked: dl[key] !== false,
           label: t(labelKey),
+          previewKey: 'display',
           onChange: (checked) => {
             dl[key] = checked;
           },

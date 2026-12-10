@@ -62,7 +62,7 @@ function markFind(node, label) {
   return node;
 }
 
-function markPreview(node, key) {
+export function markPreview(node, key) {
   if (key) node.dataset.spPreview = key;
   return node;
 }

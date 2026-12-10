@@ -10,16 +10,10 @@ import {
   createSelect,
   createSwitchRow,
   createTextInput,
+  markPreview,
 } from '../controls.js';
-import {
-  getGameContext,
-  isValidLinkTemplate,
-  resolveLinkUrl,
-} from '../../links/template.js';
-
-function previewContext() {
-  return getGameContext() ?? { appid: '440', name: 'Team Fortress 2' };
-}
+import { isValidLinkTemplate, resolveLinkUrl } from '../../links/template.js';
+import { linkPreviewContext } from '../previews/links.js';
 
 function faviconPreview(link, sizeClass) {
   const holder = el('span', `sp-link-card__favicon ${sizeClass ?? ''}`.trim());
@@ -52,10 +46,11 @@ export const linksTab = {
   titleKey: 'tab.links',
   icon: 'cursor',
   descKey: 'tab.links.desc',
+  preview: 'links',
   renderInto(pane, draft) {
     const ln = draft.links;
     if (!Array.isArray(ln.items)) ln.items = [];
-    const context = previewContext();
+    const context = linkPreviewContext();
 
     const mainSection = createSection({ icon: 'cursor', title: t('links.title') });
     mainSection.appendChild(createHint(t('links.desc')));
@@ -63,6 +58,7 @@ export const linksTab = {
       createSwitchRow({
         checked: ln.enabled !== false,
         label: t('links.enabled'),
+        previewKey: 'enabled',
         onChange: (checked) => {
           ln.enabled = checked;
         },
@@ -86,6 +82,7 @@ export const linksTab = {
       createSwitchRow({
         checked: ln.openInNewTab !== false,
         label: t('links.newTab'),
+        previewKey: 'open',
         onChange: (checked) => {
           ln.openInNewTab = checked;
         },
@@ -94,7 +91,7 @@ export const linksTab = {
     mainSection.appendChild(createHint(t('links.newTabDesc')));
     pane.appendChild(mainSection);
 
-    const listSection = createSection({ icon: 'tag', title: t('links.list') });
+    const listSection = createSection({ icon: 'tag', title: t('links.list'), previewKey: 'list' });
     listSection.appendChild(createHint(t('links.listDesc')));
     listSection.appendChild(createHint(t('links.templateHelp')));
     const list = el('div', 'sp-link-list');
@@ -129,6 +126,7 @@ export const linksTab = {
       }
       ln.items.forEach((link, index) => {
         const card = el('div', 'sp-link-card');
+        markPreview(card, `link:${link.id}`);
         const top = el('div', 'sp-link-card__top');
         const favicon = faviconPreview(link);
         favicon.setAttribute('data-sp-link-favicon', '');

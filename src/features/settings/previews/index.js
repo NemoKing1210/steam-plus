@@ -1,6 +1,9 @@
+import { createDlcPreview } from './dlc.js';
 import { createGamepagePreview } from './gamepage.js';
 import { createGeneralPreview } from './general.js';
+import { createLinksPreview } from './links.js';
 import { createPricesPreview } from './prices.js';
+import { createRegionPreview } from './region.js';
 import { createTranslationPreview } from './translation.js';
 
 const FACTORIES = new Map([
@@ -8,6 +11,9 @@ const FACTORIES = new Map([
   ['translation', createTranslationPreview],
   ['gamepage', createGamepagePreview],
   ['prices', createPricesPreview],
+  ['links', createLinksPreview],
+  ['dlc', createDlcPreview],
+  ['region', createRegionPreview],
 ]);
 
 /** Build the decorative preview board registered for a page id, if any. */
