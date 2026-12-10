@@ -286,6 +286,33 @@ takes `.is-open` (green gradient); the account-dropdown entry takes
   transition; the loader spinner is the only loop and stops under reduced
   motion.
 
+### Live page spotlight (`.sp-live-spotlight`, `.sp-live-spotlight__tag`)
+- Hovering or focusing a control whose preview key maps to a real page element
+  (a game-page block, the price comparison, a links chip, the add-on block,
+  translation content, or the region banner/offer) outlines it on the Steam
+  page behind the dock: a 2px `--sp-accent` ring offset 4px, a soft accent
+  wash and glow, and a fixed label tag (target name, `z-index: 999999`, below
+  the dock at `1000000`).
+- A block the draft hides (or slims in compact mode) has its hiding rules
+  dropped for the duration of the hover; a collapsed prices/add-on block is
+  expanded. Both get the `--revealed` modifier (warning ring and wash) and
+  append the `Temporarily revealed` chip to the tag. Leaving the control
+  restores the exact hidden/collapsed layout.
+- A fixed `.sp-live-spotlight__scrim` sits below the tag and above the page,
+  dims it with a translucent dark wash and blurs it through
+  `backdrop-filter`. An SVG mask cuts a transparent hole around every
+  highlighted target (plus 8px for the ring), so only the target stays sharp;
+  the mask is rebuilt on scroll/resize. The scrim is `pointer-events: none`
+  and disappears while no target intersects the viewport.
+- The tag is decorative (`aria-hidden`, `pointer-events: none`), never
+  intercepts the page, and is excluded from content scans like the rest of
+  our UI.
+- Off-screen targets scroll into view once, after a short hover intent, with
+  `block: nearest` and the target's 96px scroll margin. The spotlight is
+  suppressed in full-screen dock mode, where the page is not visible, and
+  adds no entrance animation — only the shared ring transition, dropped under
+  reduced motion.
+
 ### Cache page (`.sp-cache-*`)
 Storage meter: large fill-percentage number (accent/amber/red by
 `--low/--mid/--high` tone), used-bytes line, segmented bar with one tone
@@ -507,11 +534,12 @@ stay excluded from content scans via `isOwnUi()` and the observer filter.
   staggered fade of nav items / page sections.
 - Search results and preview highlights use a 0.12–0.15s border/ring
   transition; board content repaints from the 120ms preview debounce
-  without its own entrance animation.
+  without its own entrance animation. The live page spotlight uses the same
+  ring transition and no entrance animation.
 - Respect `prefers-reduced-motion: reduce` — drop animations/transitions for
   our UI (Steam content keeps its own behavior). The dock slide, page shift,
-  resize feedback, preview highlights and the loader spinner are all
-  disabled there.
+  resize feedback, preview highlights, live spotlight rings and the loader
+  spinner are all disabled there.
 - A settings page should never look “busy”: one coordinated entrance at
   a time, no loops, no bounce.
 

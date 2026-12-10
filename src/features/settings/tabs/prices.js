@@ -129,6 +129,7 @@ export const pricesTab = {
       createSwitchRow({
         checked: pr.showConverted !== false,
         label: t('prices.showConverted'),
+        previewKey: 'display',
         onChange: (checked) => {
           pr.showConverted = checked;
         },

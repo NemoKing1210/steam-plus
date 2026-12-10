@@ -53,12 +53,15 @@ export function createTranslationPreview() {
   node.append(sample, meta, scopes, note);
 
   const targets = new Map([
+    ['enabled', [sample, scopes]],
     ['display', [sample]],
     ['trigger', [sample]],
-    ['scopes', [sample]],
+    ['cached', [sample]],
+    ['scopes', [scopes]],
     ['provider', [note]],
     ['target', [note]],
   ]);
+  for (const [id, row] of scopeRows) targets.set(`scope:${id}`, [row]);
 
   function update(draft) {
     const tr = draft.translation;

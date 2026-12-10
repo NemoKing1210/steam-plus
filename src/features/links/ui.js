@@ -46,6 +46,7 @@ export function paintLinks(root, { context, items, openInNewTab }) {
     const chip = el('a', 'sp-links__chip');
     chip.href = href;
     chip.title = href;
+    if (link.id) chip.dataset.spLinkId = link.id;
     if (openInNewTab !== false) {
       chip.target = '_blank';
       chip.rel = 'noopener noreferrer';

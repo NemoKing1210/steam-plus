@@ -1625,6 +1625,58 @@ html.sp-settings-resizing .sp-panel-dock__resizer::after {
   display: none;
 }
 
+.sp-live-spotlight {
+  outline: 2px solid var(--sp-accent) !important;
+  outline-offset: 4px !important;
+  box-shadow: 0 0 0 6px rgba(102, 192, 244, 0.14), 0 0 26px rgba(102, 192, 244, 0.22) !important;
+  scroll-margin-block: 96px;
+  transition: outline-color 0.12s ease, box-shadow 0.12s ease;
+}
+.sp-live-spotlight--revealed {
+  outline-color: var(--sp-warning) !important;
+  box-shadow: 0 0 0 6px rgba(229, 176, 74, 0.16), 0 0 26px rgba(229, 176, 74, 0.22) !important;
+}
+.sp-live-spotlight__scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 999998;
+  pointer-events: none;
+  background: rgba(8, 13, 21, 0.62);
+  -webkit-backdrop-filter: blur(4px) saturate(0.88);
+  backdrop-filter: blur(4px) saturate(0.88);
+  transition: opacity 0.12s ease;
+}
+.sp-live-spotlight__tag {
+  position: fixed;
+  z-index: 999999;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: min(360px, calc(100vw - 16px));
+  padding: 5px 9px;
+  border: 1px solid rgba(102, 192, 244, 0.55);
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--sp-bg-1) 0%, var(--sp-bg-2) 100%);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55), inset 0 1px 0 var(--sp-highlight);
+  color: var(--sp-text-strong);
+  font: 700 11px/1.3 "Motiva Sans", Arial, Helvetica, sans-serif;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.sp-live-spotlight__tag-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sp-live-spotlight__tag-state {
+  padding: 1px 6px;
+  border-radius: 2px;
+  background: var(--sp-warning-soft);
+  color: var(--sp-warning);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
 /* == Sections / fields ====================================================== */
 .sp-panel__section {
   margin: 0 0 10px;
@@ -3000,9 +3052,6 @@ html.sp-settings-resizing .sp-panel-dock__resizer::after {
 .sp-prices__tr.is-cheapest .sp-prices__td {
   background: rgba(164, 208, 7, 0.07);
 }
-.sp-prices__tr.is-cheapest .sp-prices__td:first-child {
-  box-shadow: inset 3px 0 0 var(--sp-success);
-}
 .sp-prices__td small.sp-prices__currency {
   margin-left: 6px;
   color: var(--sp-text-muted);
@@ -3928,6 +3977,8 @@ html.sp-settings-resizing .sp-panel-dock__resizer::after {
   .sp-preview__region-country,
   .sp-preview__spinner,
   .sp-preview__note,
+  .sp-live-spotlight,
+  .sp-live-spotlight__scrim,
   .sp-panel-dock__chip--live::before,
   .sp-panel-dock__resizer::after,
   .sp-segmented__thumb,

@@ -153,7 +153,7 @@ steam-plus/
 │   ├── features/
 │   │   ├── gamepage/
 │   │   │   ├── blocks.js   # Hideable store game-page blocks + CSS builder
-│   │   │   └── index.js    # CSS-driven hiding, URL watcher, bus listener
+│   │   │   └── index.js    # CSS-driven hiding, URL watcher, bus listener, skip setter
 │   │   ├── prices/
 │   │   │   ├── regions.js  # Compared store regions (no FX — see fx.js)
 │   │   │   ├── fx.js       # Live exchange rates (2 providers + 24h GM cache)
@@ -185,6 +185,7 @@ steam-plus/
 │   │       ├── preview-model.js # PREVIEW_ON_SAVE paths, safe-draft preview,
 │   │       │               #   changed-section diffing
 │   │       ├── search-index.js # Search tokenizer + entry scoring
+│   │       ├── spotlight.js # Live-page highlight and temporary reveal for preview keys
 │   │       ├── previews/   # One decorative board per settings page
 │   │       │   ├── index.js     # getPreview(id) registry
 │   │       │   ├── highlight.js # applyHighlight(targets, key) (shared parts)
@@ -524,6 +525,11 @@ content scans (`isOwnUi`).
   routes `pointerover`/`focusin` from `[data-sp-preview]` controls into
   `highlight()`. `highlight.js` clears every registered part first, then
   marks the one for the key — several keys can share one board part.
+  The same pointer/focus routing also calls `spotlight.js`, which outlines the
+  matching real Steam element (game-page block, price comparison, links chip,
+  add-on block, translation content or region banner/offer) and temporarily
+  reveals or expands it when the draft hides or collapses it; full-dock mode
+  suppresses it because the page is covered.
 - `controls.js`: reusable Steam-styled controls — `createSection` (icon +
   caption), `createField` (label above the control), `createHint`,
   `createSwitchRow` (switch + ON/OFF pill), `createSwitchCell` (bare
@@ -563,10 +569,37 @@ content scans (`isOwnUi`).
   descriptions), each with the container selectors that hide the block header
   included;
   `isGamePageUrl()` gates `/app/<id>` + `/agecheck/app/<id>`;
-  `buildGamepageCss(hidden)` emits the `display: none !important` rules.
+  `getGamepageBlock(id)` resolves one entry;
+  `buildGamepageCss(hidden, compact, skip)` emits the
+  `display: none !important` rules and omits the ids in `skip`.
+- `tabs/region.js`
+  also owns the region-search rows and the search-overlay launcher.
+- `spotlight.js`: `showLiveSpotlight(pageId, key)` / `clearLiveSpotlight()`
+  resolve the active page + `data-sp-preview` key through the pure
+  `spotlightKeyRoute(pageId, key)` (the same key means different targets on
+  different pages) and outline every matching real element with
+  `.sp-live-spotlight` (accent ring + glow). A fixed, non-interactive
+  `.sp-live-spotlight__tag` names the target and a fixed
+  `.sp-live-spotlight__scrim` (z-index `999998`, below the tag) dims and blurs
+  the rest of the page through a data-URI SVG mask with a transparent rect per
+  highlighted element. Game-page keys reuse the hide rules: hidden/compact
+  blocks are omitted from `#sp-gamepage-style` through
+  `setGamepageSpotlightSkip()`, get the warning `.sp-live-spotlight--revealed`
+  ring and the `gamepage.spotlightRevealed` chip. Prices and add-ons expand a
+  collapsed block for the hover duration with their `setPricesCollapsed` /
+  `setDlcCollapsed` helpers; links select the card's chip through
+  `data-sp-link-id`; translation scopes use `getTarget(id).selector` (behaviour
+  keys prefer the existing `.sp-translation` / `.sp-translate-btn` UI); the
+  region tab maps `banner` to `.sp-region-banner` and the other keys to the
+  existing offer/status/loader. Off-screen targets are scrolled into view
+  after a 180 ms hover intent, honouring `prefers-reduced-motion`; the panel
+  clears everything on leave, page switch, rebuilds, full-dock resize and
+  close. Page ids that add no block (`general`, `about`, `cache`) never route.
 - `index.js`: `applyGamepageSettings()` keeps a single `#sp-gamepage-style`
   element in sync with settings (removed when disabled, off-page, or
-  nothing hidden). Pure CSS keeps working across Steam re-renders —
+  nothing hidden) and consults the spotlight skip set.
+  `setGamepageSpotlightSkip(ids)` replaces that set and re-applies the
+  stylesheet. Pure CSS keeps working across Steam re-renders —
   navigation is observed through the shared `watchStoreNavigation()`
   helper — plus a `settings:gamepage` bus listener for live Save updates.
 
@@ -690,7 +723,9 @@ anything inside `.sp-panel-dock` (the dock and all preview boards),
 `.sp-confirm-overlay`, `.sp-toasts`, `.sp-settings-btn`, `.sp-translation`,
 `.sp-translate-btn`, `.sp-prices`, `.sp-links`, `.sp-dlc`, `.sp-viewer-overlay`,
 `.sp-region-banner` / `-offer` / `-status` / `-loader` / `-othersite-reload`,
-`.sp-search-overlay` / `.sp-searchbox`), `resolveTargetLanguage(targetSetting)`
+`.sp-search-overlay` / `.sp-searchbox`, `.sp-live-spotlight__scrim` /
+`.sp-live-spotlight__tag`),
+`resolveTargetLanguage(targetSetting)`
 (explicit value, else Steam `<html lang>` first two letters, else
 `navigator.language`). `eachNode` exists because DOM collections
 (`NodeList`, `HTMLCollection`, `addedNodes`, `classList`) are **not iterable in

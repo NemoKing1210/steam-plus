@@ -7,6 +7,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.34.0] - 2026-12-11
+
+### Added
+
+- The page now dims and blurs around the highlighted target while a settings control is hovered; a masked scrim keeps every highlighted element sharp, follows scroll and resize, and disappears with the spotlight
+
+## [0.33.0] - 2026-12-11
+
+### Added
+
+- The real-page spotlight now covers every block-changing settings page: hovering a prices, external-links, add-on or translation control outlines the matching block, chip or content on the page behind the dock
+- A collapsed price comparison or add-on block expands while its setting is hovered and collapses again on leave; a hovered link card outlines that link's chip, and translation scope switches outline the content that scope controls
+- The region banner and offer/status controls outline the matching region UI when it exists on the current page
+
+## [0.32.0] - 2026-12-11
+
+### Added
+
+- Hovering a game-page setting (a hide-block switch, the master switch or the Early Access tri-state) now highlights the matching block on the real Steam page with an accent ring and a small label tag; a block the draft hides is temporarily revealed under a warning ring and marked “Temporarily revealed”, then hidden again when the pointer leaves
+- Off-screen blocks are scrolled into view after a short hover intent, respecting reduced-motion preferences, and the spotlight stays off in the full-screen dock where the page is not visible
+
+## [0.31.1] - 2026-12-11
+
+### Changed
+
+- The cheapest price row no longer draws a green inset bar on its first cell; the row keeps its tinted background
+
 ## [0.31.0] - 2026-12-11
 
 ### Added
@@ -30,6 +57,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Importing a backup while the panel is open now applies the imported on-save settings immediately instead of keeping the old values on the page
 - An external settings write no longer counts as an unsaved region change, so closing the panel stops resetting the open region search overlay
 
+[0.34.0]: https://github.com/NemoKing1210/steam-plus/releases/tag/v0.34.0
+[0.33.0]: https://github.com/NemoKing1210/steam-plus/releases/tag/v0.33.0
+[0.32.0]: https://github.com/NemoKing1210/steam-plus/releases/tag/v0.32.0
+[0.31.1]: https://github.com/NemoKing1210/steam-plus/releases/tag/v0.31.1
 [0.31.0]: https://github.com/NemoKing1210/steam-plus/releases/tag/v0.31.0
 
 ## [0.30.6] - 2026-11-22

@@ -36,6 +36,7 @@ import {
 import { applySafePreview, changedSections } from './preview-model.js';
 import { getPreview } from './previews/index.js';
 import { searchEntries } from './search-index.js';
+import { clearLiveSpotlight, showLiveSpotlight } from './spotlight.js';
 
 const SECTION_EVENTS = {
   translation: 'settings:translation',
@@ -355,7 +356,9 @@ function unmountPreview() {
 function onPreviewPoint(event) {
   const node = event.target?.closest?.('[data-sp-preview]');
   if (!node) return;
-  previewModule?.highlight(node.dataset.spPreview || null);
+  const key = node.dataset.spPreview || null;
+  previewModule?.highlight(key);
+  syncLiveSpotlight(key);
 }
 
 function onPreviewLeave(event) {
@@ -364,6 +367,20 @@ function onPreviewLeave(event) {
   const next = event.relatedTarget?.closest?.('[data-sp-preview]');
   if (next === node) return;
   previewModule?.highlight(null);
+  syncLiveSpotlight(next?.dataset.spPreview ?? null);
+}
+
+/**
+ * Highlight the matching block on the real Steam page. The full-screen dock
+ * covers the page, so there is nothing to show (and no page scroll is
+ * allowed) in that mode.
+ */
+function syncLiveSpotlight(key) {
+  if (!panelOpen || !key || isFullDock(window.innerWidth)) {
+    clearLiveSpotlight();
+    return;
+  }
+  showLiveSpotlight(activePageId, key);
 }
 
 function buildDock() {
@@ -429,6 +446,7 @@ function onRailKeydown(event) {
 
 export function switchPanelPage(id) {
   if (!panelOpen || !draft || !pages.has(id)) return;
+  clearLiveSpotlight();
   activePageId = id;
   writeStored(SETTINGS_TAB_KEY, id);
   renderContent();
@@ -481,6 +499,7 @@ function ensurePage(id) {
 
 function rebuildBuiltPages() {
   if (!dockRoot) return;
+  clearLiveSpotlight();
   eachNode(dockRoot.querySelectorAll('[data-sp-page]'), (section) => {
     if (!section.dataset.spBuilt) return;
     delete section.dataset.spBuilt;
@@ -872,6 +891,7 @@ function applyGeometry() {
 
 function onWindowResize() {
   if (!panelOpen) return;
+  if (isFullDock(window.innerWidth)) clearLiveSpotlight();
   document.documentElement.classList.toggle('sp-settings-full', isFullDock(window.innerWidth));
   applyGeometry();
 }
@@ -1003,6 +1023,7 @@ function removeWindowListeners() {
 
 function openDock() {
   if (panelOpen) return;
+  clearLiveSpotlight();
   if (closeTimer) {
     clearTimeout(closeTimer);
     closeTimer = 0;
@@ -1050,6 +1071,7 @@ function openDock() {
 
 function closeDock({ restore = true } = {}) {
   if (!panelOpen) return;
+  clearLiveSpotlight();
   const root = dockRoot;
   const connected = !!root?.isConnected;
   if (restore) restorePreview(connected);

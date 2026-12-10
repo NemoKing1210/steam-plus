@@ -26,6 +26,7 @@ src/
 ├── features/settings/
 │   ├── index.js             # settings entry: account-menu item + header fallback
 │   ├── panel.js             # tabbed panel shell (registerTab)
+│   ├── spotlight.js         # live-page highlight + dim/blur scrim + temporary reveal
 │   ├── controls.js          # row / switch / select / segmented / checkbox
 │   └── tabs/                # general.js, translation.js, gamepage.js (sectioned cards)
 ├── features/gamepage/

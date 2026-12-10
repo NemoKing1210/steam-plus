@@ -45,6 +45,7 @@ export const translationTab = {
       createSwitchRow({
         checked: tr.enabled !== false,
         label: t('translation.enabled'),
+        previewKey: 'enabled',
         onChange: (checked) => {
           tr.enabled = checked;
         },
@@ -125,6 +126,7 @@ export const translationTab = {
       createSwitchRow({
         checked: tr.showCached !== false,
         label: t('translation.showCached'),
+        previewKey: 'cached',
         onChange: (checked) => {
           tr.showCached = checked;
         },
@@ -145,6 +147,7 @@ export const translationTab = {
         createSwitchCell({
           label: t(target.labelKey),
           checked: tr.scopes[target.id] !== false,
+          previewKey: `scope:${target.id}`,
           onChange: (checked) => {
             tr.scopes[target.id] = checked;
           },

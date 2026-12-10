@@ -1542,6 +1542,269 @@ the locale test; add the CSS assertion; rebuild; verify live; update
 - [x] `npm test` and `npm run ci` pass; `CHANGELOG.md`, `DESIGN.md` and
       `AGENTS.md` describe the chevron and the stored state.
 
+### T-044 — Highlight the real page block when a settings control is hovered
+
+- **Status:** done
+- **Priority:** P2
+- **Size:** M
+- **Area:** settings / gamepage
+- **Depends on:** T-042
+- **Start date:** 2026-12-11
+- **Completed:** 2026-12-11
+- **Version:** 0.32.0
+- **Touches:** `src/features/gamepage/blocks.js`,
+  `src/features/gamepage/index.js`, new `src/features/gamepage/spotlight.js`,
+  `src/features/settings/panel.js`, `src/utils/dom.js`, `src/main.js`,
+  `src/styles/app.css`, `src/i18n/locales/*.js`,
+  `tests/gamepage-css.test.js`, `tests/styles.test.js`, `DESIGN.md`,
+  `AGENTS.md`
+
+**Goal.** Hovering a game-page setting in the dock (a hide-block switch, the
+master switch, the Early Access tri-state) outlines the affected block on the
+real Steam page. A block the draft hides is temporarily revealed while the
+control is hovered, so the user can see exactly what the switch controls.
+
+**Context.** The dock's preview board is a miniature, but the user asked for
+the real page: the dock is non-modal and the page stays visible, so the most
+direct explanation of a hide switch is the block itself lighting up. Hidden
+blocks currently vanish, which makes the switch impossible to judge.
+
+**Current state.** `src/features/settings/tabs/gamepage.js` tags every block
+switch and the Early Access field with `data-sp-preview` keys equal to
+`GAMEPAGE_BLOCKS` ids (`enabled` for the master switch). `panel.js`
+(`onPreviewPoint` / `onPreviewLeave`) already routes those keys into the
+miniature board's `highlight()`. Hiding is pure CSS:
+`src/features/gamepage/index.js` keeps one `#sp-gamepage-style` element built
+by `buildGamepageCss(hidden, compact)` in `blocks.js`. There is no mechanism
+to reveal one hidden block temporarily, no live-page highlight, and
+`isOwnUi()`/the scan filter do not know about a spotlight tag.
+
+**Approach.** Add `src/features/gamepage/spotlight.js`: map a preview key to
+the block's selectors (or the union of all blocks for `enabled`), skip that
+block's hiding rules while it is hovered through
+`setGamepageSpotlightSkip(ids)` in `gamepage/index.js`, and let
+`buildGamepageCss` accept a skip set. Add our classes to the matched Steam
+elements: `.sp-live-spotlight` (accent outline + soft glow) and
+`.sp-live-spotlight--revealed` (warning outline) when the block is hidden or
+compact. A fixed, non-interactive `.sp-live-spotlight__tag` names the block
+and appends “Temporarily revealed” for a revealed one. The panel clears the
+spotlight on leave, page switch, rebuild, resize to full-dock mode, and close;
+the full-screen dock suppresses it because the page is not visible. Off-screen
+targets are scrolled into view after a short hover-intent delay, respecting
+`prefers-reduced-motion`. Rejected: cloning the block into the dock (stale
+data, heavy) and driving the reveal from a second stylesheet with
+`display: revert` (it overrides the natural display of flex/grid containers
+and needs higher-specificity overrides).
+
+**Scope / non-goals.** Game-page blocks only; the prices/links/add-ons/
+translation/region pages keep their miniature-board highlight. No new
+settings, storage keys, requests or permissions; no change to what is hidden
+or persisted.
+
+**Risks.** Steam DOM churn (elements are re-queried per hover, classes never
+cached across scans); nested blocks (an ancestor hidden block is added to the
+skip set by walking up from the target); opening a hidden block reflows the
+page (the hover-intent scroll keeps it visible); the spotlight tag must stay
+out of content scans (`isOwnUi` + observer filter); locale parity for the one
+new string; full-dock mode must not scroll the page behind the panel.
+
+**Plan.**
+
+1. Add the skip parameter to `buildGamepageCss` and the
+   `setGamepageSpotlightSkip()` setter in `gamepage/index.js`; add a pure
+   test for hidden/compact/skip behaviour.
+2. Write `gamepage/spotlight.js` (resolve targets, collect reveal ids, apply
+   classes and tag, defer scroll, reposition on scroll/resize, clear).
+3. Wire it into `panel.js` for pointerover/pointerout, focusin/focusout,
+   page switch, rebuilt pages and close; suppress while the dock is full.
+4. Add the CSS, the locale keys (`gamepage.spotlightRevealed`, updated
+   `panel.previewHint`), and the scan exclusions.
+5. Update `DESIGN.md`, `AGENTS.md`, `CHANGELOG.md`, version, README; run
+   `npm run ci`.
+
+**Acceptance criteria**
+
+- [x] Hovering a visible block switch outlines the matching Steam block with
+      an accent ring and names it in a small tag; moving away clears both.
+- [x] Hovering a hidden block switch temporarily reveals the block, outlines
+      it in the warning tone and marks the tag “Temporarily revealed”; moving
+      away hides it again.
+- [x] The master switch outlines every block it controls; the Early Access
+      tri-state temporarily shows the full block when compact or hidden.
+- [x] Off-screen targets are scrolled into view after a short intent delay,
+      without motion under reduced-motion preferences.
+- [x] The spotlight is cleared by page switch, dock close, rebuilt pages and
+      the full-screen dock, and the page is never scrolled behind a full dock.
+- [x] `npm test` and `npm run ci` pass; the locale key order test passes; the
+      version, changelog, README and docs are updated.
+
+### T-045 — Extend the live page spotlight to every block-changing setting
+
+- **Status:** done
+- **Priority:** P2
+- **Size:** M
+- **Area:** settings / prices / links / dlc / translation / region
+- **Depends on:** T-044
+- **Start date:** 2026-12-11
+- **Completed:** 2026-12-11
+- **Version:** 0.33.0
+- **Touches:** `src/features/settings/spotlight.js` (moved from
+  `src/features/gamepage/spotlight.js`), `src/features/settings/panel.js`,
+  `src/features/settings/tabs/{prices,links,dlc,translation}.js`,
+  `src/features/settings/previews/{translation.js,links.js}`,
+  `src/features/links/ui.js`, `AGENTS.md`, `DESIGN.md`, `TODO.md`,
+  `CHANGELOG.md`, `README.md`, `tests/spotlight.test.js`
+
+**Goal.** Every settings control that adds, moves, collapses or changes an
+injected block (prices, external links, add-ons, translation UI and the region
+banner/offer) highlights the matching real element on hover, exactly like the
+game-page hide switches shipped in T-044. Collapsed prices/add-on blocks are
+temporarily expanded while hovered and collapse again on leave.
+
+**Context.** T-044 proved the pattern for pure-CSS hiding: the dock is
+non-modal, so the real page is the clearest preview of what a setting changes.
+The same argument applies to the blocks the script injects itself. Today only
+the game-page tab drives the spotlight; hovering a prices, links, add-on or
+translation control only repaints the miniature board.
+
+**Current state.** `src/features/gamepage/spotlight.js` owns the whole engine
+(classes, tag, scroll intent, viewport listeners) and resolves keys with no
+page context, so the shared key `enabled` cannot tell the game-page, links and
+add-on tabs apart. `panel.js` (`syncLiveSpotlight`) passes only the key. The
+relevant tabs already tag most controls with `data-sp-preview` keys:
+prices `enabled`/`autoLoad`/`convertTo`/`fxTtl`/regions as `onsave`,
+`position`, `sort`, `display`; links `enabled`, `open`, `list`, per-card
+`link:<id>`; add-ons `enabled`, `sort`, `display`; translation `provider`,
+`trigger`, `display`, `target`, `scopes`. Missing keys: links/add-on
+`position`, translation `enabled`/`showCached`, per-scope switches. The links
+chips (`src/features/links/ui.js`) carry no link id, so a card cannot select
+its chip. `.sp-prices` and `.sp-dlc` expose `is-collapsed` plus
+`setPricesCollapsed`/`setDlcCollapsed` for temporary expansion.
+
+**Approach.** Move the engine to `src/features/settings/spotlight.js` (it is
+driven by the settings UI) and make it page-aware:
+`showLiveSpotlight(pageId, key)`. A pure `spotlightKeyRoute(pageId, key)`
+maps a page + key to a target kind (`gamepage`, `prices`, `links`, `dlc`,
+`translation`, `region`, or `null`). Each kind builds a plan
+`{ elements, label, prepare, cleanup, revealed, scroll }`:
+game-page keeps the skip-set reveal; prices/add-ons outline the block root and
+call the collapse helper for the hover duration; links selects the chip by a
+new `data-sp-link-id` attribute or the block root; translation uses
+`getTarget(id).selector` for `scope:<id>` and the union of target selectors
+(or existing `.sp-translation`/`.sp-translate-btn` for behaviour keys)
+otherwise; region maps `banner` to `.sp-region-banner` and the other keys to
+`.sp-region-offer`/`.sp-region-status`/`.sp-region-loader`. Reuse the existing
+tag, classes and CSS; the tag state stays “Temporarily revealed” for both a
+revealed hidden block and a temporarily expanded one.
+
+**Scope and non-goals.** Hover behaviour only: no settings/schema change, no
+new requests, no new observers. Viewer/cache controls, general/about pages and
+controls that do not touch page blocks keep no spotlight. Region only outlines
+UI that already exists on the current page; it never triggers a bypass.
+
+**Risks and edge cases.** Shared keys require the active page id (never infer
+from the key). Blocks can be absent (non–game pages, free games, no add-ons,
+signed out) — then nothing is highlighted. The temporary collapse must be
+restored only when the block was collapsed on entry. Translation scopes can
+match many review/comment nodes; the union is capped by what the current page
+actually renders. Steam re-renders and settings preview repaints must not
+leave classes or a stale tag behind; every clear path still runs
+`clearLiveSpotlight()`. Full-dock mode still suppresses the spotlight.
+
+**Plan.**
+
+1. Extract the engine into `features/settings/spotlight.js`, add
+   `spotlightKeyRoute(pageId, key)` and per-kind plans; keep the game-page
+   skip/reveal logic byte-for-byte in behaviour.
+2. Update `panel.js` to pass `activePageId`.
+3. Add the missing preview keys (links/add-on `position`, translation
+   `enabled`, `showCached`, `scope:<id>`) and the `data-sp-link-id` attribute;
+   teach the translation board to highlight scope rows.
+4. Add `tests/spotlight.test.js` for the pure route mapping; update
+   `AGENTS.md`, `DESIGN.md`, `CHANGELOG.md`, README and bump the version.
+5. Run `npm run ci`, extend the headless smoke run to prices/links/add-ons/
+   translation, and update this entry.
+
+**Acceptance criteria**
+
+- [x] Hovering a prices control outlines `.sp-prices`; a collapsed block is
+      expanded while hovered and collapses again on leave.
+- [x] Hovering a links control outlines `.sp-links`; hovering a link card
+      outlines that link's chip.
+- [x] Hovering an add-on control outlines `.sp-dlc`; a collapsed block is
+      expanded while hovered and collapses again on leave.
+- [x] Hovering a translation scope outlines the content that scope controls;
+      behaviour/engine keys outline the existing translation UI (falling back
+      to scope content), and the per-scope row highlights on the board.
+- [x] Hovering the region banner switch outlines the banner; mode/country
+      outline the existing offer/status UI when present.
+- [x] Moving away, switching pages, closing the dock and the full-dock mode
+      clear every class, tag and temporary expansion.
+- [x] `npm test` and `npm run ci` pass; locale key order is unchanged; version,
+      changelog, README and docs are updated.
+
+### T-046 — Dim and blur the page around the spotlight target
+
+- **Status:** done
+- **Priority:** P2
+- **Size:** S
+- **Area:** settings / spotlight
+- **Depends on:** T-045
+- **Start date:** 2026-12-11
+- **Completed:** 2026-12-11
+- **Version:** 0.34.0
+- **Touches:** `src/features/settings/spotlight.js`, `src/styles/app.css`,
+  `src/utils/dom.js`, `src/main.js`, `DESIGN.md`, `AGENTS.md`,
+  `CHANGELOG.md`, `README.md`, `TODO.md`
+
+**Goal.** While a settings control is hovered, everything except the
+highlighted real-page target is dimmed and blurred, so the target is the only
+sharp element on the page.
+
+**Current state.** `src/features/settings/spotlight.js` outlines the target
+and positions the label tag, but the surrounding page keeps its normal
+brightness and focus. The scrim must sit below the tag (`999999`) and the dock
+(`1000000`) and must not intercept pointer events.
+
+**Approach.** Add one fixed, non-interactive `.sp-live-spotlight__scrim` with a
+translucent dark background and a modest `backdrop-filter: blur()`. Cut a
+transparent hole for each highlighted element with a data-URI SVG mask
+(white canvas, transparent rounded rects) rebuilt from the elements' viewport
+rects whenever the tag repositions on scroll/resize. Pad each hole so the
+outline and ring stay sharp; fade the scrim out when no target intersects the
+viewport. Clear it with the rest of the spotlight. Exclude it from content
+scans like the tag.
+
+**Scope and non-goals.** No change to routing, targets or settings. The dock,
+tag, confirm dialog, viewer and region loader keep their own stacking; the
+scrim is not shown in full-dock mode because the spotlight is suppressed.
+
+**Risks and edge cases.** A full-viewport backdrop filter costs GPU time on
+heavy store pages — keep the radius small and the layer single. Mask holes must
+be transparent (alpha), not black, or the overlay will not cut out. Multiple
+targets (master switch, translation scopes) need several holes; the union is
+expressed directly in the SVG mask. Off-screen targets leave the page dimmed
+only until the hover-intent scroll brings them in, so the scrim hides while
+nothing is visible.
+
+**Verification.** Headless smoke: scrim exists, holes cover the target rect,
+scrim clears on leave/page switch/close; screenshot eyeballed for a sharp
+target on a dimmed/blurred page. `npm run ci`.
+
+**Acceptance criteria**
+
+- [x] Hovering a spotlighted control dims and blurs the rest of the page while
+      the target stays sharp and interactive through the dock.
+- [x] Multiple highlighted targets each get a mask hole; scrolling and resizing
+      keep the holes aligned.
+- [x] Leaving, switching pages, closing the dock and full-dock mode remove the
+      scrim along with the outline and tag.
+- [x] `npm test` and `npm run ci` pass; docs, changelog, README and version are
+      updated.
+
 - **T-000** Task backlog introduced — `TODO.md` plus the workflow in
   `AGENTS.md` — v0.30.6, 2026-11-22.
 - **T-043** Collapsible preview board — v0.31.0, 2026-12-11.
+- **T-044** Real-page spotlight for game-page settings — v0.32.0, 2026-12-11.
+- **T-045** Live spotlight for prices, links, add-ons and translation — v0.33.0, 2026-12-11.
+- **T-046** Dim and blur the page around the spotlight target — v0.34.0, 2026-12-11.

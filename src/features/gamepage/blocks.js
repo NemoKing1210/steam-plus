@@ -119,16 +119,24 @@ export function getBlockIds() {
   return GAMEPAGE_BLOCKS.map((block) => block.id);
 }
 
+export function getGamepageBlock(id) {
+  return GAMEPAGE_BLOCKS.find((block) => block.id === id) || null;
+}
+
 /**
  * Build the hiding stylesheet for hidden blocks plus the slimming rules for
- * blocks in compact mode (hidden wins when both flags are set).
+ * blocks in compact mode (hidden wins when both flags are set). `skip` names
+ * blocks whose rules are omitted so a settings preview can show them
+ * temporarily without touching the stored values.
  * Returns an empty string when nothing should change.
  */
-export function buildGamepageCss(hidden, compact) {
+export function buildGamepageCss(hidden, compact, skip) {
   const hide = hidden && typeof hidden === 'object' ? hidden : {};
   const slim = compact && typeof compact === 'object' ? compact : {};
+  const skipped = skip instanceof Set ? skip : new Set(skip || []);
   const rules = [];
   for (const block of GAMEPAGE_BLOCKS) {
+    if (skipped.has(block.id)) continue;
     if (hide[block.id] === true) {
       rules.push(`${block.selectors.join(', ')} { display: none !important; }`);
       continue;

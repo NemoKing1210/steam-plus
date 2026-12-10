@@ -46,6 +46,7 @@ export const dlcTab = {
       createField({
         label: t('dlc.position'),
         hint: t('dlc.positionDesc'),
+        previewKey: 'position',
         control: createSelect(
           POSITIONS.map((position) => ({ value: position, label: t(`dlcPos.${position}`) })),
           dl.position,

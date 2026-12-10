@@ -69,6 +69,7 @@ export const linksTab = {
       createField({
         label: t('links.position'),
         hint: t('links.positionDesc'),
+        previewKey: 'position',
         control: createSelect(
           LINK_POSITIONS.map((position) => ({ value: position, label: t(`pricesPos.${position}`) })),
           ln.position,

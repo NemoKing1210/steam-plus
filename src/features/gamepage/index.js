@@ -8,6 +8,26 @@ import {
 } from './blocks.js';
 
 /**
+ * Hidden/compact blocks the settings dock is currently previewing on the
+ * real page. Their rules are omitted from the generated CSS so a hovered
+ * block can be shown without changing the draft.
+ */
+let spotlightSkip = new Set();
+
+export function setGamepageSpotlightSkip(ids) {
+  const next = new Set(ids || []);
+  let same = next.size === spotlightSkip.size;
+  if (same) {
+    next.forEach((id) => {
+      if (!spotlightSkip.has(id)) same = false;
+    });
+  }
+  if (same) return;
+  spotlightSkip = next;
+  applyGamepageSettings();
+}
+
+/**
  * Hiding is pure CSS: a single style element carries
  * `display: none !important` rules for the blocks the user disabled.
  * Stylesheets keep applying to nodes Steam injects later (including
@@ -16,7 +36,10 @@ import {
  */
 export function applyGamepageSettings() {
   const { gamepage } = getSettings();
-  const css = gamepage?.enabled === false ? '' : buildGamepageCss(gamepage?.hidden, gamepage?.compact);
+  const css =
+    gamepage?.enabled === false
+      ? ''
+      : buildGamepageCss(gamepage?.hidden, gamepage?.compact, spotlightSkip);
   const wanted = isGamePageUrl(location.href) && css ? css : '';
   const existing = document.getElementById(GAMEPAGE_STYLE_ID);
   if (!wanted) {

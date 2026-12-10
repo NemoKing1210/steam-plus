@@ -29,3 +29,29 @@ test('the collapsed preview keeps its header and hides the board', () => {
 test('the collapsed preview drops the caption bottom margin', () => {
   assert.match(css, /\.sp-panel__preview\.is-collapsed \.sp-panel__preview-head \{[^}]*margin-bottom: 0/s);
 });
+
+/**
+ * Hovering a game-page control outlines the real block; a block that the
+ * draft hides is revealed with the warning tone so it never reads as a
+ * visible block.
+ */
+test('the live page spotlight uses the accent and warning tones', () => {
+  assert.match(css, /\.sp-live-spotlight \{[^}]*outline: 2px solid var\(--sp-accent\) !important/s);
+  assert.match(css, /\.sp-live-spotlight--revealed \{[^}]*outline-color: var\(--sp-warning\) !important/s);
+});
+
+test('the spotlight tag sits below the settings dock', () => {
+  const dockZ = Number(css.match(/\.sp-panel-dock \{[^}]*?z-index: (\d+)/s)?.[1]);
+  const tagZ = Number(css.match(/\.sp-live-spotlight__tag \{[^}]*?z-index: (\d+)/s)?.[1]);
+  assert.ok(Number.isFinite(dockZ) && Number.isFinite(tagZ));
+  assert.ok(tagZ < dockZ);
+});
+
+test('the spotlight scrim dims and blurs the rest of the page below the tag', () => {
+  const scrimZ = Number(css.match(/\.sp-live-spotlight__scrim \{[^}]*?z-index: (\d+)/s)?.[1]);
+  const tagZ = Number(css.match(/\.sp-live-spotlight__tag \{[^}]*?z-index: (\d+)/s)?.[1]);
+  assert.ok(Number.isFinite(scrimZ) && Number.isFinite(tagZ));
+  assert.ok(scrimZ < tagZ);
+  assert.match(css, /\.sp-live-spotlight__scrim \{[^}]*background: rgba\(/s);
+  assert.match(css, /\.sp-live-spotlight__scrim \{[^}]*backdrop-filter: blur\(/s);
+});
