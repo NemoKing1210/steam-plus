@@ -179,7 +179,17 @@ steam-plus/
 │   │   └── settings/
 │   │       ├── index.js    # Settings entry: account-menu item + header
 │   │       │               #   fallback button, GM menu command, pages
-│   │       ├── panel.js    # Panel shell: home nav + pages (registerPage / togglePanel / refreshPanelDraft)
+│   │       ├── panel.js    # Dock shell: header/search, rail, pages, preview,
+│   │       │               #   draft → preview → save lifecycle
+│   │       ├── dock.js     # Dock width constants and clamping (min/max/full)
+│   │       ├── preview-model.js # PREVIEW_ON_SAVE paths, safe-draft preview,
+│   │       │               #   changed-section diffing
+│   │       ├── search-index.js # Search tokenizer + entry scoring
+│   │       ├── previews/   # One decorative board per settings page
+│   │       │   ├── index.js     # getPreview(id) registry
+│   │       │   ├── highlight.js # applyHighlight(targets, key) (shared parts)
+│   │       │   ├── general.js translation.js gamepage.js prices.js
+│   │       │   └── links.js dlc.js region.js
 │   │       ├── controls.js # Row / switch / select / segmented / text / button
 │   │       └── tabs/
 │   │           ├── general.js       # Interface language, toasts, reset
@@ -188,7 +198,9 @@ steam-plus/
 │   │           ├── prices.js        # Regions, position, sort, display toggles
 │   │           ├── links.js         # External links list editor (templates, icons)
 │   │           ├── dlc.js           # Add-on block switch, position, sort, display, cache
-│   │           ├── region.js        # Mode, country, banner, proxy gateway
+│   │           ├── region.js        # Mode, country, banner, proxy, region search
+│   │           ├── cache-pane.js    # Translation cache meter + entry list
+│   │           ├── about.js         # Product hero, author, repository
 │   │           └── backup.js        # Settings export (file/clipboard) + validated import
 │   ├── styles/
 │   │   ├── tokens.css      # :root design tokens (sp- palette — DESIGN.md)
@@ -232,9 +244,11 @@ Owns the single page-level `MutationObserver` and the debounced scan loop:
 - `runScan()` drains `pendingScanNodes`; the first scan is a full-document
   pass (`hasInitialScan` drops the collected nodes), later scans process only
   added nodes. Nodes belonging to our own UI are skipped via `isOwnUi()`.
-- The observer filters added nodes whose `closest('.sp-panel-overlay,
-  .sp-settings-btn')` hits before they ever reach the queue; every added node
-  is a scan root, so Steam re-renders are picked up automatically.
+- The observer filters added nodes whose `closest('.sp-panel-dock,
+  .sp-confirm-overlay, .sp-toasts, .sp-settings-btn, …')` hits before they
+  ever reach the queue; every added node is a scan root, so Steam re-renders
+  are picked up automatically. The full class list lives in `main.js` and
+  `isOwnUi()` and must stay in sync.
 
 Do not add a second observer or scan loop anywhere else — route new page
 watchers through the existing pipeline.
@@ -246,7 +260,11 @@ Single place for magic values. Notable entries:
 - `SCRIPT_NAME`, storage keys `SETTINGS_KEY = 'sp_settings_v1'`,
   `TRANSLATION_CACHE_KEY = 'sp_translation_cache_v1'`,
   `PRICES_CACHE_KEY = 'sp_prices_cache_v1'`,
-  `DLC_CACHE_KEY = 'sp_dlc_cache_v1'`.
+  `DLC_CACHE_KEY = 'sp_dlc_cache_v1'`; dock UI keys
+  `SETTINGS_DOCK_KEY = 'sp_settings_dock_v1'` (width),
+  `SETTINGS_TAB_KEY = 'sp_settings_tab_v1'` (last page),
+  `SETTINGS_PREVIEW_KEY = 'sp_settings_preview_v1'` (board visibility).
+- Settings UI timing: `SETTINGS_PREVIEW_DEBOUNCE_MS` (120).
 - Translation limits: `TRANSLATION_CACHE_TTL_MS` (7 days),
   `TRANSLATION_CACHE_MAX_ENTRIES` (2000, LRU trim),
   `MAX_CONCURRENT_REQUESTS` (3), `MAX_REQUEST_TEXT_LENGTH` (4000 chars,
@@ -268,9 +286,21 @@ new state. Public API: `loadSettings`, `getSettings`,
 
 Key facts that must survive refactors:
 
-- `saveSettings()` does **not** notify features — the caller (settings UI)
-  emits the matching bus event afterwards. Keep this separation: persistence
-  in `core`, reactions in the UI/features via the bus.
+- Two layers: `savedSettings` (persisted) and `previewSettings` (the open
+  dock's safe draft). `getSettings()` returns the preview when one is
+  active, so every feature sees previewed values; `getSavedSettings()` and
+  `snapshotSettings()` always read the persisted state. Preview API:
+  `beginSettingsPreview()` (clone saved), `setSettingsPreview(next)`
+  (normalize + activate), `endSettingsPreview()` (back to saved),
+  `isPreviewing()`.
+- `onSettingsSaved(listener)` subscribes to persisted writes and returns an
+  unsubscribe; the open dock uses it to merge external writes into its
+  draft without reverting them on Cancel.
+- `saveSettings()` patches both layers, persists, and notifies
+  `onSettingsSaved` — but does **not** emit feature bus events. The caller
+  (settings UI) emits the matching `settings:*` event afterwards. Keep this
+  separation: persistence in `core`, reactions in the UI/features via the
+  bus.
 - Every value is normalized on load and on save (locale whitelist,
   trigger `'auto' | 'manual'`, display `'below' | 'replace'`,
   target language regex, scope booleans defaulting to enabled). Unknown
@@ -284,19 +314,25 @@ Minimal pub/sub: `on(event, fn)` (returns an unsubscribe fn), `off`,
 `emit(event, payload)`. Listener exceptions are caught and logged with code
 `SP-1001` — one bad listener never kills the others. Emitted events:
 
-- `settings:translation` — emitted by the panel footer Save. The engine
-  listens and reconciles live controllers (`applyTranslationSettings`).
-- `settings:gamepage` — emitted by the panel footer Save alongside
-  `settings:translation`. The gamepage feature listens and rebuilds its
-  hiding stylesheet (`applyGamepageSettings`).
-- `settings:prices` — emitted by the panel footer Save as well. The prices
-  feature listens and remounts its comparison block (`applyPricesSettings`).
-- `settings:links` — emitted by the panel footer Save as well. The links
+- `settings:translation` — emitted by the dock on the live-preview tick when
+  the section changed, and by Save. The engine listens and reconciles live
+  controllers (`applyTranslationSettings`); automatic translation paths skip
+  work while `isPreviewing()`.
+- `settings:gamepage` — emitted alongside `settings:translation`. The
+  gamepage feature listens and rebuilds its hiding stylesheet
+  (`applyGamepageSettings`).
+- `settings:prices` — emitted on the preview tick and on Save. The prices
+  feature listens and, while previewing, repaints from cached data without
+  fetching (`applyPricesPreview`); otherwise it remounts (`applyPricesSettings`).
+- `settings:links` — emitted on the preview tick and on Save. The links
   feature listens and remounts its chip block (`applyLinksSettings`).
-- `settings:dlc` — emitted by the panel footer Save as well. The add-on
-  content feature listens and remounts its block (`applyDlcSettings`).
-- `settings:region` — emitted by the panel footer Save as well. The region
-  feature listens and re-evaluates the current page (`applyRegionSettings`).
+- `settings:dlc` — emitted on the preview tick and on Save. The add-on
+  content feature listens and repaints its block without fetching while
+  previewing (`applyDlcPreview`); otherwise remounts (`applyDlcSettings`).
+- `settings:region` — emitted on the preview tick and on Save. The region
+  feature listens and re-evaluates the current page (`applyRegionSettings`);
+  the whole section is on-save, so the preview tick emits it only when Save
+  makes it real.
 - `region:rewrote` — emitted by `bypassRegionBlock()` after replacing the
   error document with guest HTML. `main.js` boots features into it, then
   emits `region:injected` below.
@@ -443,45 +479,81 @@ content scans (`isOwnUi`).
   `initSettingsFeature()` also registers the `GM_registerMenuCommand`
   (guarded with `typeof`). Opening the panel hides the Steam account
   dropdown first and stops event propagation.
-- `panel.js`: page registry (`registerPage`), single modal overlay
-  `.sp-panel-overlay` built lazily (hidden attribute), panel header with
-  product name + `v` version chip (from `GM_info.script.version`) +
-  subtitle + × close, sticky footer with Reset / Cancel / Save. The body
-  shows a home screen (vertical list of page buttons with icon, title,
-  description and the cache badge) or one settings page with a `‹ Back`
-  crumb (`switchPanelPage` / `showHome`). Pages render into a mutable
-  draft on open; nothing is persisted until Save (`saveSettings` +
-  `configureLocale` + every `settings:*` bus event), Cancel / overlay click
-  discards
-  the draft, `Escape` returns home first (or closes on home). Changing
-  the target language clears the translation cache on Save. Scroll lock
-  pins `<body>` with scrollbar compensation (`sp-modal-open`) and
-  swallows wheel/touch outside the panel body.
+- `panel.js`: page registry (`registerPage`), the dock itself and the whole
+  draft → preview → save lifecycle. The shell (`.sp-panel-dock`) is built
+  lazily into the page: a right-pinned, non-modal panel
+  (`role="complementary"`) with the dock header (product name + version
+  chip + search combobox), a page rail grouped into settings/system, the
+  pinned preview board, the scrolling page pane and the sticky footer
+  (Reset / Cancel / Save). `openDock()` snapshots settings
+  (`beginSettingsPreview`), renders every page into a mutable draft, builds
+  the search index (measured; lazy on first focus above a 50 ms budget) and
+  pads `<body>` through `--sp-settings-dock`. Every draft input schedules
+  `applyPreviewNow()` (120 ms debounce): `applySafePreview()` copies the
+  draft minus `PREVIEW_ON_SAVE` paths into the live preview settings
+  (`setSettingsPreview`, what all features read via `getSettings()`),
+  `changedSections()` emits only the `settings:*` bus events whose section
+  changed, the locale is reconfigured and the board repaints. Save persists
+  the draft (`saveSettings`, `configureLocale`, every `settings:*` event,
+  success toast), Cancel / × / `Escape`-on-home restore the saved state,
+  Reset refills the draft with defaults after a confirm. `onSettingsSaved`
+  merges external writes into the open draft without reverting them on
+  Cancel; changing the target language clears the translation cache on Save.
+  Storage: `sp_settings_dock_v1` (resized width), `sp_settings_tab_v1`
+  (last page), `sp_settings_preview_v1` (eye state).
+- `dock.js`: `DOCK_MIN` 360, `DOCK_MAX` 800, `DOCK_DEFAULT` 620,
+  `DOCK_COMPACT` 470, `DOCK_GAP` 16, `DOCK_PAGE_MIN` 760,
+  `DOCK_FULL = 1136`; `clampDockWidth`, `dockOffset`, `isFullDock`,
+  `isCompactDock`. Full mode wins over compact; the wanted width is stored
+  and re-clamped per viewport.
+- `preview-model.js`: `PREVIEW_ON_SAVE` (translation provider/target,
+  prices enabled/autoLoad/regions/convertTo/fxTtl, dlc.enabled, the whole
+  region section), `isOnSavePath`, `applySafePreview(draft, baseline)`,
+  `changedSections(next, prev)`. Add a path here when a setting must not
+  take effect before Save.
+- `search-index.js`: `normalizeSearchText`, `tokenize`, `searchEntries`
+  (label/hint/section/page matching, scored, capped at 40). The panel walks
+  `[data-sp-find]` control nodes (label from `data-sp-label`) into live
+  index entries; a jump switches page, focuses the control and flashes
+  `.is-found`.
+- `previews/`: one decorative board per page (`general`, `translation`,
+  `gamepage`, `prices`, `links`, `dlc`, `region`), registered in
+  `previews/index.js` and selected by the tab's `preview: '<id>'`. Each
+  factory returns `{ node, update(draft), highlight(key) }`; the panel marks
+  the board node `aria-hidden`, calls `update()` on every preview tick and
+  routes `pointerover`/`focusin` from `[data-sp-preview]` controls into
+  `highlight()`. `highlight.js` clears every registered part first, then
+  marks the one for the key — several keys can share one board part.
+- `controls.js`: reusable Steam-styled controls — `createSection` (icon +
+  caption), `createField` (label above the control), `createHint`,
+  `createSwitchRow` (switch + ON/OFF pill), `createSwitchCell` (bare
+  switch for grids), `createSelect`, `createSegmented` (sliding thumb +
+  option icons), `createButton`. `markFind`/`resetFindCounter` tag search
+  targets; `markPreview(node, key)` tags a control for board highlighting;
+  `saveChip(reason)` renders the amber `Applies on save` chip (reason as
+  the tooltip). Section/field/switch helpers accept `previewKey` and
+  `saveReason` and apply both automatically.
 - `confirm.js`: promise-based `confirmDialog({ title, message,
-  confirmLabel, cancelLabel, tone })` modal above the panel; used by the
+  confirmLabel, cancelLabel, tone })` modal above the dock; used by the
   footer Reset (draft is refilled with defaults only after confirmation).
 - `src/ui/toast.js`: `showToast({ type, icon, title, message, duration,
   key, onClick, actions })` notifications (dedup by `key`, max three on
   screen, hover-paused timers). Save shows a success toast; block
   translation failures show human-readable toasts (rate-limit warning,
   unknown provider, generic failure with a Retry action).
-- `controls.js`: reusable Steam-styled controls — `createSection` (icon +
-  caption), `createField` (label above the control), `createHint`,
-  `createSwitchRow` (switch + ON/OFF pill), `createSwitchCell` (bare
-  switch for grids), `createSelect`, `createSegmented` (sliding thumb +
-  option icons), `createButton`.
-- `tabs/general.js`: interface language select (auto +
-  `SUPPORTED_LOCALES` native names) with hint; toasts section (master
-  switch, screen-corner select, auto-hide seconds input); all applied
-  on Save.
-- `tabs/translation.js`: sectioned cards — engine (master switch with
-  pill, provider select from `listProviders()`), behavior
-  (trigger/display segmented, target-language select), scopes (checkbox
-  grid from `listTargets()`). Controls mutate the draft only.
-- `tabs/cache-pane.js`: translation-cache page — storage meter, collapsible
-  stored-translations list with per-entry removal, clear-cache action with
-  status line; `paintCachePane()` repaints meter/list/home badge.
-- `tabs/about.js`: product hero with version chip, author card, repo link.
+- Tabs declare `preview`, optional `livePreview: false` and `saveReason`
+  for the page-level chip, and pass `previewKey`/`saveReason` to the
+  controls that preview live or only apply on Save. `tabs/general.js`:
+  interface language select (auto + `SUPPORTED_LOCALES` native names) with
+  hint; toasts section (master switch, screen-corner select, auto-hide
+  seconds input). `tabs/translation.js`: engine (master switch with pill,
+  provider select from `listProviders()`), behavior (trigger/display
+  segmented, target-language select), scopes (checkbox grid from
+  `listTargets()`). `tabs/cache-pane.js`: storage meter, collapsible
+  stored-translations list with per-entry removal, clear-cache action;
+  `paintCachePane()` repaints meter/list/home badge. `tabs/about.js`:
+  product hero with version chip, author card, repo link. `tabs/region.js`
+  also owns the region-search rows and the search-overlay launcher.
 
 ### `src/features/gamepage/` — hideable store game-page blocks
 
@@ -614,7 +686,8 @@ content scans (`isOwnUi`).
 
 `el(tag, className, text)`, `append`, `debounce`, `eachNode(collection,
 callback)`, `isOwnUi(node)` (true for
-anything inside `.sp-panel-overlay`, `.sp-settings-btn`, `.sp-translation`,
+anything inside `.sp-panel-dock` (the dock and all preview boards),
+`.sp-confirm-overlay`, `.sp-toasts`, `.sp-settings-btn`, `.sp-translation`,
 `.sp-translate-btn`, `.sp-prices`, `.sp-links`, `.sp-dlc`, `.sp-viewer-overlay`,
 `.sp-region-banner` / `-offer` / `-status` / `-loader` / `-othersite-reload`,
 `.sp-search-overlay` / `.sp-searchbox`), `resolveTargetLanguage(targetSetting)`
@@ -694,9 +767,12 @@ auto: `translate()` immediately; manual: waits for the button →
 
 ## Settings
 
-Stored under `sp_settings_v1` (only `getSettings()` reads,
-`saveSettings()` writes). UI language: `'auto'` (browser) or one of the ten
-`SUPPORTED_LOCALES` codes.
+Stored under `sp_settings_v1` (only `getSettings()` reads — the live
+preview when the dock is open, else the saved state; `saveSettings()`
+writes and notifies). UI language: `'auto'` (browser) or one of the ten
+`SUPPORTED_LOCALES` codes. Dock UI state lives in separate keys —
+`sp_settings_dock_v1` (wanted width), `sp_settings_tab_v1` (last page) and
+`sp_settings_preview_v1` (board hidden) — never in the settings object.
 
 | Key | Default | Notes |
 |-----|---------|-------|
@@ -825,9 +901,10 @@ Requires Node.js 22.
 ```bash
 npm install
 npm run dev                # vite-plugin-monkey dev server (dev: prefix)
+npm test                   # node --test "tests/*.test.js"
 npm run build              # vite build + copy dist/ → root artifacts
 npm run verify:artifacts   # fail if dist/ and root artifacts differ
-npm run ci                 # build + verify (CI gate, also in GitHub Actions)
+npm run ci                 # test + build + verify (CI gate, also in GitHub Actions)
 ```
 
 Build facts agents need to know:
@@ -840,6 +917,9 @@ Build facts agents need to know:
   "just in case".
 - `scripts/copy-dist.mjs` copies `ARTIFACT_FILES` from `dist/` to root;
   `verify-artifacts.mjs` enforces byte identity (CI fails on drift).
+- `tests/*.test.js` covers settings normalization, the preview model, the
+  search index and locale key parity with Node's built-in test runner —
+  add a test there for every pure settings/i18n behaviour change.
 - `dist/` and `node_modules/` are gitignored; `package-lock.json` is
   committed.
 

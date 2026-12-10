@@ -46,6 +46,9 @@ Steam palette; do not hardcode raw hexes in component CSS.
 | `--sp-text-strong` | `#ffffff` | headings, nav titles, hovered text |
 | `--sp-text-muted` | `#8f98a0` | secondary text, hints, nav descriptions |
 | `--sp-success` | `#a4d007` | positive states (cracked badge, active dot) |
+| `--sp-warning` | `#e5b04a` | on-save chips, dirty status, hidden-block marks, region notice |
+| `--sp-warning-soft` | `rgba(229,176,74,0.14)` | wash behind warning chips, notes and banners |
+| `--sp-danger` | `#d94126` | destructive actions, validation errors, failed states |
 | `--sp-discount-bg` / `--sp-discount-fg` | `#4c6b22` / `#beee11` | store-green discount badge |
 | `--sp-border` | `#000000` | hard borders (Steam outline style) |
 | `--sp-line` | `rgba(255,255,255,0.1)` | soft dividers |
@@ -81,13 +84,61 @@ font: 12px/1.4 "Motiva Sans", Arial, Helvetica, sans-serif;
 
 ## 4. Surfaces and chrome
 
+- **Docked panel** (`.sp-panel-dock`, the settings default): a fixed
+  full-viewport, pointer-transparent wrapper whose panel
+  (`.sp-panel-dock__panel`) is pinned to the right edge, full height, with a
+  left black border and `box-shadow: -12px 0 40px rgba(0,0,0,.6)`. It is
+  non-modal: the page stays interactive behind it, so it uses
+  `role="complementary"`, not a dialog. Opening slides it in from the right
+  (`translateX(calc(100% + 24px))` → `0`, `280ms
+  cubic-bezier(.2,.8,.2,1)`) and pads `<body>` on the right by the dock
+  width plus a 16px gap (`--sp-settings-dock`), so the page is pushed aside
+  rather than covered. Closing removes the pad and the panel.
+- **Dock geometry**: panel width defaults to `620px`, clamped to
+  `[360px, 800px]` and to `viewport − 16px gap − 760px page minimum`
+  (`src/features/settings/dock.js`). Below 1136px viewport the dock flips to
+  **full** mode (`.is-full`): the panel takes the whole viewport, the page
+  is not shifted, and the resizer is hidden. Below 470px panel width, or in
+  full mode, it is **compact** (`.is-compact`): the rail shrinks to 60px,
+  labels are hidden and each rail item keeps its `title` tooltip. Full wins
+  over compact when both apply. The drag-resized width is stored as the
+  wanted width; each viewport re-clamps it.
+- **Dock rail** (`.sp-panel-dock__rail`): a 172px vertical column on the
+  panel's left, separated by a black border over a `rgba(0,0,0,.22)` wash.
+  Group captions are 9px uppercase muted labels; items are inherited
+  settings buttons with an accent icon, a 13px label and an active accent
+  background. Keyboard: one roving tab stop, `ArrowUp`/`ArrowDown` move,
+  `Home`/`End` jump.
+- **Dock header**: product name + version chip + a search combobox
+  (`.sp-panel-dock__search`, 30px, sunken field) filling the remaining
+  width; results drop under it as a listbox of rows
+  (`.sp-panel-dock__result`) showing the control label, a `Page › Section`
+  crumb and its hint. A jump closes the listbox, switches page, scrolls the
+  control into view and flashes it with `.is-found`.
+- **Pinned preview** (`.sp-panel__preview`): under the dock header, above
+  the scrolling pane and outside it, so the board never scrolls away. A
+  caption row (`.sp-panel__preview-title` + muted hint +
+  `.sp-panel__preview-eye` toggle) sits above a bordered, sunken body
+  limited to 230px. The eye stores its visibility per user. Pages without
+  a board hide the whole block.
+- **Save chips** (`.sp-panel-dock__chip--live` / `--save` and
+  `.sp-save-chip`): pages that preview safely carry a `Live preview` chip in
+  the dock head; pages or controls that need Save carry `Applies on save`
+  in `--sp-warning`, with the concrete reason as the `title` tooltip
+  (network fetch, reload, region). Hovering a highlighted control marks the
+  matching preview part with `.is-highlighted` (accent border + 1px ring).
+- **Resizer** (`.sp-panel-dock__resizer`): a 6px handle straddling the
+  panel's left edge, `role="separator"`, `aria-orientation="vertical"`,
+  `aria-valuenow` = width. Drag or `←`/`→` (16px, 48px with Shift) resizes;
+  `Home`/`End` jump to 360/800. A 2px hairline appears on hover/focus/drag.
 - **Overlay** (`.sp-panel-overlay`): `position: fixed; inset: 0`, center the
   panel, `background: rgba(0,0,0,.72)`, generous padding. Z-index above every
   Steam and injected layer that must not receive clicks (`1000000`).
   Visibility is the `hidden` attribute (`.sp-panel [hidden]` forces
   `display: none`); the page behind is scroll-locked by pinning `<body>`
   with scrollbar compensation (`sp-modal-open`) while wheel/touch events
-  outside the panel body are swallowed.
+  outside the panel body are swallowed. Used by modal shells (viewer,
+  confirm) and older overlay layouts, not by the dock.
 - **Panel** (`.sp-panel`): vertical flex column,
   `width: min(560px, 100%)`, `max-height: min(90vh, 760px)`,
   `overflow: hidden`, background `linear-gradient(180deg, var(--sp-bg-1),
@@ -200,6 +251,37 @@ the dropdown exists): compact Steam-blue gradient button in `#global_actions`
 when any setting differs from defaults. While the panel is open the button
 takes `.is-open` (green gradient); the account-dropdown entry takes
 `.is-open` in accent text instead. Hide the text label under 900px.
+
+### Preview boards (`.sp-preview`)
+- Decorative miniatures of the page the settings affect, rendered from the
+  open draft and marked `aria-hidden="true"` (the caption and eye toggle
+  stay outside that region). They are never interactive: no links, no
+  focusable controls, no real data — sample names, prices and counts only.
+- Every board is one `.sp-preview` root; `--sp-preview--<page>` sets its
+  layout. Shared parts: `.sp-preview__note` (the warning `Applies on save`
+  note), `.sp-preview__line` (skeleton text), `.sp-preview__chevron`, and
+  `.is-off` on the root dims the whole board when the draft disables the
+  feature. A control hover sets `.is-highlighted` on the matching part
+  (accent border + 1px ring), never on the board root by accident.
+- General: a store bar with the account dropdown entry, the dock in
+  miniature, and a toast sample positioned/dimmed/timed from the draft.
+- Translation: a sample review with the translate button and result box in
+  the draft display mode, trigger/target chips and dimmed scope rows.
+- Game page: one row per `GAMEPAGE_BLOCKS` entry, dimmed and eye-off marked
+  when hidden, slimmer when compact.
+- Prices: the comparison table (sort, display toggles, collapse) plus a
+  purchase/sidebar/description map with a marker on the draft position.
+- External links: a chip row built from the draft items with the same
+  favicon/letter fallback, an outbound `↗` when new-tab is on, and a dashed
+  dimmed chip for an invalid template.
+- Add-ons: the block header with the owned counter pill, sample rows with
+  capsule, name, owned pill or price, release date, and the collapse state.
+- Region: a blocked-page sample with the manual offer card, the automatic
+  loader (spinner), the optional notice banner and the country chip, plus
+  the on-save note.
+- Motion on a board is limited to the shared 0.12s border/ring highlight
+  transition; the loader spinner is the only loop and stops under reduced
+  motion.
 
 ### Cache page (`.sp-cache-*`)
 Storage meter: large fill-percentage number (accent/amber/red by
@@ -415,10 +497,18 @@ stay excluded from content scans via `isOwnUi()` and the observer filter.
 ## 6. Motion
 
 - Defaults: `transition: color .15s ease, border-color .15s ease` etc.
+- Dock: the panel slides in over `280ms cubic-bezier(.2,.8,.2,1)` while
+  `<body>` padding eases to the same offset (`240ms ease`); closing
+  reverses both. The dock shell is removed 280ms after the close starts.
 - View switch: directional slide (14px horizontal, `.22s ease-out`) +
   staggered fade of nav items / page sections.
+- Search results and preview highlights use a 0.12–0.15s border/ring
+  transition; board content repaints from the 120ms preview debounce
+  without its own entrance animation.
 - Respect `prefers-reduced-motion: reduce` — drop animations/transitions for
-  our UI (Steam content keeps its own behavior).
+  our UI (Steam content keeps its own behavior). The dock slide, page shift,
+  resize feedback, preview highlights and the loader spinner are all
+  disabled there.
 - A settings page should never look “busy”: one coordinated entrance at
   a time, no loops, no bounce.
 
@@ -427,10 +517,22 @@ stay excluded from content scans via `isOwnUi()` and the observer filter.
 - Keyboard-focusable elements must show a visible focus state:
   `outline: 1px solid var(--sp-accent); outline-offset: 2px` on
   `:focus-visible`.
-- The panel overlay is a modal dialog: `role="dialog"`, `aria-modal`,
-  close on `Escape` and on overlay click, scroll-lock the page behind it.
+- The settings dock is complementary, not modal: `role="complementary"`,
+  no focus trap, the page behind stays reachable. Modal shells
+  (`.sp-panel-overlay`, confirm, viewer) are dialogs: `role="dialog"`,
+  `aria-modal`, close on `Escape` and on overlay click, scroll-lock the page
+  behind them.
+- The dock rail uses a roving tab index: one `0`, the rest `-1`; arrows and
+  `Home`/`End` move focus, `Enter`/`Space` activate. The resizer is a
+  focusable `separator` with `aria-valuenow`.
+- The search input is a combobox (`aria-expanded`,
+  `aria-controls="sp-settings-search-results"`, `aria-activedescendant`);
+  results are a listbox of options; `Escape` clears first, then closes.
+- Preview boards are decorative and `aria-hidden`; the eye toggle, caption
+  and every control stay outside the hidden region.
 - Buttons/links carry `aria-label`/`title` when their visible content is
-  not descriptive enough (e.g. the × close, icon-only header button).
+  not descriptive enough (e.g. the × close, icon-only header button,
+  compact rail items).
 - All text passes contrast on the dark palette: body `--sp-text` on panel
   surfaces ≥ 7:1-ish; never use `--sp-text-muted` for essential info.
 
