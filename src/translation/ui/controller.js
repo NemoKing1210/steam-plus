@@ -1,4 +1,5 @@
 import { Codes, logError, previewText } from '../../core/debug.js';
+import { isPreviewing } from '../../core/settings.js';
 import { t } from '../../i18n/index.js';
 import { showToast } from '../../ui/toast.js';
 import { el, resolveTargetLanguage, toArray } from '../../utils/dom.js';
@@ -418,7 +419,8 @@ export class TranslatableNode {
       this.state === 'idle' &&
       this.visible &&
       settings.trigger === 'auto' &&
-      (becameIdle || previousTrigger === 'manual')
+      (becameIdle || previousTrigger === 'manual') &&
+      !isPreviewing()
     ) {
       void this.translate();
     }

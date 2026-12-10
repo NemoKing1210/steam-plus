@@ -53,6 +53,7 @@ export const pricesTab = {
       createSwitchRow({
         checked: pr.enabled !== false,
         label: t('prices.enabled'),
+        saveReason: 'panel.onSaveNetwork',
         onChange: (checked) => {
           pr.enabled = checked;
         },
@@ -63,6 +64,7 @@ export const pricesTab = {
       createSwitchRow({
         checked: pr.autoLoad !== false,
         label: t('prices.autoLoad'),
+        saveReason: 'panel.onSaveNetwork',
         onChange: (checked) => {
           pr.autoLoad = checked;
         },
@@ -103,6 +105,7 @@ export const pricesTab = {
       createField({
         label: t('prices.convertTo'),
         hint: t('prices.convertToDesc'),
+        saveReason: 'panel.onSaveNetwork',
         control: createSelect(
           [
             { value: 'auto', label: t('convertTo.auto') },
@@ -129,6 +132,7 @@ export const pricesTab = {
       createField({
         label: t('prices.fxCache'),
         hint: t('prices.fxCacheDesc'),
+        saveReason: 'panel.onSaveNetwork',
         control: createSelect(
           FX_TTLS.map(({ value, key }) => ({ value, label: t(`fxTtl.${key}`) })),
           pr.fxTtl,
@@ -148,7 +152,11 @@ export const pricesTab = {
     );
     pane.appendChild(conversionSection);
 
-    const regionsSection = createSection({ icon: 'globe', title: t('prices.regions') });
+    const regionsSection = createSection({
+      icon: 'globe',
+      title: t('prices.regions'),
+      saveReason: 'panel.onSaveNetwork',
+    });
     regionsSection.appendChild(createHint(t('prices.regionsDesc')));
     const regionsList = el('div', 'sp-switch-grid');
     for (const region of PRICE_REGIONS) {

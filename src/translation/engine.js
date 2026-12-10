@@ -2,7 +2,7 @@ import { MAX_CONCURRENT_REQUESTS } from '../core/constants.js';
 import { t } from '../i18n/index.js';
 import { on } from '../core/bus.js';
 import { Codes, fail, logInfo } from '../core/debug.js';
-import { getSettings } from '../core/settings.js';
+import { getSettings, isPreviewing } from '../core/settings.js';
 import './targets/all.js';
 import './providers/google-free.js';
 import { getProvider } from './providers/index.js';
@@ -151,7 +151,8 @@ function revealNow(controller) {
   if (
     firstSeen &&
     controller.state === 'idle' &&
-    getSettings().translation.trigger === 'auto'
+    getSettings().translation.trigger === 'auto' &&
+    !isPreviewing()
   ) {
     void controller.translate();
   }
@@ -327,7 +328,7 @@ export function scanForTranslatable(root) {
           const cached = lookupBatchCache(translation, controller.blockTexts);
           if (cached !== null) controller.renderCached(cached);
         }
-        if (translation.trigger === 'auto' && controller.state === 'idle') {
+        if (translation.trigger === 'auto' && controller.state === 'idle' && !isPreviewing()) {
           void controller.translate();
         }
         return;

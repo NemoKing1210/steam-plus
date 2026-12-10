@@ -13,6 +13,8 @@
   --sp-text-strong: #ffffff;
   --sp-text-muted: #8f98a0;
   --sp-success: #a4d007;
+  --sp-warning: #e5b04a;
+  --sp-warning-soft: rgba(229, 176, 74, 0.14);
   --sp-discount-bg: #4c6b22;
   --sp-discount-fg: #beee11;
   --sp-border: #000000;

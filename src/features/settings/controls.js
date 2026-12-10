@@ -67,7 +67,13 @@ function markPreview(node, key) {
   return node;
 }
 
-export function createSection({ icon, title, previewKey }) {
+function saveChip(reason) {
+  const chip = el('span', 'sp-save-chip', t('panel.appliesOnSave'));
+  chip.title = t(reason);
+  return chip;
+}
+
+export function createSection({ icon, title, previewKey, saveReason }) {
   const section = el('section', 'sp-panel__section');
   const caption = el('div', 'sp-panel__section-title');
   caption.setAttribute('role', 'heading');
@@ -79,6 +85,7 @@ export function createSection({ icon, title, previewKey }) {
     caption.appendChild(iconHolder);
   }
   caption.appendChild(el('span', '', title));
+  if (saveReason) caption.appendChild(saveChip(saveReason));
   section.appendChild(caption);
   return markPreview(markFind(section, title), previewKey);
 }
@@ -87,9 +94,16 @@ export function createHint(text) {
   return el('p', 'sp-hint', text);
 }
 
-export function createField({ label, control, hint, previewKey }) {
+export function createField({ label, control, hint, previewKey, saveReason }) {
   const field = el('div', 'sp-field');
-  if (label) field.appendChild(el('span', 'sp-field__label', label));
+  if (label) {
+    const row = el('div', 'sp-field__label-row');
+    row.appendChild(el('span', 'sp-field__label', label));
+    if (saveReason) row.appendChild(saveChip(saveReason));
+    field.appendChild(row);
+  } else if (saveReason) {
+    field.appendChild(saveChip(saveReason));
+  }
   if (control) {
     if (label && control instanceof HTMLSelectElement && !control.getAttribute('aria-label')) {
       control.setAttribute('aria-label', label);
@@ -116,13 +130,16 @@ function buildSwitch(checked, onChange, label) {
   return { root: switchControl, input };
 }
 
-export function createSwitchRow({ checked, onChange, label, previewKey }) {
+export function createSwitchRow({ checked, onChange, label, previewKey, saveReason }) {
   const row = el('div', 'sp-toggle-row');
   const { root, input } = buildSwitch(checked, onChange, label);
   const pill = el('span', 'sp-pill', '');
   syncPill(pill, checked);
   input.addEventListener('change', () => syncPill(pill, input.checked));
-  row.append(root, pill);
+  const meta = el('span', 'sp-toggle-row__meta');
+  if (saveReason) meta.appendChild(saveChip(saveReason));
+  meta.appendChild(pill);
+  row.append(root, meta);
   return markPreview(markFind(row, label), previewKey);
 }
 

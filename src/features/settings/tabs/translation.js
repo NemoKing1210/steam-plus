@@ -58,6 +58,7 @@ export const translationTab = {
       createField({
         label: t('translation.provider'),
         hint: t('translation.providerDesc'),
+        saveReason: 'panel.onSaveNetwork',
         control: createSelect(providerOptions, tr.provider, (value) => {
           tr.provider = value;
         }),
@@ -109,6 +110,7 @@ export const translationTab = {
       createField({
         label: t('translation.targetLanguage'),
         hint: t('translation.targetLanguageDesc'),
+        saveReason: 'panel.onSaveNetwork',
         control: createSelect(languageOptions, tr.targetLanguage, (value) => {
           tr.targetLanguage = value;
         }),

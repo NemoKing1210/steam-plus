@@ -1,5 +1,5 @@
 import { on } from '../../core/bus.js';
-import { getSettings } from '../../core/settings.js';
+import { getSettings, isPreviewing } from '../../core/settings.js';
 import { Codes, logWarn } from '../../core/debug.js';
 import { watchStoreNavigation } from '../../utils/navigation.js';
 import { placeGameBlock, resolveGameAnchor } from '../../utils/gameAnchors.js';
@@ -140,6 +140,8 @@ async function loadInto(appid, root, settings, { force } = {}) {
       fxHint: fx && (conversionShown || rankingShown)
         ? { provider: fx.provider, date: formatFxDate(fx) }
         : null,
+      rates,
+      target,
     };
     repaint();
   }
@@ -176,7 +178,7 @@ function mount(appid) {
     logWarn(Codes.NO_ANCHOR, 'no anchor for regional prices', { appid, url: location.href });
     return;
   }
-  current = { appid, root, sort: sortFromSettings(settings.sort), data: null };
+  current = { appid, root, sort: sortFromSettings(settings.sort), settingsSort: settings.sort, data: null };
   if (!wanted.length) {
     paintPrices(root, { status: 'empty-regions' }, settings, handlers(appid, root));
     return;
@@ -199,6 +201,43 @@ export function applyPricesSettings() {
   mount(appid);
 }
 
+/**
+ * Live preview of the safe prices settings: move the mounted block and
+ * repaint it from the data already loaded. Never requests or remounts.
+ */
+export function applyPricesPreview() {
+  if (!current?.root.isConnected) return;
+  const { prices } = getSettings();
+  if (!placeGameBlock(current.root, resolveGameAnchor(prices.position))) return;
+  setPricesCollapsed(current.root, prices.collapsed === true);
+  if (!current.data) return;
+  if (current.settingsSort !== prices.sort) {
+    current.settingsSort = prices.sort;
+    current.sort = sortFromSettings(prices.sort);
+  }
+  const { rates, target, home } = current.data;
+  const showConverted = prices.showConverted !== false && target !== null;
+  const withConverted = (row) => row
+    ? {
+      ...row,
+      converted: showConverted
+        ? formatConverted(row.final, row.currency, target, rates)
+        : null,
+    }
+    : null;
+  const homeUsd = home?.usd ?? null;
+  const rows = current.data.rows.map((row) => ({
+    ...withConverted(row),
+    save: prices.showSavings !== false ? savingsPct(homeUsd, row.usd) : null,
+  }));
+  paintPrices(
+    current.root,
+    { ...current.data, home: withConverted(home), rows, sort: current.sort },
+    prices,
+    handlers(current.appid, current.root),
+  );
+}
+
 let pricesSubscribed = false;
 
 export function initPricesFeature() {
@@ -206,7 +245,10 @@ export function initPricesFeature() {
   applyPricesSettings();
   if (pricesSubscribed) return;
   pricesSubscribed = true;
-  on('settings:prices', applyPricesSettings);
+  on('settings:prices', () => {
+    if (isPreviewing()) applyPricesPreview();
+    else applyPricesSettings();
+  });
   // Region bypass replaces the document without changing the URL, so the
   // navigation watcher never fires — remount into the fresh anchors here.
   on('region:injected', applyPricesSettings);

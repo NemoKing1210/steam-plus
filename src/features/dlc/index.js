@@ -1,6 +1,6 @@
 import { MAX_DLC_ITEMS } from '../../core/constants.js';
 import { on } from '../../core/bus.js';
-import { getSettings } from '../../core/settings.js';
+import { getSettings, isPreviewing } from '../../core/settings.js';
 import { Codes, logError, logWarn } from '../../core/debug.js';
 import { placeGameBlock, resolveGameAnchor } from '../../utils/gameAnchors.js';
 import { watchStoreNavigation } from '../../utils/navigation.js';
@@ -291,6 +291,20 @@ export function applyDlcSettings() {
   mount(appid);
 }
 
+/**
+ * Live preview of the safe add-on settings: move and repaint the mounted
+ * block from the rows already loaded. Never requests or remounts.
+ */
+export function applyDlcPreview() {
+  if (!current?.root.isConnected) return;
+  const { dlc } = getSettings();
+  if (!placeGameBlock(current.root, resolveGameAnchor(dlc.position))) return;
+  setDlcCollapsed(current.root, dlc.collapsed === true);
+  current.sort = dlc.sort;
+  if (!current.rows.length) return;
+  paintDlc(current.root, viewOf(current), dlc, handlers(current.appid, current.root));
+}
+
 let dlcSubscribed = false;
 
 export function initDlcFeature() {
@@ -298,7 +312,10 @@ export function initDlcFeature() {
   applyDlcSettings();
   if (dlcSubscribed) return;
   dlcSubscribed = true;
-  on('settings:dlc', applyDlcSettings);
+  on('settings:dlc', () => {
+    if (isPreviewing()) applyDlcPreview();
+    else applyDlcSettings();
+  });
   // Region bypass replaces the document without changing the URL, so the
   // navigation watcher never fires — remount into the fresh anchors here.
   on('region:injected', applyDlcSettings);

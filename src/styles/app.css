@@ -988,6 +988,37 @@ html.sp-settings-resizing .sp-panel-dock__resizer::after {
   justify-content: space-between;
   gap: 10px;
 }
+.sp-toggle-row__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.sp-field__label-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.sp-save-chip {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  padding: 1px 6px;
+  border: 1px solid rgba(229, 176, 74, 0.35);
+  border-radius: 999px;
+  background: var(--sp-warning-soft);
+  color: var(--sp-warning);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: help;
+}
+.sp-panel__section-title .sp-save-chip {
+  margin-left: auto;
+}
 
 /* == Switch ================================================================= */
 .sp-switch {

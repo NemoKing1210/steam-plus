@@ -33,6 +33,7 @@ export const dlcTab = {
       createSwitchRow({
         checked: dl.enabled !== false,
         label: t('dlc.enabled'),
+        saveReason: 'panel.onSaveNetwork',
         onChange: (checked) => {
           dl.enabled = checked;
         },

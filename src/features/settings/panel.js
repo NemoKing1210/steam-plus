@@ -439,7 +439,11 @@ function updateHead() {
   chipsEl.replaceChildren();
   if (!page || page.group === 'system') return;
   if (page.livePreview !== false) chipsEl.appendChild(chip(t('panel.livePreview'), 'live'));
-  if (page.saveReason) chipsEl.appendChild(chip(t(page.saveReason), 'save'));
+  if (page.saveReason) {
+    const saveChip = chip(t('panel.appliesOnSave'), 'save');
+    saveChip.title = t(page.saveReason);
+    chipsEl.appendChild(saveChip);
+  }
 }
 
 function updateRailState() {
