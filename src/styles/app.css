@@ -601,6 +601,12 @@ html.sp-settings-docked #global_header {
   gap: 8px;
   margin-bottom: 8px;
 }
+.sp-panel__preview.is-collapsed {
+  padding-bottom: 8px;
+}
+.sp-panel__preview.is-collapsed .sp-panel__preview-head {
+  margin-bottom: 0;
+}
 .sp-panel__preview-title {
   color: var(--sp-accent);
   font-size: 9px;
@@ -617,7 +623,7 @@ html.sp-settings-docked #global_header {
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.sp-panel__preview-eye {
+.sp-panel__preview-collapse {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -632,11 +638,11 @@ html.sp-settings-docked #global_header {
   color: var(--sp-text-muted);
   cursor: pointer;
 }
-.sp-panel__preview-eye:hover {
+.sp-panel__preview-collapse:hover {
   color: var(--sp-text-strong);
   background: rgba(102, 192, 244, 0.12);
 }
-.sp-panel__preview-eye svg {
+.sp-panel__preview-collapse svg {
   width: 14px;
   height: 14px;
 }
@@ -647,7 +653,7 @@ html.sp-settings-docked #global_header {
   scrollbar-width: thin;
   scrollbar-color: var(--sp-accent-deep) transparent;
 }
-.sp-panel__preview.is-preview-hidden .sp-panel__preview-body {
+.sp-panel__preview.is-collapsed .sp-panel__preview-body {
   display: none;
 }
 

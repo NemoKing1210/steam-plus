@@ -1470,5 +1470,78 @@ open and back on close, visible focus, reduced-motion support.
 - [x] `DESIGN.md` and `AGENTS.md` describe the dock, rail, search, boards and
       scan exclusions.
 
+### T-043 — Make the preview board collapsible from its caption
+
+- **Status:** done
+- **Priority:** P2
+- **Size:** S
+- **Area:** settings
+- **Depends on:** T-042
+- **Touches:** `src/features/settings/panel.js`,
+  `src/features/settings/controls.js`, `src/styles/app.css`,
+  `src/core/constants.js`, `src/i18n/locales/*.js`,
+  `tests/locales.test.js`, `tests/styles.test.js`, `DESIGN.md`, `AGENTS.md`,
+  `CHANGELOG.md`
+
+- **Start date:** 2026-12-11
+- **Completed:** 2026-12-11
+- **Version:** 0.31.0
+
+**Goal.** The pinned preview board folds down to its caption row and back
+from a single explicit disclosure control, and the collapsed state is
+remembered per user.
+
+**Context.** The board sits above the scrolling page pane on every settings
+page and takes up to 230px. The dock shipped with an eye button labelled
+“Hide/Show preview”: behaviourally it already hid only the body, but it read
+as an all-or-nothing hide, so the user asked to be able to collapse the
+preview blocks.
+
+**Current state.** `buildPreview()` in `src/features/settings/panel.js`
+builds `.sp-panel__preview` with a head (title, hint, eye button) and a body
+capped at 230px (`src/styles/app.css`). The button toggled
+`is-preview-hidden` on the block, which hides only the body, and stored a
+boolean in `sp_settings_preview_v1` (`SETTINGS_PREVIEW_KEY`). Nothing else
+in the dock used the key.
+
+**Approach.** Keep the single control and the storage contract; change what
+it says. The eye becomes a chevron (`.sp-panel__preview-collapse`,
+`data-sp="preview-collapse"`, icons `chevronUp` expanded / `chevronDown`
+collapsed) with `aria-expanded` and `aria-controls` pointing at the body,
+labels `panel.previewCollapse` / `panel.previewExpand`, and the block class
+`is-collapsed`. The stored boolean keeps its meaning (body hidden), so no
+migration. Rejected: a second chevron next to the eye (two buttons for one
+action) and an eye that hides the whole block (no visible way back).
+
+**Scope / non-goals.** No per-page or per-part collapsing inside a board; no
+collapse animation; the board body height stays 230px.
+
+**Risks.** The two locale keys were renamed, so every locale and the locale
+test had to change together; a missed locale would surface only through the
+`en` fallback. The class and storage key semantics must stay in sync with
+`DESIGN.md`, which describes the preview chrome.
+
+**Plan.** Done in one pass: rename the control and state in `panel.js`; add
+the chevron icons; rename the CSS; rename the keys in all ten locales and in
+the locale test; add the CSS assertion; rebuild; verify live; update
+`DESIGN.md`, `AGENTS.md`, `CHANGELOG.md`.
+
+**Acceptance criteria**
+
+- [x] Clicking the caption chevron hides the board body and keeps the caption
+      row (title, hint, chevron) visible; clicking again restores the body.
+- [x] Collapsed, the block shrinks to the caption row with no leftover bottom
+      margin or empty strip under it.
+- [x] The button exposes `aria-expanded` and `aria-controls` pointing at the
+      board body, and its label switches between Collapse and Expand preview.
+- [x] The collapsed state survives closing and reopening the dock
+      (`sp_settings_preview_v1`).
+- [x] All ten locales carry `panel.previewCollapse` / `panel.previewExpand` in
+      identical order; the retired `panel.previewShow` / `panel.previewHide`
+      keys are gone and the locale test passes.
+- [x] `npm test` and `npm run ci` pass; `CHANGELOG.md`, `DESIGN.md` and
+      `AGENTS.md` describe the chevron and the stored state.
+
 - **T-000** Task backlog introduced — `TODO.md` plus the workflow in
   `AGENTS.md` — v0.30.6, 2026-11-22.
+- **T-043** Collapsible preview board — v0.31.0, 2026-12-11.

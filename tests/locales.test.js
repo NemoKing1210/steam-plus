@@ -22,10 +22,12 @@ test('the panel keys exist and the retired keys are gone', () => {
     'panel.searchEmptyHint', 'panel.searchClear', 'panel.searchResults',
     'panel.livePreview', 'panel.appliesOnSave', 'panel.unsavedChanges',
     'panel.noChanges', 'panel.previewTitle', 'panel.previewHint',
-    'panel.previewShow', 'panel.previewHide', 'panel.resize',
+    'panel.previewCollapse', 'panel.previewExpand', 'panel.resize',
     'panel.groupSettings', 'panel.groupSystem', 'panel.onSaveNetwork',
     'panel.onSaveReload',
   ]) assert.ok(keys.includes(key), key);
   assert.ok(!keys.includes('panel.subtitle'));
   assert.ok(!keys.includes('panel.back'));
+  assert.ok(!keys.includes('panel.previewShow'));
+  assert.ok(!keys.includes('panel.previewHide'));
 });

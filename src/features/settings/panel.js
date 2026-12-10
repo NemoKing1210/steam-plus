@@ -70,7 +70,7 @@ let previewEl = null;
 let previewBodyEl = null;
 let previewToggle = null;
 let previewModule = null;
-let previewHidden = false;
+let previewCollapsed = false;
 
 let previousFocus = null;
 let closeTimer = 0;
@@ -295,32 +295,34 @@ function buildPreview() {
   const hint = el('span', 'sp-panel__preview-hint', t('panel.previewHint'));
   hint.title = t('panel.previewHint');
   bar.appendChild(hint);
-  previewToggle = el('button', 'sp-panel__preview-eye');
+  previewToggle = el('button', 'sp-panel__preview-collapse');
   previewToggle.type = 'button';
-  previewToggle.dataset.sp = 'preview-toggle';
+  previewToggle.dataset.sp = 'preview-collapse';
   bar.appendChild(previewToggle);
   previewBodyEl = el('div', 'sp-panel__preview-body');
+  previewBodyEl.id = 'sp-settings-preview-body';
+  previewToggle.setAttribute('aria-controls', previewBodyEl.id);
   previewEl.append(bar, previewBodyEl);
   previewEl.hidden = true;
-  previewHidden = readStored(SETTINGS_PREVIEW_KEY, false) === true;
-  applyPreviewVisibility();
+  previewCollapsed = readStored(SETTINGS_PREVIEW_KEY, false) === true;
+  applyPreviewState();
   return previewEl;
 }
 
-function applyPreviewVisibility() {
+function applyPreviewState() {
   if (!previewEl || !previewToggle) return;
-  previewEl.classList.toggle('is-preview-hidden', previewHidden);
-  previewToggle.innerHTML = getIconSvg(previewHidden ? 'eyeOff' : 'eye');
-  previewToggle.setAttribute('aria-pressed', String(!previewHidden));
-  const label = t(previewHidden ? 'panel.previewShow' : 'panel.previewHide');
+  previewEl.classList.toggle('is-collapsed', previewCollapsed);
+  previewToggle.innerHTML = getIconSvg(previewCollapsed ? 'chevronDown' : 'chevronUp');
+  previewToggle.setAttribute('aria-expanded', String(!previewCollapsed));
+  const label = t(previewCollapsed ? 'panel.previewExpand' : 'panel.previewCollapse');
   previewToggle.title = label;
   previewToggle.setAttribute('aria-label', label);
 }
 
-function togglePreview() {
-  previewHidden = !previewHidden;
-  writeStored(SETTINGS_PREVIEW_KEY, previewHidden);
-  applyPreviewVisibility();
+function togglePreviewCollapsed() {
+  previewCollapsed = !previewCollapsed;
+  writeStored(SETTINGS_PREVIEW_KEY, previewCollapsed);
+  applyPreviewState();
 }
 
 function renderPreview() {
@@ -342,7 +344,7 @@ function renderPreview() {
     }
   }
   previewModule?.update(draft);
-  applyPreviewVisibility();
+  applyPreviewState();
 }
 
 function unmountPreview() {
@@ -670,8 +672,8 @@ function onDockClick(event) {
     return;
   }
   const action = event.target.closest?.('[data-sp]')?.dataset.sp;
-  if (action === 'preview-toggle') {
-    togglePreview();
+  if (action === 'preview-collapse') {
+    togglePreviewCollapsed();
     return;
   }
   if (action === 'close') {

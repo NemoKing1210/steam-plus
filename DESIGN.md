@@ -118,9 +118,12 @@ font: 12px/1.4 "Motiva Sans", Arial, Helvetica, sans-serif;
 - **Pinned preview** (`.sp-panel__preview`): under the dock header, above
   the scrolling pane and outside it, so the board never scrolls away. A
   caption row (`.sp-panel__preview-title` + muted hint +
-  `.sp-panel__preview-eye` toggle) sits above a bordered, sunken body
-  limited to 230px. The eye stores its visibility per user. Pages without
-  a board hide the whole block.
+  `.sp-panel__preview-collapse` chevron) sits above a bordered, sunken body
+  limited to 230px. The chevron collapses the body to the caption row
+  (`is-collapsed`, `aria-expanded`/`aria-controls` on the button), drops the
+  caption's bottom margin and tightens the block padding so no empty strip
+  is left, and stores that state per user; the caption always stays, so the
+  board can be expanded again. Pages without a board hide the whole block.
 - **Save chips** (`.sp-panel-dock__chip--live` / `--save` and
   `.sp-save-chip`): pages that preview safely carry a `Live preview` chip in
   the dock head; pages or controls that need Save carry `Applies on save`
@@ -254,8 +257,8 @@ takes `.is-open` (green gradient); the account-dropdown entry takes
 
 ### Preview boards (`.sp-preview`)
 - Decorative miniatures of the page the settings affect, rendered from the
-  open draft and marked `aria-hidden="true"` (the caption and eye toggle
-  stay outside that region). They are never interactive: no links, no
+  open draft and marked `aria-hidden="true"` (the caption and collapse
+  toggle stay outside that region). They are never interactive: no links, no
   focusable controls, no real data — sample names, prices and counts only.
 - Every board is one `.sp-preview` root; `--sp-preview--<page>` sets its
   layout. Shared parts: `.sp-preview__note` (the warning `Applies on save`

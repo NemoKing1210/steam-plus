@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Docked settings panel: a non-modal right-hand rail that pushes the page instead of covering it, resizable by drag or keyboard (360–800 px), with the width and last page remembered, a compact icon rail below 470 px and a full-screen layout below 1136 px
 - Live preview of every safe setting while the panel is open — game-page hiding, link chips, price and add-on display and translation layout update on the page without a request, while network and reload settings keep an explicit “Applies on save” chip
-- Pinned preview board on every settings page (general, translation, game page, prices, links, add-ons, region), built from the open draft and highlighted when its control is hovered
+- Pinned preview board on every settings page (general, translation, game page, prices, links, add-ons, region), built from the open draft and highlighted when its control is hovered, with a chevron that collapses the board to its caption row and remembers the state
 - Settings search: a combobox over every page and control with keyboard navigation, jump, focus and a highlight flash
 - Grouped page rail with arrow/Home/End keyboard support and tooltips in compact mode
 - External settings writes (region search rows, backup import) merge into an open draft and survive both Save and Cancel

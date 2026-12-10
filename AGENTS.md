@@ -263,7 +263,7 @@ Single place for magic values. Notable entries:
   `DLC_CACHE_KEY = 'sp_dlc_cache_v1'`; dock UI keys
   `SETTINGS_DOCK_KEY = 'sp_settings_dock_v1'` (width),
   `SETTINGS_TAB_KEY = 'sp_settings_tab_v1'` (last page),
-  `SETTINGS_PREVIEW_KEY = 'sp_settings_preview_v1'` (board visibility).
+  `SETTINGS_PREVIEW_KEY = 'sp_settings_preview_v1'` (board collapsed).
 - Settings UI timing: `SETTINGS_PREVIEW_DEBOUNCE_MS` (120).
 - Translation limits: `TRANSLATION_CACHE_TTL_MS` (7 days),
   `TRANSLATION_CACHE_MAX_ENTRIES` (2000, LRU trim),
@@ -500,7 +500,7 @@ content scans (`isOwnUi`).
   merges external writes into the open draft without reverting them on
   Cancel; changing the target language clears the translation cache on Save.
   Storage: `sp_settings_dock_v1` (resized width), `sp_settings_tab_v1`
-  (last page), `sp_settings_preview_v1` (eye state).
+  (last page), `sp_settings_preview_v1` (preview board collapsed).
 - `dock.js`: `DOCK_MIN` 360, `DOCK_MAX` 800, `DOCK_DEFAULT` 620,
   `DOCK_COMPACT` 470, `DOCK_GAP` 16, `DOCK_PAGE_MIN` 760,
   `DOCK_FULL = 1136`; `clampDockWidth`, `dockOffset`, `isFullDock`,
