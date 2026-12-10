@@ -17,8 +17,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build && node scripts/copy-dist.mjs",
+    "test": "node --test \"tests/*.test.js\"",
     "verify:artifacts": "node scripts/verify-artifacts.mjs",
-    "ci": "npm run build && npm run verify:artifacts",
+    "ci": "npm test && npm run build && npm run verify:artifacts",
     "preview": "vite preview"
   },
   "devDependencies": {
