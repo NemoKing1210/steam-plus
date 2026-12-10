@@ -47,6 +47,21 @@ export function getIconSvg(name) {
   return ICONS[name] || '';
 }
 
+let findCounter = 0;
+
+/** Restart the deterministic `data-sp-find` ordinal before a full page render. */
+export function resetFindCounter() {
+  findCounter = 0;
+}
+
+function markFind(node, label) {
+  if (!label) return node;
+  findCounter += 1;
+  node.dataset.spFind = String(findCounter);
+  node.dataset.spLabel = label;
+  return node;
+}
+
 export function createSection({ icon, title }) {
   const section = el('section', 'sp-panel__section');
   const caption = el('div', 'sp-panel__section-title');
@@ -60,7 +75,7 @@ export function createSection({ icon, title }) {
   }
   caption.appendChild(el('span', '', title));
   section.appendChild(caption);
-  return section;
+  return markFind(section, title);
 }
 
 export function createHint(text) {
@@ -77,7 +92,7 @@ export function createField({ label, control, hint }) {
     field.appendChild(control);
   }
   if (hint) field.appendChild(el('p', 'sp-hint', hint));
-  return field;
+  return markFind(field, label);
 }
 
 function syncPill(pill, on) {
@@ -103,11 +118,11 @@ export function createSwitchRow({ checked, onChange, label }) {
   syncPill(pill, checked);
   input.addEventListener('change', () => syncPill(pill, input.checked));
   row.append(root, pill);
-  return row;
+  return markFind(row, label);
 }
 
 export function createSwitchCell({ checked, onChange, label }) {
-  return buildSwitch(checked, onChange, label).root;
+  return markFind(buildSwitch(checked, onChange, label).root, label);
 }
 
 export function createSelect(options, value, onChange) {

@@ -17,11 +17,12 @@ import {
   snapshotSettings,
 } from '../../core/settings.js';
 import { el } from '../../utils/dom.js';
+import { logInfo } from '../../core/debug.js';
 import { paintCachePane } from './tabs/cache-pane.js';
 import { clearTranslationCache } from '../../translation/cache.js';
 import { confirmDialog } from './confirm.js';
 import { showToast } from '../../ui/toast.js';
-import { getIconSvg, refreshSegmented } from './controls.js';
+import { getIconSvg, refreshSegmented, resetFindCounter } from './controls.js';
 import {
   DOCK_DEFAULT,
   DOCK_MAX,
@@ -32,6 +33,7 @@ import {
   isFullDock,
 } from './dock.js';
 import { applySafePreview, changedSections } from './preview-model.js';
+import { searchEntries } from './search-index.js';
 
 const SECTION_EVENTS = {
   translation: 'settings:translation',
@@ -58,6 +60,10 @@ let statusEl = null;
 let saveButton = null;
 let searchInput = null;
 let searchClear = null;
+let searchResultsEl = null;
+let searchIndex = null;
+let searchMatches = [];
+let activeResult = -1;
 
 let previousFocus = null;
 let closeTimer = 0;
@@ -162,6 +168,10 @@ function buildHeader() {
   searchInput.setAttribute('aria-label', t('panel.search'));
   searchInput.setAttribute('autocomplete', 'off');
   searchInput.setAttribute('spellcheck', 'false');
+  searchInput.setAttribute('role', 'combobox');
+  searchInput.setAttribute('aria-autocomplete', 'list');
+  searchInput.setAttribute('aria-expanded', 'false');
+  searchInput.setAttribute('aria-controls', 'sp-settings-search-results');
   searchInput.dataset.spSearch = '';
   searchClear = el('button', 'sp-panel-dock__search-clear', '×');
   searchClear.type = 'button';
@@ -170,15 +180,44 @@ function buildHeader() {
   searchClear.hidden = true;
   searchInput.addEventListener('input', () => {
     searchClear.hidden = !searchInput.value;
+    updateSearchResults();
+  });
+  searchInput.addEventListener('keydown', onSearchKeydown);
+  searchInput.addEventListener('focus', () => {
+    if (searchInput.value) updateSearchResults();
+  });
+  searchInput.addEventListener('blur', () => {
+    window.setTimeout(() => {
+      if (document.activeElement !== searchInput) hideSearchResults();
+    }, 120);
   });
   search.append(searchIcon, searchInput, searchClear);
+
+  searchResultsEl = el('div', 'sp-panel-dock__results');
+  searchResultsEl.id = 'sp-settings-search-results';
+  searchResultsEl.setAttribute('role', 'listbox');
+  searchResultsEl.setAttribute('aria-label', t('panel.searchResults'));
+  searchResultsEl.hidden = true;
+  searchResultsEl.addEventListener('mousedown', (event) => {
+    if (event.target.closest('[data-sp-result]')) event.preventDefault();
+  });
+  searchResultsEl.addEventListener('click', (event) => {
+    const option = event.target.closest('[data-sp-result]');
+    if (!option) return;
+    jumpToResult(Number(option.dataset.spResult));
+  });
+  searchResultsEl.addEventListener('mousemove', (event) => {
+    const option = event.target.closest('[data-sp-result]');
+    if (!option) return;
+    setActiveResult(Number(option.dataset.spResult));
+  });
 
   const close = el('button', 'sp-panel__close sp-panel-dock__close', '×');
   close.type = 'button';
   close.dataset.sp = 'close';
   close.setAttribute('aria-label', t('common.close'));
 
-  header.append(brand, search, close);
+  header.append(brand, search, close, searchResultsEl);
   return header;
 }
 
@@ -358,7 +397,64 @@ function rebuildBuiltPages() {
     delete section.dataset.spBuilt;
     section.replaceChildren();
   }
-  ensurePage(activePageId);
+  buildAllPages();
+}
+
+const SEARCH_INDEX_BUDGET_MS = 50;
+
+/**
+ * Render every page into its pane so the search index can see the whole
+ * panel, and index the marked controls when that stays inside the open
+ * budget; slower opens build the index on first search instead.
+ */
+function buildAllPages() {
+  if (!dockRoot) return;
+  const started = performance.now();
+  resetFindCounter();
+  for (const section of dockRoot.querySelectorAll('[data-sp-page]')) {
+    ensurePage(section.dataset.spPage);
+  }
+  const cost = performance.now() - started;
+  if (cost > SEARCH_INDEX_BUDGET_MS) {
+    searchIndex = null;
+  } else {
+    buildSearchIndex();
+  }
+  logInfo('settings', 'built settings pages', {
+    ms: Math.round(cost),
+    entries: searchIndex ? searchIndex.length : 'lazy',
+  });
+}
+
+function buildSearchIndex() {
+  searchIndex = [];
+  if (!dockRoot) return;
+  for (const section of dockRoot.querySelectorAll('[data-sp-page]')) {
+    const page = pages.get(section.dataset.spPage);
+    if (!page) continue;
+    const pageTitle = t(page.titleKey);
+    for (const node of section.querySelectorAll('[data-sp-find]')) {
+      const label = node.dataset.spLabel;
+      if (!label) continue;
+      const hint = node.querySelector('.sp-hint');
+      const sectionTitle = node
+        .closest('.sp-panel__section')
+        ?.querySelector('.sp-panel__section-title');
+      searchIndex.push({
+        label,
+        hint: hint ? hint.textContent.trim() : '',
+        section: sectionTitle ? sectionTitle.textContent.trim() : '',
+        pageTitle,
+        pageId: page.id,
+        node,
+      });
+    }
+  }
+}
+
+function ensureSearchIndex() {
+  if (!searchIndex) buildSearchIndex();
+  return searchIndex || [];
 }
 
 function renderContent() {
@@ -425,6 +521,7 @@ function relabelChrome() {
     searchInput.setAttribute('aria-label', t('panel.search'));
   }
   searchClear?.setAttribute('aria-label', t('panel.searchClear'));
+  searchResultsEl?.setAttribute('aria-label', t('panel.searchResults'));
   const reset = dockRoot.querySelector('[data-sp="reset"]');
   if (reset) reset.textContent = t('common.reset');
   const cancel = dockRoot.querySelector('[data-sp="close"].sp-button');
@@ -443,6 +540,10 @@ function queueRelabel() {
     relabelChrome();
     rebuildBuiltPages();
     paintCachePane(dockRoot);
+    if (searchResultsEl && !searchResultsEl.hidden) {
+      if (searchInput?.value) updateSearchResults();
+      else hideSearchResults();
+    }
   });
 }
 
@@ -510,7 +611,121 @@ function clearSearch() {
   if (!searchInput) return;
   searchInput.value = '';
   if (searchClear) searchClear.hidden = true;
+  hideSearchResults();
   searchInput.focus({ preventScroll: true });
+}
+
+function hideSearchResults() {
+  if (!searchResultsEl) return;
+  searchResultsEl.hidden = true;
+  searchResultsEl.replaceChildren();
+  searchMatches = [];
+  activeResult = -1;
+  searchInput?.setAttribute('aria-expanded', 'false');
+  searchInput?.removeAttribute('aria-activedescendant');
+}
+
+function updateSearchResults() {
+  if (!searchInput || !searchResultsEl) return;
+  const query = searchInput.value;
+  if (!query.trim()) {
+    hideSearchResults();
+    return;
+  }
+  searchMatches = searchEntries(ensureSearchIndex(), query, 40);
+  activeResult = searchMatches.length ? 0 : -1;
+  renderSearchResults();
+}
+
+function renderSearchResults() {
+  if (!searchResultsEl || !searchInput) return;
+  searchResultsEl.replaceChildren();
+  searchResultsEl.hidden = false;
+  searchInput.setAttribute('aria-expanded', 'true');
+
+  if (!searchMatches.length) {
+    const empty = el('div', 'sp-panel-dock__results-empty');
+    empty.appendChild(el('div', 'sp-panel-dock__result-label', t('panel.searchEmpty')));
+    empty.appendChild(el('p', 'sp-panel-dock__results-empty-hint', t('panel.searchEmptyHint')));
+    const clear = el('button', 'sp-button sp-button--ghost', t('panel.searchClear'));
+    clear.type = 'button';
+    clear.dataset.spSearchClear = '';
+    empty.appendChild(clear);
+    searchResultsEl.appendChild(empty);
+    searchInput.removeAttribute('aria-activedescendant');
+    return;
+  }
+
+  searchMatches.forEach((entry, index) => {
+    const option = el('button', 'sp-panel-dock__result');
+    option.type = 'button';
+    option.id = `sp-settings-result-${index}`;
+    option.dataset.spResult = String(index);
+    option.setAttribute('role', 'option');
+    option.setAttribute('aria-selected', String(index === activeResult));
+    if (index === activeResult) option.classList.add('is-active');
+    const text = el('span', 'sp-panel-dock__result-text');
+    text.appendChild(el('span', 'sp-panel-dock__result-label', entry.label));
+    const crumb = [entry.pageTitle, entry.section].filter(Boolean).join(' › ');
+    if (crumb) text.appendChild(el('span', 'sp-panel-dock__result-crumb', crumb));
+    option.appendChild(text);
+    if (entry.hint) option.appendChild(el('span', 'sp-panel-dock__result-hint', entry.hint));
+    searchResultsEl.appendChild(option);
+  });
+  searchInput.setAttribute('aria-activedescendant', `sp-settings-result-${activeResult}`);
+}
+
+function setActiveResult(index) {
+  if (!searchResultsEl || !searchMatches.length) return;
+  const next = Math.min(searchMatches.length - 1, Math.max(0, index));
+  if (next === activeResult) return;
+  activeResult = next;
+  for (const option of searchResultsEl.querySelectorAll('[data-sp-result]')) {
+    const current = Number(option.dataset.spResult) === next;
+    option.classList.toggle('is-active', current);
+    option.setAttribute('aria-selected', String(current));
+    if (current) option.scrollIntoView({ block: 'nearest' });
+  }
+  searchInput?.setAttribute('aria-activedescendant', `sp-settings-result-${next}`);
+}
+
+function onSearchKeydown(event) {
+  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    if (!searchResultsEl || searchResultsEl.hidden || !searchMatches.length) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const step = event.key === 'ArrowDown' ? 1 : -1;
+    setActiveResult((activeResult + step + searchMatches.length) % searchMatches.length);
+    return;
+  }
+  if (event.key === 'Enter') {
+    if (!searchResultsEl || searchResultsEl.hidden || activeResult < 0) return;
+    event.preventDefault();
+    event.stopPropagation();
+    jumpToResult(activeResult);
+    return;
+  }
+  if (event.key === 'Escape' && searchInput?.value) {
+    event.preventDefault();
+    event.stopPropagation();
+    clearSearch();
+  }
+}
+
+function jumpToResult(index) {
+  const entry = searchMatches[index];
+  if (!entry || !dockRoot) return;
+  hideSearchResults();
+  if (entry.pageId !== activePageId) switchPanelPage(entry.pageId);
+  const node = entry.node;
+  if (!node || !node.isConnected) return;
+  node.scrollIntoView({ block: 'center' });
+  const focusable = node.querySelector('input, select, textarea, button, a[href]');
+  if (focusable) focusable.focus({ preventScroll: true });
+  node.classList.remove('is-found');
+  void node.offsetWidth;
+  node.classList.add('is-found');
+  window.setTimeout(() => node.classList.remove('is-found'), 1200);
 }
 
 function onWindowKeydown(event) {
@@ -696,6 +911,9 @@ function openDock() {
   baseline = snapshotSettings();
   draft = clone(baseline);
   lastApplied = clone(baseline);
+  searchIndex = null;
+  searchMatches = [];
+  activeResult = -1;
   beginSettingsPreview();
   setSettingsPreview(draft);
   activePageId = resolveInitialPage();
@@ -712,6 +930,7 @@ function openDock() {
   document.documentElement.classList.add('sp-settings-docked');
   document.documentElement.classList.toggle('sp-settings-full', isFullDock(window.innerWidth));
   applyGeometry();
+  buildAllPages();
   renderContent();
   window.setTimeout(() => {
     if (!panelOpen || !dockRoot) return;
