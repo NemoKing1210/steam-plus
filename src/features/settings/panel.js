@@ -2,6 +2,7 @@ import {
   SCRIPT_NAME,
   SETTINGS_DOCK_KEY,
   SETTINGS_PREVIEW_DEBOUNCE_MS,
+  SETTINGS_PREVIEW_KEY,
   SETTINGS_TAB_KEY,
   getDefaults,
 } from '../../core/constants.js';
@@ -33,6 +34,7 @@ import {
   isFullDock,
 } from './dock.js';
 import { applySafePreview, changedSections } from './preview-model.js';
+import { getPreview } from './previews/index.js';
 import { searchEntries } from './search-index.js';
 
 const SECTION_EVENTS = {
@@ -64,6 +66,11 @@ let searchResultsEl = null;
 let searchIndex = null;
 let searchMatches = [];
 let activeResult = -1;
+let previewEl = null;
+let previewBodyEl = null;
+let previewToggle = null;
+let previewModule = null;
+let previewHidden = false;
 
 let previousFocus = null;
 let closeTimer = 0;
@@ -281,6 +288,82 @@ function buildFooter() {
   return footer;
 }
 
+function buildPreview() {
+  previewEl = el('div', 'sp-panel__preview');
+  const bar = el('div', 'sp-panel__preview-head');
+  bar.appendChild(el('span', 'sp-panel__preview-title', t('panel.previewTitle')));
+  const hint = el('span', 'sp-panel__preview-hint', t('panel.previewHint'));
+  hint.title = t('panel.previewHint');
+  bar.appendChild(hint);
+  previewToggle = el('button', 'sp-panel__preview-eye');
+  previewToggle.type = 'button';
+  previewToggle.dataset.sp = 'preview-toggle';
+  bar.appendChild(previewToggle);
+  previewBodyEl = el('div', 'sp-panel__preview-body');
+  previewEl.append(bar, previewBodyEl);
+  previewEl.hidden = true;
+  previewHidden = readStored(SETTINGS_PREVIEW_KEY, false) === true;
+  applyPreviewVisibility();
+  return previewEl;
+}
+
+function applyPreviewVisibility() {
+  if (!previewEl || !previewToggle) return;
+  previewEl.classList.toggle('is-preview-hidden', previewHidden);
+  previewToggle.innerHTML = getIconSvg(previewHidden ? 'eyeOff' : 'eye');
+  previewToggle.setAttribute('aria-pressed', String(!previewHidden));
+  const label = t(previewHidden ? 'panel.previewShow' : 'panel.previewHide');
+  previewToggle.title = label;
+  previewToggle.setAttribute('aria-label', label);
+}
+
+function togglePreview() {
+  previewHidden = !previewHidden;
+  writeStored(SETTINGS_PREVIEW_KEY, previewHidden);
+  applyPreviewVisibility();
+}
+
+function renderPreview() {
+  if (!previewEl || !previewBodyEl) return;
+  const id = pages.get(activePageId)?.preview;
+  if (!id || !draft) {
+    previewEl.hidden = true;
+    unmountPreview();
+    return;
+  }
+  previewEl.hidden = false;
+  if (previewModule?.id !== id) {
+    unmountPreview();
+    const board = getPreview(id);
+    if (board) {
+      previewModule = { id, ...board };
+      board.node.setAttribute('aria-hidden', 'true');
+      previewBodyEl.appendChild(board.node);
+    }
+  }
+  previewModule?.update(draft);
+  applyPreviewVisibility();
+}
+
+function unmountPreview() {
+  previewModule = null;
+  previewBodyEl?.replaceChildren();
+}
+
+function onPreviewPoint(event) {
+  const node = event.target?.closest?.('[data-sp-preview]');
+  if (!node) return;
+  previewModule?.highlight(node.dataset.spPreview || null);
+}
+
+function onPreviewLeave(event) {
+  const node = event.target?.closest?.('[data-sp-preview]');
+  if (!node) return;
+  const next = event.relatedTarget?.closest?.('[data-sp-preview]');
+  if (next === node) return;
+  previewModule?.highlight(null);
+}
+
 function buildDock() {
   dockRoot = el('div', 'sp-panel-dock');
   dockRoot.id = 'sp-settings-dock';
@@ -320,7 +403,7 @@ function buildDock() {
     pagesEl.appendChild(section);
   }
 
-  content.append(head, pagesEl, buildFooter());
+  content.append(head, buildPreview(), pagesEl, buildFooter());
   main.append(railEl, content);
   panelEl.append(resizer, buildHeader(), main);
   dockRoot.appendChild(panelEl);
@@ -465,6 +548,7 @@ function renderContent() {
     section.hidden = section.dataset.spPage !== activePageId;
   }
   ensurePage(activePageId);
+  renderPreview();
   updateFooter();
   paintCachePane(dockRoot);
   requestAnimationFrame(() => refreshSegmented(dockRoot));
@@ -495,6 +579,7 @@ function applyPreviewNow() {
     queueRelabel();
   }
   emitSections(changed, safe.language);
+  previewModule?.update(draft);
   updateFooter();
 }
 
@@ -522,6 +607,14 @@ function relabelChrome() {
   }
   searchClear?.setAttribute('aria-label', t('panel.searchClear'));
   searchResultsEl?.setAttribute('aria-label', t('panel.searchResults'));
+  const previewTitle = dockRoot.querySelector('.sp-panel__preview-title');
+  if (previewTitle) previewTitle.textContent = t('panel.previewTitle');
+  const previewHint = dockRoot.querySelector('.sp-panel__preview-hint');
+  if (previewHint) {
+    previewHint.textContent = t('panel.previewHint');
+    previewHint.title = t('panel.previewHint');
+  }
+  applyPreviewVisibility();
   const reset = dockRoot.querySelector('[data-sp="reset"]');
   if (reset) reset.textContent = t('common.reset');
   const cancel = dockRoot.querySelector('[data-sp="close"].sp-button');
@@ -572,6 +665,10 @@ function onDockClick(event) {
     return;
   }
   const action = event.target.closest?.('[data-sp]')?.dataset.sp;
+  if (action === 'preview-toggle') {
+    togglePreview();
+    return;
+  }
   if (action === 'close') {
     closeDock({ restore: true });
     return;
@@ -914,6 +1011,7 @@ function openDock() {
   searchIndex = null;
   searchMatches = [];
   activeResult = -1;
+  previewModule = null;
   beginSettingsPreview();
   setSettingsPreview(draft);
   activePageId = resolveInitialPage();
@@ -922,6 +1020,10 @@ function openDock() {
   dockRoot.addEventListener('click', onDraftMutated);
   dockRoot.addEventListener('change', onDraftMutated);
   dockRoot.addEventListener('input', onDraftMutated);
+  dockRoot.addEventListener('pointerover', onPreviewPoint);
+  dockRoot.addEventListener('pointerout', onPreviewLeave);
+  dockRoot.addEventListener('focusin', onPreviewPoint);
+  dockRoot.addEventListener('focusout', onPreviewLeave);
   panelOpen = true;
   dockRoot.hidden = false;
   installWindowListeners();

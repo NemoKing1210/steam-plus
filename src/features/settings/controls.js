@@ -62,7 +62,12 @@ function markFind(node, label) {
   return node;
 }
 
-export function createSection({ icon, title }) {
+function markPreview(node, key) {
+  if (key) node.dataset.spPreview = key;
+  return node;
+}
+
+export function createSection({ icon, title, previewKey }) {
   const section = el('section', 'sp-panel__section');
   const caption = el('div', 'sp-panel__section-title');
   caption.setAttribute('role', 'heading');
@@ -75,14 +80,14 @@ export function createSection({ icon, title }) {
   }
   caption.appendChild(el('span', '', title));
   section.appendChild(caption);
-  return markFind(section, title);
+  return markPreview(markFind(section, title), previewKey);
 }
 
 export function createHint(text) {
   return el('p', 'sp-hint', text);
 }
 
-export function createField({ label, control, hint }) {
+export function createField({ label, control, hint, previewKey }) {
   const field = el('div', 'sp-field');
   if (label) field.appendChild(el('span', 'sp-field__label', label));
   if (control) {
@@ -92,7 +97,7 @@ export function createField({ label, control, hint }) {
     field.appendChild(control);
   }
   if (hint) field.appendChild(el('p', 'sp-hint', hint));
-  return markFind(field, label);
+  return markPreview(markFind(field, label), previewKey);
 }
 
 function syncPill(pill, on) {
@@ -111,14 +116,14 @@ function buildSwitch(checked, onChange, label) {
   return { root: switchControl, input };
 }
 
-export function createSwitchRow({ checked, onChange, label }) {
+export function createSwitchRow({ checked, onChange, label, previewKey }) {
   const row = el('div', 'sp-toggle-row');
   const { root, input } = buildSwitch(checked, onChange, label);
   const pill = el('span', 'sp-pill', '');
   syncPill(pill, checked);
   input.addEventListener('change', () => syncPill(pill, input.checked));
   row.append(root, pill);
-  return markFind(row, label);
+  return markPreview(markFind(row, label), previewKey);
 }
 
 export function createSwitchCell({ checked, onChange, label }) {

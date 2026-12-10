@@ -16,6 +16,7 @@ export const generalTab = {
   titleKey: 'tab.general',
   icon: 'sliders',
   descKey: 'tab.general.desc',
+  preview: 'general',
   renderInto(pane, draft) {
     const languageSection = createSection({ icon: 'globe', title: t('general.language') });
     const languageOptions = [
@@ -34,7 +35,11 @@ export const generalTab = {
     );
     languageSelect.classList.add('sp-select--block');
     languageSection.appendChild(
-      createField({ control: languageSelect, hint: t('general.languageDesc') }),
+      createField({
+        control: languageSelect,
+        hint: t('general.languageDesc'),
+        previewKey: 'language',
+      }),
     );
     pane.appendChild(languageSection);
 
@@ -43,6 +48,7 @@ export const generalTab = {
       createSwitchRow({
         checked: draft.toasts.enabled !== false,
         label: t('toasts.enabled'),
+        previewKey: 'toast',
         onChange: (checked) => {
           draft.toasts.enabled = checked;
         },
@@ -56,6 +62,7 @@ export const generalTab = {
     toastsSection.appendChild(
       createField({
         label: t('toasts.position'),
+        previewKey: 'toast',
         control: createSelect(positionOptions, draft.toasts.position, (value) => {
           draft.toasts.position = value;
         }),
@@ -65,6 +72,7 @@ export const generalTab = {
       createField({
         label: t('toasts.duration'),
         hint: t('toasts.durationDesc'),
+        previewKey: 'toast',
         control: createNumberInput({
           value: Math.round(draft.toasts.duration / 1000),
           min: 0,
