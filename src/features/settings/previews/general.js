@@ -1,5 +1,6 @@
 import { LOCALE_NATIVE_NAMES, getLocale, t } from '../../../i18n/index.js';
 import { el } from '../../../utils/dom.js';
+import { applyHighlight } from './highlight.js';
 
 const TOAST_CORNERS = {
   'bottom-right': { top: 'auto', right: '8px', bottom: '8px', left: 'auto' },
@@ -80,11 +81,7 @@ export function createGeneralPreview() {
     fill.style.animationDuration = `${duration}ms`;
   }
 
-  function highlight(key) {
-    for (const [name, parts] of targets) {
-      for (const part of parts) part.classList.toggle('is-highlighted', name === key);
-    }
-  }
+  const highlight = (key) => applyHighlight(targets, key);
 
   return { node, update, highlight };
 }

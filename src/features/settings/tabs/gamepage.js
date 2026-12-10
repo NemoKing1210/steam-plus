@@ -15,6 +15,7 @@ export const gamepageTab = {
   titleKey: 'tab.gamepage',
   icon: 'grid',
   descKey: 'tab.gamepage.desc',
+  preview: 'gamepage',
   renderInto(pane, draft) {
     const gp = draft.gamepage;
 
@@ -24,6 +25,7 @@ export const gamepageTab = {
       createSwitchRow({
         checked: gp.enabled !== false,
         label: t('gamepage.enabled'),
+        previewKey: 'enabled',
         onChange: (checked) => {
           gp.enabled = checked;
         },
@@ -41,6 +43,7 @@ export const gamepageTab = {
       blocksList.appendChild(
         createSwitchCell({
           label: t(block.labelKey),
+          previewKey: block.id,
           checked: gp.hidden[block.id] === true,
           onChange: (checked) => {
             gp.hidden[block.id] = checked;
@@ -58,6 +61,7 @@ export const gamepageTab = {
     const eaMode = gp.hidden.earlyaccess === true ? 'hidden' : gp.compact.earlyaccess === true ? 'compact' : 'full';
     eaSection.appendChild(
       createField({
+        previewKey: 'earlyaccess',
         control: createSegmented(
           [
             { value: 'full', label: t('earlyAccess.full') },

@@ -44,6 +44,7 @@ export const pricesTab = {
   titleKey: 'tab.prices',
   icon: 'cash',
   descKey: 'tab.prices.desc',
+  preview: 'prices',
   renderInto(pane, draft) {
     const pr = draft.prices;
 
@@ -53,6 +54,7 @@ export const pricesTab = {
       createSwitchRow({
         checked: pr.enabled !== false,
         label: t('prices.enabled'),
+        previewKey: 'onsave',
         saveReason: 'panel.onSaveNetwork',
         onChange: (checked) => {
           pr.enabled = checked;
@@ -64,6 +66,7 @@ export const pricesTab = {
       createSwitchRow({
         checked: pr.autoLoad !== false,
         label: t('prices.autoLoad'),
+        previewKey: 'onsave',
         saveReason: 'panel.onSaveNetwork',
         onChange: (checked) => {
           pr.autoLoad = checked;
@@ -75,6 +78,7 @@ export const pricesTab = {
       createField({
         label: t('prices.position'),
         hint: t('prices.positionDesc'),
+        previewKey: 'position',
         control: createSelect(
           POSITIONS.map((position) => ({ value: position, label: t(`pricesPos.${position}`) })),
           pr.position,
@@ -88,6 +92,7 @@ export const pricesTab = {
       createField({
         label: t('prices.sort'),
         hint: t('prices.sortDesc'),
+        previewKey: 'sort',
         control: createSelect(
           SORTS.map((sort) => ({ value: sort, label: t(`pricesSort.${sort}`) })),
           pr.sort,
@@ -105,6 +110,7 @@ export const pricesTab = {
       createField({
         label: t('prices.convertTo'),
         hint: t('prices.convertToDesc'),
+        previewKey: 'onsave',
         saveReason: 'panel.onSaveNetwork',
         control: createSelect(
           [
@@ -132,6 +138,7 @@ export const pricesTab = {
       createField({
         label: t('prices.fxCache'),
         hint: t('prices.fxCacheDesc'),
+        previewKey: 'onsave',
         saveReason: 'panel.onSaveNetwork',
         control: createSelect(
           FX_TTLS.map(({ value, key }) => ({ value, label: t(`fxTtl.${key}`) })),
@@ -155,6 +162,7 @@ export const pricesTab = {
     const regionsSection = createSection({
       icon: 'globe',
       title: t('prices.regions'),
+      previewKey: 'onsave',
       saveReason: 'panel.onSaveNetwork',
     });
     regionsSection.appendChild(createHint(t('prices.regionsDesc')));
@@ -176,7 +184,11 @@ export const pricesTab = {
     regionsSection.appendChild(regionsList);
     pane.appendChild(regionsSection);
 
-    const displaySection = createSection({ icon: 'sliders', title: t('prices.display') });
+    const displaySection = createSection({
+      icon: 'sliders',
+      title: t('prices.display'),
+      previewKey: 'display',
+    });
     displaySection.appendChild(
       createSwitchRow({
         checked: pr.collapsed === true,

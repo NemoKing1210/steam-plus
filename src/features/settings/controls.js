@@ -143,8 +143,8 @@ export function createSwitchRow({ checked, onChange, label, previewKey, saveReas
   return markPreview(markFind(row, label), previewKey);
 }
 
-export function createSwitchCell({ checked, onChange, label }) {
-  return markFind(buildSwitch(checked, onChange, label).root, label);
+export function createSwitchCell({ checked, onChange, label, previewKey }) {
+  return markPreview(markFind(buildSwitch(checked, onChange, label).root, label), previewKey);
 }
 
 export function createSelect(options, value, onChange) {

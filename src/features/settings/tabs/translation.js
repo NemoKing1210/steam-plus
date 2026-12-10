@@ -35,6 +35,7 @@ export const translationTab = {
   titleKey: 'tab.translation',
   icon: 'globe',
   descKey: 'tab.translation.desc',
+  preview: 'translation',
   renderInto(pane, draft) {
     const tr = draft.translation;
 
@@ -58,6 +59,7 @@ export const translationTab = {
       createField({
         label: t('translation.provider'),
         hint: t('translation.providerDesc'),
+        previewKey: 'provider',
         saveReason: 'panel.onSaveNetwork',
         control: createSelect(providerOptions, tr.provider, (value) => {
           tr.provider = value;
@@ -71,6 +73,7 @@ export const translationTab = {
       createField({
         label: t('translation.trigger'),
         hint: t('translation.triggerDesc'),
+        previewKey: 'trigger',
         control: createSegmented(
           [
             { value: 'auto', label: t('trigger.auto'), icon: 'bolt' },
@@ -87,6 +90,7 @@ export const translationTab = {
       createField({
         label: t('translation.display'),
         hint: t('translation.displayDesc'),
+        previewKey: 'display',
         control: createSegmented(
           [
             { value: 'below', label: t('display.below'), icon: 'below' },
@@ -110,6 +114,7 @@ export const translationTab = {
       createField({
         label: t('translation.targetLanguage'),
         hint: t('translation.targetLanguageDesc'),
+        previewKey: 'target',
         saveReason: 'panel.onSaveNetwork',
         control: createSelect(languageOptions, tr.targetLanguage, (value) => {
           tr.targetLanguage = value;
@@ -128,7 +133,11 @@ export const translationTab = {
     behaviorSection.appendChild(createHint(t('translation.showCachedDesc')));
     pane.appendChild(behaviorSection);
 
-    const scopesSection = createSection({ icon: 'tag', title: t('translation.scopes') });
+    const scopesSection = createSection({
+      icon: 'tag',
+      title: t('translation.scopes'),
+      previewKey: 'scopes',
+    });
     scopesSection.appendChild(createHint(t('translation.scopesDesc')));
     const scopesList = el('div', 'sp-switch-grid');
     for (const target of listTargets()) {
