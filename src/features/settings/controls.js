@@ -1,4 +1,5 @@
 import { eachNode, el } from '../../utils/dom.js';
+import { normalizeHex } from '../../utils/color.js';
 import { t } from '../../i18n/index.js';
 
 /**
@@ -45,6 +46,8 @@ const ICONS = {
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"/></svg>',
   search:
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"/></svg>',
+  palette:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3a9 9 0 0 0 0 18h1.2a2.3 2.3 0 0 0 0-4.6h-1a1.9 1.9 0 0 1 0-3.8H17a4 4 0 0 0 4-4A5.6 5.6 0 0 0 15.5 3H12Z"/><circle cx="7.5" cy="10.5" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="14" cy="7" r="1"/></svg>',
 };
 
 export function getIconSvg(name) {
@@ -261,6 +264,97 @@ export function createTextInput({ value = '', placeholder = '', maxLength = 253,
   if (inputMode && inputMode !== 'text') input.inputMode = inputMode;
   input.setAttribute('autocomplete', 'off');
   input.setAttribute('spellcheck', 'false');
+  input.addEventListener('change', () => onChange(input.value));
+  return input;
+}
+
+export function createColorField({ value, presets = [], onChange, label }) {
+  const container = el('div', 'sp-color-field');
+  const native = document.createElement('input');
+  native.type = 'color';
+  native.className = 'sp-color-native';
+  if (label) native.setAttribute('aria-label', label);
+
+  const hex = document.createElement('input');
+  hex.type = 'text';
+  hex.className = 'sp-input';
+  hex.maxLength = 7;
+  hex.setAttribute('autocomplete', 'off');
+  hex.setAttribute('spellcheck', 'false');
+  if (label) hex.setAttribute('aria-label', label);
+
+  const swatches = [];
+  let current = normalizeHex(value, '#000000');
+
+  const paint = () => {
+    native.value = current;
+    hex.value = current;
+    for (const swatch of swatches) {
+      swatch.setAttribute('aria-pressed', String(swatch.dataset.color === current));
+    }
+  };
+
+  const apply = (next, notify) => {
+    const normalized = normalizeHex(next);
+    if (!normalized) return false;
+    current = normalized;
+    paint();
+    if (notify) onChange(current);
+    return true;
+  };
+
+  for (const preset of presets) {
+    const color = normalizeHex(preset.color);
+    if (!color) continue;
+    const swatch = el('button', 'sp-color-swatch');
+    swatch.type = 'button';
+    swatch.dataset.color = color;
+    swatch.style.backgroundColor = color;
+    const name = preset.label || preset.id || color;
+    swatch.title = name;
+    swatch.setAttribute('aria-label', name);
+    swatch.setAttribute('aria-pressed', 'false');
+    swatch.addEventListener('click', () => apply(color, true));
+    swatches.push(swatch);
+    container.appendChild(swatch);
+  }
+
+  native.addEventListener('input', () => apply(native.value, true));
+  hex.addEventListener('change', () => {
+    if (!apply(hex.value, true)) paint();
+  });
+
+  container.appendChild(native);
+  container.appendChild(hex);
+  paint();
+  return container;
+}
+
+export function createRange({ value, min = 0, max = 100, step = 1, suffix = '', onChange, label }) {
+  const container = el('div', 'sp-range');
+  const input = document.createElement('input');
+  input.type = 'range';
+  input.min = String(min);
+  input.max = String(max);
+  input.step = String(step);
+  input.value = String(value);
+  if (label) input.setAttribute('aria-label', label);
+  const output = el('output', '', `${value}${suffix}`);
+  input.addEventListener('input', () => {
+    output.textContent = `${input.value}${suffix}`;
+    onChange(Number(input.value));
+  });
+  container.appendChild(input);
+  container.appendChild(output);
+  return container;
+}
+
+export function createTimeInput({ value, onChange, label }) {
+  const input = document.createElement('input');
+  input.type = 'time';
+  input.className = 'sp-time';
+  input.value = value ?? '';
+  if (label) input.setAttribute('aria-label', label);
   input.addEventListener('change', () => onChange(input.value));
   return input;
 }
