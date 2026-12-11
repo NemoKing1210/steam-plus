@@ -53,6 +53,20 @@ test('the header content well is painted with the chrome', () => {
 });
 
 /**
+ * The home-page cards paint a Steam-blue gradient over their surface; the
+ * rule must replace it with the skin surface, not just sit under it.
+ */
+test('the store home cards are repainted over their gradients', () => {
+  const rule = rules.find(([selector]) => selector.includes('.store_main_capsule .info'));
+  assert.ok(rule, 'missing home card rule');
+  for (const selector of ['.store_main_capsule .info', '.home_discount_games_ctn', '.deep_dive_key_tags']) {
+    assert.match(rule[0], new RegExp(selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  }
+  assert.match(rule[1], /background-color: var\(--sp-skin-bg-2\) !important/);
+  assert.match(rule[1], /inset 0 0 0 9999px var\(--sp-skin-bg-2\)/);
+});
+
+/**
  * The new store menu is a React panel whose background is a gradient image;
  * a background-color alone would stay hidden under it, so the rule covers
  * the gradient with an inset shadow (a color-only paint).
