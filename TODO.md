@@ -1345,8 +1345,10 @@ changelog. Every task ended with its own tests and commit. A final
 whole-branch review then fixed the accent-gradient and status-button ink,
 the night overlay's blend/teardown, focus-ring and skin link contrast, the
 skin's repainting of Steam Plus form controls and the missing Appearance
-section in settings backups, each with a contract test; the suite grew to
-84 tests.
+section in settings backups, each with a contract test. Follow-up skin fixes
+repainted the header content well, the React store menu panel and the store
+home cards, including the runtime-hashed pair from the personalized home; the
+suite is at 90 tests.
 
 **Verification.** `npm test` and `npm run ci`; the live matrix in
 `DESIGN.md` §13: neutral dark look unchanged, custom accent/tinted/custom

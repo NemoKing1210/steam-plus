@@ -2,6 +2,11 @@ export const SITE_SKIN_ROOT = 'html[data-sp-skin]';
 
 const UI_EXCLUSION = ":not(:where(.sp-panel-dock *, .sp-searchbox *, .sp-search-overlay *, .sp-confirm-overlay *, .sp-viewer-overlay *, .sp-toasts *))";
 
+/**
+ * Some personalized store-home surfaces use runtime-hashed CSS-module class
+ * names (`.nHdn-Ea4zSg- .maxz19gKOQc-`); Steam renames them on redeploys, so
+ * those selectors need refreshing then.
+ */
 const CSS = `
 html[data-sp-skin] {
   background-color: var(--sp-skin-bg-1) !important;
@@ -38,7 +43,7 @@ html[data-sp-skin] :is(.commentthread_comment, .commentthread_comment_text, .app
 html[data-sp-skin] :is(.game_area_description, .game_page_autocollapse, .commentthread_comment_text, .apphub_Card, .workshopItem) :is(a, h1, h2, h3, h4) {
   color: var(--sp-skin-accent-ink) !important;
 }
-html[data-sp-skin] :is(.store_main_capsule .info, .home_discount_games_ctn, .deep_dive_key_tags, .recently_updated_desc, .curator_capsule_ctn, .creator_capsule_ctn) {
+html[data-sp-skin] :is(.store_main_capsule .info, .home_discount_games_ctn, .deep_dive_key_tags, .recently_updated_desc, .curator_capsule_ctn, .creator_capsule_ctn, .nHdn-Ea4zSg- .maxz19gKOQc-) {
   background-color: var(--sp-skin-bg-2) !important;
   border-color: var(--sp-skin-border) !important;
   color: var(--sp-skin-text) !important;

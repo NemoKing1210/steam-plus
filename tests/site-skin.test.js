@@ -74,6 +74,17 @@ test('the store home cards are repainted over their gradients', () => {
 });
 
 /**
+ * The personalized store home paints some card surfaces with runtime-hashed
+ * CSS-module classes. They are not stable across Steam deploys, so they ride
+ * the same gradient-cover rule and are refreshed when Steam renames them.
+ */
+test('the runtime-hashed store home cards are repainted over their gradients', () => {
+  const rule = rules.find(([selector]) => selector.includes('.nHdn-Ea4zSg- .maxz19gKOQc-'));
+  assert.ok(rule, 'missing runtime-hashed home card rule');
+  assert.match(rule[1], /inset 0 0 0 9999px var\(--sp-skin-bg-2\)/);
+});
+
+/**
  * The new store menu is a React panel whose background is a gradient image;
  * a background-color alone would stay hidden under it, so the rule covers
  * the gradient with an inset shadow (a color-only paint).

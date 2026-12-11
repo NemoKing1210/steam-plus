@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.35.1] - 2026-12-11
+
+### Fixed
+
+- The personalized store home cards that carry runtime-hashed CSS-module
+  classes now follow the skin surface instead of Steam's gradient
+
+[0.35.1]: https://github.com/NemoKing1210/steam-plus/releases/tag/v0.35.1
+
 ## [0.35.0] - 2026-12-11
 
 ### Added
