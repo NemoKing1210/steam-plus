@@ -1,5 +1,16 @@
 import { SUPPORTED_LOCALES } from '../i18n/meta.js';
-import { getDefaults, SEARCH_MAX_ROWS, SETTINGS_KEY } from './constants.js';
+import { normalizeHex } from '../utils/color.js';
+import {
+  APPEARANCE_BACKGROUNDS,
+  APPEARANCE_FONTS,
+  APPEARANCE_FONT_MAX,
+  APPEARANCE_MAX_STRENGTH,
+  APPEARANCE_NIGHT_SCHEDULES,
+  APPEARANCE_THEMES,
+  getDefaults,
+  SEARCH_MAX_ROWS,
+  SETTINGS_KEY,
+} from './constants.js';
 import { Codes, logError } from './debug.js';
 
 /* ------------------------------------------------------------------ */
@@ -205,6 +216,55 @@ function normalizeTranslation(raw, fallback) {
   };
 }
 
+const APPEARANCE_FONT_PATTERN = /^[a-zA-Z0-9\s,'"_-]+$/;
+const APPEARANCE_TIME_PATTERN = /^([01]?\d|2[0-3]):([0-5]\d)$/;
+
+function normalizeAppearanceFont(value) {
+  if (typeof value !== 'string') return '';
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.length > APPEARANCE_FONT_MAX) return '';
+  return APPEARANCE_FONT_PATTERN.test(trimmed) ? trimmed : '';
+}
+
+function normalizeAppearanceStrength(value, fallback) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return fallback;
+  return Math.min(APPEARANCE_MAX_STRENGTH, Math.max(0, Math.round(number)));
+}
+
+function normalizeAppearanceTime(value, fallback) {
+  if (typeof value !== 'string') return fallback;
+  const match = APPEARANCE_TIME_PATTERN.exec(value.trim());
+  if (!match) return fallback;
+  return `${match[1].padStart(2, '0')}:${match[2]}`;
+}
+
+function normalizeAppearance(raw, fallback) {
+  return {
+    enabled: raw?.enabled !== false,
+    theme: APPEARANCE_THEMES.includes(raw?.theme) ? raw.theme : fallback.theme,
+    accent: normalizeHex(raw?.accent, fallback.accent) ?? fallback.accent,
+    background: APPEARANCE_BACKGROUNDS.includes(raw?.background)
+      ? raw.background
+      : fallback.background,
+    backgroundCustom: normalizeHex(raw?.backgroundCustom, fallback.backgroundCustom)
+      ?? fallback.backgroundCustom,
+    font: APPEARANCE_FONTS.includes(raw?.font) ? raw.font : fallback.font,
+    fontCustom: normalizeAppearanceFont(raw?.fontCustom),
+    siteFont: raw?.siteFont === true,
+    glass: raw?.glass === true,
+    reduceMotion: raw?.reduceMotion === true,
+    siteSkin: raw?.siteSkin === true,
+    dim: normalizeAppearanceStrength(raw?.dim, fallback.dim),
+    blueLight: normalizeAppearanceStrength(raw?.blueLight, fallback.blueLight),
+    nightSchedule: APPEARANCE_NIGHT_SCHEDULES.includes(raw?.nightSchedule)
+      ? raw.nightSchedule
+      : fallback.nightSchedule,
+    nightFrom: normalizeAppearanceTime(raw?.nightFrom, fallback.nightFrom),
+    nightTo: normalizeAppearanceTime(raw?.nightTo, fallback.nightTo),
+  };
+}
+
 /* ------------------------------------------------------------------ */
 /* Load / save                                                         */
 /* ------------------------------------------------------------------ */
@@ -222,6 +282,7 @@ export function normalizeSettings(raw) {
   if (!raw || typeof raw !== 'object') return fallback;
   return {
     language: normalizeLocale(raw.language, fallback.language),
+    appearance: normalizeAppearance(raw.appearance, fallback.appearance),
     translation: normalizeTranslation(raw.translation, fallback.translation),
     gamepage: normalizeGamepage(raw.gamepage, fallback.gamepage),
     prices: normalizePrices(raw.prices, fallback.prices),
@@ -295,6 +356,10 @@ export function onSettingsSaved(listener) {
 
 export function getTranslationSettings() {
   return getSettings().translation;
+}
+
+export function getAppearanceSettings() {
+  return getSettings().appearance;
 }
 
 export function getGamepageSettings() {

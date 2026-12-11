@@ -55,3 +55,15 @@ test('normalization still guards every value', async () => {
   assert.equal(next.translation.display, 'below');
   assert.equal(next.translation.targetLanguage, 'auto');
 });
+
+test('cancelling a preview restores the saved appearance', async () => {
+  const mod = await fresh('appearance-layer');
+  const saved = mod.getSavedSettings().appearance.accent;
+  const draft = mod.snapshotSettings();
+  draft.appearance.accent = '#ff0033';
+  mod.beginSettingsPreview();
+  mod.setSettingsPreview(draft);
+  assert.equal(mod.getSettings().appearance.accent, '#ff0033');
+  mod.endSettingsPreview();
+  assert.equal(mod.getSettings().appearance.accent, saved);
+});

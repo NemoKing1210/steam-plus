@@ -241,7 +241,7 @@ const DEFAULT_DLC = {
   viewerLoop: true,
 };
 
-const DEFAULT_APPEARANCE = {
+export const DEFAULT_APPEARANCE = {
   /** Master switch; off restores the Steam-native look. */
   enabled: true,
   /** 'auto' follows the page, 'dark' / 'light' force the Steam Plus UI. */
