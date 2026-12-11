@@ -51,8 +51,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The site skin also repaints the Steam header's inner content well, so the
   chrome no longer keeps a dark band behind the logo and search, and it
   covers the React store menu panel's gradient with the skin color
-- Store home cards — the main-capsule info panel, discount rows and
-  deep-dive key tags — follow the skin surface instead of Steam's blue
+- Store home cards — the main-capsule info panel, discount rows,
+  deep-dive key tags, recently updated descriptions and the curator and
+  creator capsules — follow the skin surface instead of Steam's blue
   gradient
 
 [0.35.0]: https://github.com/NemoKing1210/steam-plus/releases/tag/v0.35.0

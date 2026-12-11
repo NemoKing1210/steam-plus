@@ -339,7 +339,8 @@ skin must not lighten Steam.
   panels, game description and autocollapse wells, tables, tabs,
   dropdown and hover menus, form controls, buttons, links, headings and
   scrollbars; store home cards — the main-capsule info panel, discount
-  rows and deep-dive key tags — are repainted over their blue gradient.
+  rows, deep-dive key tags, recently updated descriptions and the
+  curator/creator capsules — are repainted over their blue gradient.
 - **Global chrome:** the shared header bar (including its inner content
   well) and the React store menu panel, plus the account navigation on
   both store and community pages.

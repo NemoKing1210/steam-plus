@@ -59,7 +59,14 @@ test('the header content well is painted with the chrome', () => {
 test('the store home cards are repainted over their gradients', () => {
   const rule = rules.find(([selector]) => selector.includes('.store_main_capsule .info'));
   assert.ok(rule, 'missing home card rule');
-  for (const selector of ['.store_main_capsule .info', '.home_discount_games_ctn', '.deep_dive_key_tags']) {
+  for (const selector of [
+    '.store_main_capsule .info',
+    '.home_discount_games_ctn',
+    '.deep_dive_key_tags',
+    '.recently_updated_desc',
+    '.curator_capsule_ctn',
+    '.creator_capsule_ctn',
+  ]) {
     assert.match(rule[0], new RegExp(selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   }
   assert.match(rule[1], /background-color: var\(--sp-skin-bg-2\) !important/);
