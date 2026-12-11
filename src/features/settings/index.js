@@ -4,6 +4,7 @@ import { on } from '../../core/bus.js';
 import { t } from '../../i18n/index.js';
 import { registerPage, togglePanel } from './panel.js';
 import { generalTab } from './tabs/general.js';
+import { appearanceTab } from './tabs/appearance.js';
 import { translationTab } from './tabs/translation.js';
 import { gamepageTab } from './tabs/gamepage.js';
 import { pricesTab } from './tabs/prices.js';
@@ -15,6 +16,7 @@ import { backupTab } from './tabs/backup.js';
 import { aboutTab } from './tabs/about.js';
 
 registerPage(generalTab);
+registerPage(appearanceTab);
 registerPage(translationTab);
 registerPage(gamepageTab);
 registerPage(pricesTab);
@@ -139,6 +141,7 @@ export function initSettingsFeature() {
   on('settings:dlc', updateSettingsButtonState);
   on('settings:region', updateSettingsButtonState);
   on('settings:language', updateSettingsButtonState);
+  on('settings:appearance', updateSettingsButtonState);
   on('region:rewrote', () => togglePanel(false));
   if (typeof GM_registerMenuCommand === 'function') {
     GM_registerMenuCommand(t('menu.settings'), () => togglePanel(true));

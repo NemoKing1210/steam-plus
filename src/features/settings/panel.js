@@ -39,6 +39,7 @@ import { searchEntries } from './search-index.js';
 import { clearLiveSpotlight, showLiveSpotlight } from './spotlight.js';
 
 const SECTION_EVENTS = {
+  appearance: 'settings:appearance',
   translation: 'settings:translation',
   gamepage: 'settings:gamepage',
   prices: 'settings:prices',
