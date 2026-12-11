@@ -1,0 +1,64 @@
+export const SITE_SKIN_ROOT = 'html[data-sp-skin]';
+
+const CSS = `
+html[data-sp-skin] {
+  background-color: var(--sp-skin-bg-1) !important;
+  color: var(--sp-skin-text) !important;
+  scrollbar-color: var(--sp-skin-accent-deep) transparent !important;
+}
+html[data-sp-skin] :is(body, .responsive_page_content, .page_content, .main_content_ctn, #main, .home_page_content, .game_page_background, .apphub_HomeHeaderContent) {
+  background-color: var(--sp-skin-bg-1) !important;
+  color: var(--sp-skin-text) !important;
+}
+html[data-sp-skin] :is(#global_header, .global_header, #global_actions, #global_action_menu, .supernav_container, .menubar, .popup_menu, .popup_body, .popup_menu_item) {
+  background-color: var(--sp-skin-bg-2) !important;
+  border-color: var(--sp-skin-border) !important;
+  color: var(--sp-skin-text) !important;
+  box-shadow: inset 0 1px 0 var(--sp-skin-highlight) !important;
+}
+html[data-sp-skin] :is(.game_area_purchase_game, .game_area_purchase_game_wrapper, .game_area_purchase_game_dropdown, .game_area_purchase_game_dropdown_selection, .game_area_description, .game_page_autocollapse, .game_area_sys_req, .game_area_dlc_row, .game_area_dlc_section, .game_area_metascore, .game_area_legal, .game_area_details_specs, .game_area_already_owned, .game_area_purchase_notice, .block, .block_content, .rightcol, .leftcol, .game_meta_data) {
+  background-color: var(--sp-skin-wash) !important;
+  border-color: var(--sp-skin-border) !important;
+  color: var(--sp-skin-text) !important;
+  box-shadow: inset 0 1px 0 var(--sp-skin-highlight) !important;
+}
+html[data-sp-skin] :is(.block_header, .game_area_purchase_game h1, .game_area_description h1, .game_area_description h2, .game_page_autocollapse h2) {
+  background-color: var(--sp-skin-bg-2) !important;
+  border-color: var(--sp-skin-border) !important;
+  color: var(--sp-skin-text-strong) !important;
+}
+html[data-sp-skin] :is(.commentthread_comment, .commentthread_comment_text, .apphub_Card, .workshopItem) {
+  background-color: var(--sp-skin-wash) !important;
+  border-color: var(--sp-skin-border) !important;
+  color: var(--sp-skin-text) !important;
+  box-shadow: inset 0 1px 0 var(--sp-skin-highlight) !important;
+}
+html[data-sp-skin] :is(.game_area_description, .game_page_autocollapse, .commentthread_comment_text, .apphub_Card, .workshopItem) :is(a, h1, h2, h3, h4) {
+  color: var(--sp-skin-accent) !important;
+}
+html[data-sp-skin] :is(input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not([type='file']), textarea, select) {
+  background-color: var(--sp-skin-field) !important;
+  border-color: var(--sp-skin-border) !important;
+  color: var(--sp-skin-field-text) !important;
+  box-shadow: inset 0 1px 0 var(--sp-skin-highlight) !important;
+}
+html[data-sp-skin] :is(input, textarea, select):focus {
+  background-color: var(--sp-skin-field-active) !important;
+  outline-color: var(--sp-skin-accent) !important;
+}
+html[data-sp-skin] :is(.btn_green_steamui, .btn_blue_steamui, .btn_grey_steamui, .btnv6_blue_hoverfade, .btnv6_green_white_innerfade, .btn_grey_white_innerfade) {
+  background-color: var(--sp-skin-accent-deep) !important;
+  border-color: var(--sp-skin-border) !important;
+  color: var(--sp-skin-on-accent) !important;
+  box-shadow: inset 0 1px 0 var(--sp-skin-highlight) !important;
+  text-shadow: var(--sp-skin-button-text-shadow) !important;
+}
+html[data-sp-skin] :is(body, .responsive_page_content, .page_content) {
+  scrollbar-color: var(--sp-skin-accent-deep) transparent !important;
+}
+`;
+
+/** Steam's own chrome recolored from the dark skin tokens; colors only. */
+export function buildSiteSkinCss() {
+  return CSS.trim();
+}

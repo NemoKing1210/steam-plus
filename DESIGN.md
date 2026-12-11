@@ -344,8 +344,9 @@ The selector list is a fixed allowlist, scoped under
 never include:
 
 - `*`, or selectors without the root attribute; bare element selectors are
-  allowed only for form controls (`input`, `textarea`, `select`) under the
-  root, because Steam's form styling is element-level;
+  allowed only for form controls (`input`, `textarea`, `select`) and for
+  text-level elements (`a`, `h1`–`h4`) inside an allowlisted container,
+  because Steam styles those at element level;
 - `img`, `video`, `canvas`, `picture`, `svg` images, `.workshopItemPreviewImage`,
   item icons, avatars, emoticons, badges or any media container;
 - `.profile_customization`, profile background layers, showcase art or
@@ -374,7 +375,8 @@ and the attribute in one path; Steam returns to its own styling exactly.
 Because the skin changes only colors, a failed selector costs a missed
 recolor, never a broken page. If a Steam page is later found to depend
 on a selector, add it to the allowlist with a live-page check — never
-broaden to `*`, or to bare elements beyond form controls.
+broaden to `*`, or to bare elements beyond form controls and text-level
+elements.
 
 ## 7. Surfaces and chrome
 
