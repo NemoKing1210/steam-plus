@@ -322,9 +322,9 @@ export function derivePalette({
   };
 
   if (mode === 'tint') {
-    palette.bg1 = mixHex(source.bg1, requestedAccent, 0.06);
-    palette.bg2 = mixHex(source.bg2, requestedAccent, 0.06);
-    palette.bgDeep = mixHex(source.bgDeep, requestedAccent, 0.06);
+    palette.bg1 = mixHex(source.bg1, requestedAccent, 0.12);
+    palette.bg2 = mixHex(source.bg2, requestedAccent, 0.12);
+    palette.bgDeep = mixHex(source.bgDeep, requestedAccent, 0.12);
     palette.lightSurface = isLight(palette.bg1);
     palette.glassBg = rgba(palette.bg1, 0.78);
   } else if (mode === 'custom') {
@@ -337,6 +337,24 @@ export function derivePalette({
   Object.assign(palette, accentRoles(requestedAccent, palette.bg1, accentChanged));
   Object.assign(palette, statusRoles(palette));
   return palette;
+}
+
+/**
+ * Background mode for the dark site skin: it follows the tint and keeps a
+ * custom canvas only when that canvas is dark (the skin must never lighten
+ * Steam and must never paint a light canvas onto it).
+ * @param {{ background?: string, backgroundCustom?: string }} [options]
+ * @returns {{ background: 'theme'|'tint'|'custom', backgroundCustom?: string }}
+ */
+export function skinProfile({ background, backgroundCustom } = {}) {
+  if (background === 'tint') return { background: 'tint' };
+  if (
+    background === 'custom'
+    && !isLight(normalizeHex(backgroundCustom, '#1b2838'))
+  ) {
+    return { background: 'custom', backgroundCustom };
+  }
+  return { background: 'theme' };
 }
 
 /** Palette roles mapped to the `--sp-*` token names they override. */

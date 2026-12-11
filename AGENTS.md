@@ -618,7 +618,7 @@ content scans (`isOwnUi`).
   palette), `basePalette(theme, live)`, `derivePalette({ theme, base,
   accent, background, backgroundCustom })`, `TOKEN_NAMES` (role →
   `--sp-*` name) and `buildAppearanceCss(palette, { font, skin })`. Tint
-  mixes 6 % of the accent into the theme surfaces; custom derives surfaces,
+  mixes 12 % of the accent into the theme surfaces; custom derives surfaces,
   text, fields and status colors from the canvas with WCAG correction
   (`ensureContrast`/`bestTextColor`); `accentInk`/`onAccent` keep text and
   button ink readable, and `onSuccess`/`onDanger` do the same for the status
@@ -636,7 +636,9 @@ content scans (`isOwnUi`).
   page background luminance, reads live `:root` tokens as the base, derives
   the palette, writes/removes `#sp-appearance-style` and
   `#sp-steam-skin-style`, sets the owned `data-sp-*` attributes on `<html>`
-  and is re-entry guarded; `clearAppearance()` removes both sheets and every
+  and is re-entry guarded. The skin is always derived from the dark theme
+  through `skinProfile()`, so it follows the tint and a dark custom canvas
+  but never a light one. `clearAppearance()` removes both sheets and every
   owned attribute and clears the night overlay.
 - `night-mode.js`: `applyNight(section?)` / `clearNight()` own exactly one
   `.sp-night-overlay` node with two `.sp-night-overlay__layer` spans (inline

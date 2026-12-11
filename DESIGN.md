@@ -214,8 +214,9 @@ palette, calls it and writes CSS.
   backgroundCustom })` returns every role.
 - When the accent equals the theme's own accent, accent overrides are
   omitted so the untouched default look is byte-identical to the base.
-- `background: 'tint'` mixes the accent into `bg-1`, `bg-2` and
-  `bg-deep` (4–8 %) and keeps text/borders from the base.
+- `background: 'tint'` mixes 12 % of the accent into `bg-1`, `bg-2` and
+  `bg-deep` so the tint is clearly visible, and keeps text/borders from
+  the base.
 - `background: 'custom'` treats the chosen color as the canvas and
   derives surfaces by mixing it toward the readable foreground (5–12 %),
   borders and hover washes as translucent foreground, and text through
@@ -329,7 +330,10 @@ only, no layout, no media, no content.
 When `appearance.siteSkin` is on, `html[data-sp-skin]`:
 `src/features/appearance/site-skin.js` writes one stylesheet of reviewed
 rules that map Steam surfaces to the **dark** Appearance palette (the
-UI theme may still be light).
+UI theme may still be light). The skin follows the Background setting
+through `skinProfile()`: an accent tint tints the Steam canvas too, and a
+dark custom canvas is carried over; a light canvas never is, because the
+skin must not lighten Steam.
 
 - **Store pages:** page canvas, store header, content wells, purchase
   panels, game description and autocollapse wells, tables, tabs,

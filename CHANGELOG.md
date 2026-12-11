@@ -45,6 +45,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The site skin no longer repaints Steam Plus's own form controls when the
   light UI and the skin are combined
 - Settings export and import include the Appearance section and apply it live
+- The accent tint is now clearly visible on the dock and blocks (12 % of the
+  accent in the surfaces), and it tints Steam's own page too when Repaint
+  Steam is on; a dark custom canvas reaches the skin the same way
 
 [0.35.0]: https://github.com/NemoKing1210/steam-plus/releases/tag/v0.35.0
 

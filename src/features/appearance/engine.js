@@ -1,6 +1,5 @@
 import { getSettings } from '../../core/settings.js';
-import { isLight, luminance, normalizeHex } from '../../utils/color.js';
-import {
+import { luminance } from '../../utils/color.js';import {
   FONT_ATTR,
   GLASS_ATTR,
   NIGHT_ATTR,
@@ -13,7 +12,7 @@ import {
   THEME_ATTR,
   resolveFont,
 } from './config.js';
-import { basePalette, buildAppearanceCss, derivePalette } from './palette.js';
+import { basePalette, buildAppearanceCss, derivePalette, skinProfile } from './palette.js';
 import { buildSiteSkinCss } from './site-skin.js';
 import { clearNight } from './night-mode.js';
 
@@ -147,15 +146,10 @@ export function applyAppearance(section) {
 
     let skin = null;
     if (resolved.siteSkin) {
-      const skinBackground = resolved.background === 'custom'
-        && !isLight(normalizeHex(resolved.backgroundCustom, '#1b2838'))
-        ? 'custom'
-        : 'theme';
       skin = derivePalette({
         theme: 'dark',
         accent: resolved.accent,
-        background: skinBackground,
-        backgroundCustom: resolved.backgroundCustom,
+        ...skinProfile(resolved),
       });
     }
 

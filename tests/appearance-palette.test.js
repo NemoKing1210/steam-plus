@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { derivePalette, buildAppearanceCss } from '../src/features/appearance/palette.js';
+import { derivePalette, buildAppearanceCss, skinProfile } from '../src/features/appearance/palette.js';
 import { contrastRatio, mixHex } from '../src/utils/color.js';
 
 const dark = (overrides = {}) => derivePalette({ theme: 'dark', ...overrides });
@@ -30,6 +30,26 @@ test('a tinted background moves the canvas', () => {
   const p = dark({ background: 'tint', accent: '#ff0000' });
   assert.notEqual(p.bg1, '#1b2838');
   assert.equal(p.customSurface, true);
+});
+
+test('the accent tint is visible, not a rounding error', () => {
+  const base = dark();
+  const tinted = dark({ background: 'tint' });
+  const sum = (hex) => [1, 3, 5].reduce((total, i) => total + parseInt(hex.slice(i, i + 2), 16), 0);
+  assert.ok(sum(tinted.bg1) - sum(base.bg1) >= 40, `${tinted.bg1} vs ${base.bg1}`);
+});
+
+test('the site skin follows the tint and dark custom canvases', () => {
+  assert.deepEqual(skinProfile({ background: 'tint' }), { background: 'tint' });
+  assert.deepEqual(skinProfile({ background: 'theme' }), { background: 'theme' });
+  assert.deepEqual(
+    skinProfile({ background: 'custom', backgroundCustom: '#101820' }),
+    { background: 'custom', backgroundCustom: '#101820' },
+  );
+  assert.deepEqual(
+    skinProfile({ background: 'custom', backgroundCustom: '#ffffff' }),
+    { background: 'theme' },
+  );
 });
 
 test('a custom light surface derives readable text and controls', () => {
