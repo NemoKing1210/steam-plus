@@ -327,7 +327,8 @@ export function derivePalette({
   return palette;
 }
 
-const TOKEN_NAMES = {
+/** Palette roles mapped to the `--sp-*` token names they override. */
+export const TOKEN_NAMES = {
   accent: 'accent',
   accentSoft: 'accent-soft',
   accentDeep: 'accent-deep',

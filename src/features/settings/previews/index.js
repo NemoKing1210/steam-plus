@@ -1,3 +1,4 @@
+import { createAppearancePreview } from './appearance.js';
 import { createDlcPreview } from './dlc.js';
 import { createGamepagePreview } from './gamepage.js';
 import { createGeneralPreview } from './general.js';
@@ -7,6 +8,7 @@ import { createRegionPreview } from './region.js';
 import { createTranslationPreview } from './translation.js';
 
 const FACTORIES = new Map([
+  ['appearance', createAppearancePreview],
   ['general', createGeneralPreview],
   ['translation', createTranslationPreview],
   ['gamepage', createGamepagePreview],

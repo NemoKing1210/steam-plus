@@ -4182,3 +4182,170 @@ html[data-sp-site-font] :is(
 .sp-appearance-fields:disabled {
   opacity: 0.5;
 }
+
+/* Appearance board */
+.sp-preview--appearance .sp-preview__stage {
+  overflow: hidden;
+}
+.sp-preview__appearance-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.sp-preview__appearance-store {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.sp-preview__appearance-store-label {
+  color: var(--sp-text-muted);
+  font: 700 8px/1.2 Arial, sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.sp-preview--appearance.is-site-font .sp-preview__appearance-store-label {
+  font-family: var(--sp-font);
+}
+.sp-preview__appearance-cards {
+  display: flex;
+  gap: 6px;
+}
+.sp-preview__appearance-card {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 6px;
+  border: 1px solid var(--sp-border);
+  border-radius: 2px;
+  background: var(--sp-well);
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+.sp-preview__appearance-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.sp-preview__appearance-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--sp-text-strong);
+  font: 700 9px/1.2 var(--sp-font);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.sp-preview__appearance-price {
+  flex: 0 0 auto;
+  padding: 1px 5px;
+  border-radius: 2px;
+  background: var(--sp-discount-bg);
+  color: var(--sp-discount-fg);
+  font: 700 8px/1.3 var(--sp-font);
+}
+.sp-preview__appearance-btn {
+  display: block;
+  padding: 4px 6px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: linear-gradient(to bottom, var(--sp-accent-soft) 5%, var(--sp-accent-deep) 95%);
+  color: var(--sp-on-accent);
+  font: 700 9px/1.2 var(--sp-font);
+  text-align: center;
+  text-shadow: var(--sp-button-text-shadow);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.sp-preview__appearance-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.sp-preview__appearance-meta .sp-preview__line {
+  height: 4px;
+}
+.sp-preview__appearance-thumb {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--sp-accent-tint);
+}
+.sp-preview__appearance-dock {
+  flex: 0 0 108px;
+  align-self: flex-start;
+}
+.sp-preview__appearance-field {
+  display: block;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--sp-accent-glow);
+}
+.sp-preview__appearance-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+.sp-preview__appearance-layer[hidden] {
+  display: none;
+}
+.sp-preview__appearance-tag {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  max-width: 140px;
+}
+.sp-preview__appearance-night {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  padding: 1px 6px;
+  border: 1px solid var(--sp-accent-border);
+  border-radius: 999px;
+  background: var(--sp-accent-tint);
+  color: var(--sp-accent);
+  font: 700 8px/1.3 var(--sp-font);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.sp-preview__appearance-night[hidden] {
+  display: none;
+}
+.sp-preview--appearance.is-skinned .sp-preview__appearance-bar {
+  border-color: var(--sp-accent-border);
+  background: var(--sp-accent-tint);
+}
+.sp-preview--appearance.is-skinned .sp-preview__store-brand {
+  background: var(--sp-accent);
+}
+.sp-preview--appearance.is-skinned .sp-preview__store-nav i {
+  background: var(--sp-accent-tint-strong);
+}
+.sp-preview--appearance.is-glass .sp-preview__appearance-dock {
+  background: var(--sp-glass-bg);
+  -webkit-backdrop-filter: blur(var(--sp-glass-blur)) saturate(1.1);
+  backdrop-filter: blur(var(--sp-glass-blur)) saturate(1.1);
+}
+.sp-preview--appearance.is-still .sp-preview__appearance-btn {
+  transition: none;
+}
+.sp-preview__appearance-bar.is-highlighted,
+.sp-preview__appearance-card.is-highlighted,
+.sp-preview__appearance-dock.is-highlighted,
+.sp-preview__appearance-store-label.is-highlighted,
+.sp-preview__appearance-field.is-highlighted,
+.sp-preview__appearance-dock .sp-preview__select.is-highlighted {
+  border-color: var(--sp-accent);
+  box-shadow: 0 0 0 1px var(--sp-accent);
+}
+.sp-preview__appearance-btn.is-highlighted {
+  box-shadow: 0 0 0 2px var(--sp-accent);
+}
+.sp-preview__appearance-layer.is-highlighted {
+  box-shadow: inset 0 0 0 2px var(--sp-accent);
+}
