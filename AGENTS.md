@@ -612,7 +612,8 @@ content scans (`isOwnUi`).
   alone decide visibility; `system` follows the dark page; `fixed` uses the
   window and wraps midnight; equal or invalid times return false) and
   `nightLayers({ dim, blueLight })` (clamped 0–80; dim opacity `value/100`,
-  blue `value/200`, `null` below 1).
+  blue `value/200`, `null` below 1) and `hasNightLayers(layers)` (whether
+  anything is painted at all — all zero means teardown, not a hidden node).
 - `palette.js` (pure): `THEME_BASE` (Steam-native dark and the light
   palette), `basePalette(theme, live)`, `derivePalette({ theme, base,
   accent, background, backgroundCustom })`, `TOKEN_NAMES` (role →
@@ -620,14 +621,17 @@ content scans (`isOwnUi`).
   mixes 6 % of the accent into the theme surfaces; custom derives surfaces,
   text, fields and status colors from the canvas with WCAG correction
   (`ensureContrast`/`bestTextColor`); `accentInk`/`onAccent` keep text and
-  button ink readable. Site-skin roles are emitted with the `--sp-skin-`
-  prefix from a separately derived dark palette, so a light UI can never
-  lighten Steam. The default neutral dark + no font + no skin returns `''`.
+  button ink readable, and `onSuccess`/`onDanger` do the same for the status
+  gradients. Site-skin roles are emitted with the `--sp-skin-` prefix from a
+  separately derived dark palette, so a light UI can never lighten Steam.
+  The default neutral dark + no font + no skin returns `''`.
 - `site-skin.js`: `SITE_SKIN_ROOT = 'html[data-sp-skin]'`,
   `buildSiteSkinCss()` — the opt-in, colors-only allowlist that repaints
   Steam's canvas, chrome, store wells, headers, cards, links, form controls,
   buttons and scrollbars. It consumes only `var(--sp-skin-*)`, never raw
-  colors, and never paints images, avatars or profile backgrounds.
+  colors, never paints images, avatars or profile backgrounds, and its
+  bare-element form-control rules exclude every `.sp-` root so the skin can
+  never repaint Steam Plus's own fields.
 - `engine.js`: `applyAppearance(section?)` resolves `auto` by sampling the
   page background luminance, reads live `:root` tokens as the base, derives
   the palette, writes/removes `#sp-appearance-style` and
@@ -635,10 +639,13 @@ content scans (`isOwnUi`).
   and is re-entry guarded; `clearAppearance()` removes both sheets and every
   owned attribute and clears the night overlay.
 - `night-mode.js`: `applyNight(section?)` / `clearNight()` own exactly one
-  `.sp-night-overlay` node with two `.sp-night-overlay__layer` spans
-  (`mix-blend-mode: multiply`, inline color/opacity) and a 60 s timer for
-  `system`/`fixed`; re-applies on `visibilitychange`/`fullscreenchange` and
-  moves the overlay into the fullscreen element unless it is a `<video>`.
+  `.sp-night-overlay` node with two `.sp-night-overlay__layer` spans (inline
+  color/opacity) and a 60 s timer for `system`/`fixed`; the wrapper carries
+  `mix-blend-mode: multiply` so the composited layers multiply into the page
+  (the layers themselves must stay unblended), and with both strengths at
+  zero the node, timer and listeners are torn down instead of hidden;
+  re-applies on `visibilitychange`/`fullscreenchange` and moves the overlay
+  into the fullscreen element unless it is a `<video>`.
 - `index.js`: `initAppearanceFeature()` applies at boot, then subscribes to
   `settings:appearance` and `region:injected` and registers
   `watchStoreNavigation(apply)` — so a region rewrite (which replaces

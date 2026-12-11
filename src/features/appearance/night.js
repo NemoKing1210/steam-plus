@@ -69,3 +69,13 @@ export function nightLayers({ dim = 0, blueLight = 0 } = {}) {
       : null,
   };
 }
+
+/**
+ * Whether the layers paint anything; with no layer the overlay is torn down
+ * instead of kept invisible with its timer running.
+ * @param {{ dim: object | null, blueLight: object | null }} layers
+ * @returns {boolean}
+ */
+export function hasNightLayers(layers) {
+  return Boolean(layers?.dim || layers?.blueLight);
+}

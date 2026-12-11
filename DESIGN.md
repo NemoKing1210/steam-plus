@@ -145,6 +145,9 @@ Rules:
 - Text on accent-gradient buttons uses `--sp-on-accent` plus
   `--sp-button-text-shadow` (opaque when the ink is white, transparent
   when it is dark).
+- Status-gradient buttons (green, danger) use `--sp-on-success` and
+  `--sp-on-danger`, each derived from its own gradient midpoint with no
+  text shadow; status colors never follow the accent.
 - Status colors are semantic and do not follow the accent. Steam's
   store-green discount badge stays green in every theme.
 - No raw hex, `rgb()` or `rgba()` in `app.css`; new colors go to
@@ -164,6 +167,7 @@ Rules:
 | `--sp-text` / `--sp-text-strong` / `--sp-text-muted` | `#c7d5e0` / `#ffffff` / `#8f98a0` |
 | `--sp-field` / `--sp-field-active` / `--sp-field-text` | `#316282` / `#3d7a9c` / `#ffffff` |
 | `--sp-success` / `--sp-warning` / `--sp-danger` | `#a4d007` / `#e5b04a` / `#d94126` |
+| `--sp-on-success` / `--sp-on-danger` | `#0f1419` / `#ffffff` |
 | `--sp-line` / `--sp-border` | `rgba(255,255,255,.1)` / `#000000` |
 | `--sp-shadow-soft` / `--sp-shadow-strong` / `--sp-scrim` / `--sp-scrim-strong` | `rgba(0,0,0,.45)` / `rgba(0,0,0,.65)` / `rgba(0,0,0,.72)` / `rgba(0,0,0,.9)` |
 | `--sp-glass-bg` / `--sp-glass-blur` | `rgba(27,40,56,.72)` / `14px` |
@@ -181,6 +185,8 @@ Rules:
 | `--sp-text-inverse` | `#ffffff` |
 | `--sp-field` / `--sp-field-active` / `--sp-field-text` | `#d8e6f2` / `#c9dff2` / `#10202e` |
 | `--sp-success` / `--sp-warning` / `--sp-danger` | `#3f6b00` / `#8a5a00` / `#a5261a` |
+| `--sp-accent-ink` / `--sp-on-accent` | `#3d7392` / `#0f1419` |
+| `--sp-on-success` / `--sp-on-danger` | `#ffffff` / `#ffffff` |
 | `--sp-line` / `--sp-border` | `rgba(0,0,0,.12)` / `#000000` |
 | `--sp-shadow-soft` / `--sp-shadow-strong` / `--sp-scrim` / `--sp-scrim-strong` | `rgba(0,0,0,.25)` / `rgba(0,0,0,.4)` / `rgba(0,0,0,.55)` / `rgba(0,0,0,.8)` |
 | `--sp-glass-bg` / `--sp-button-text-shadow` | `rgba(247,249,251,.78)` / `none` |
@@ -214,12 +220,15 @@ palette, calls it and writes CSS.
   derives surfaces by mixing it toward the readable foreground (5–12 %),
   borders and hover washes as translucent foreground, and text through
   `bestTextColor`. Tinted and custom surfaces always re-check contrast.
-- `accentChanged` or a custom surface recomputes
+- `accentChanged`, the light UI or a custom surface recomputes
   `--sp-accent-tint*`, `-border`, `-ring`, `-ink` and `--sp-on-accent`.
   `--sp-accent-ink` is the chosen accent corrected against the tint it
   sits on (≥ 4.5:1 for text); fills keep the chosen accent.
 - `onAccent`, `onPrimary` and button ink use `bestTextColor` over the
-  actual gradient midpoint so a yellow or light accent gets dark text.
+  actual gradient midpoint so a yellow or light accent — and every light
+  surface, where white ink would fail — gets dark text.
+  `--sp-on-success` and `--sp-on-danger` follow the same rule for the
+  status gradients.
 - Helpers live in `src/utils/color.js`: `normalizeHex`, `isLight`,
   `mixHex`, `rgba`, `luminance`, `contrastRatio`, `ensureContrast`,
   `bestTextColor`. No feature re-implements them.
@@ -285,8 +294,11 @@ fixed, click-through layers inside one `.sp-night-overlay` node:
 
 - The dim layer is black at `dim / 100` opacity.
 - The blue-light layer is `#ff9d3d` at `blueLight / 200` opacity.
-- Both use `mix-blend-mode: multiply`, so the page behaves like a
-  display filter while the DOM stays untouched. Do not use
+- The wrapper itself carries `mix-blend-mode: multiply`, so the composited
+  pair multiplies into the page and behaves like a display filter while
+  the DOM stays untouched. The blend mode must not sit on the layers: they
+  would multiply with each other inside the wrapper's stacking context and
+  the warm layer would become a plain tint. Do not use
   `filter: brightness()` on `<html>`: it makes the root a containing
   block for fixed descendants and detaches Steam's header and players.
 - The overlay is `position: fixed; inset: 0; pointer-events: none;
@@ -351,7 +363,11 @@ never include:
   item icons, avatars, emoticons, badges or any media container;
 - `.profile_customization`, profile background layers, showcase art or
   `.profile_background_image_content`;
-- Steam's own warning, error, age-gate or checkout confirmation colors.
+- Steam's own warning, error, age-gate or checkout confirmation colors;
+- the Steam Plus UI itself: because the form-control rules match bare
+  elements, they exclude the `.sp-` roots (dock, search overlay and box,
+  confirm dialog, viewer, toasts) so the skin can never repaint our own
+  fields.
 
 Missing or renamed Steam selectors degrade to Steam's own styling; the
 skin is never allowed to hide or move content. The allowlist is
@@ -972,9 +988,10 @@ the last applied look is cleared.
 ## 11. Focus and accessibility
 
 - Keyboard-focusable elements must show a visible focus state:
-  `outline: 1px solid var(--sp-accent); outline-offset: 2px` on
-  `:focus-visible`. On a custom accent that fails 3:1 against the
-  surface, the focus ring uses `--sp-accent-ink` instead.
+  `outline: 1px solid var(--sp-accent-ink); outline-offset: 2px` on
+  `:focus-visible`. The ink equals the accent when the accent already
+  passes 3:1 against the surface and is corrected otherwise, so a custom
+  accent can never lose its focus ring.
 - The settings dock is complementary, not modal: `role="complementary"`,
   no focus trap, the page behind stays reachable. Modal shells
   (confirm, viewer, search) are dialogs: `role="dialog"`, `aria-modal`,

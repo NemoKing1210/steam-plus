@@ -4,6 +4,15 @@ import { readFileSync } from 'node:fs';
 
 const css = readFileSync(new URL('../src/styles/app.css', import.meta.url), 'utf8');
 
+function block(selector) {
+  const pattern = new RegExp(
+    `(?:^|\\n)${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\{\\n([\\s\\S]*?)\\n\\}`,
+  );
+  const match = css.match(pattern);
+  assert.ok(match, `missing rule ${selector}`);
+  return match[1];
+}
+
 /**
  * `scrollLock.js` pins the page by adding `sp-modal-open`; without the rules
  * the class does nothing and modal overlays scroll the Steam page behind them.
@@ -67,4 +76,45 @@ test('appearance hooks exist', () => {
   assert.match(css, /\.sp-night-overlay/);
   assert.match(css, /\.sp-color-field/);
   assert.match(css, /\.sp-range/);
+});
+
+/**
+ * A custom accent can be any hex, so a gradient label that keeps the theme
+ * text color ships white-on-yellow buttons. The palette derives the ink for
+ * the actual gradient; every accent-gradient label must consume it.
+ */
+test('accent-gradient labels use the derived ink and shadow', () => {
+  for (const selector of [
+    '.sp-header-btn',
+    '.sp-button',
+    '.sp-toast__action',
+    '.sp-preview__header-btn',
+    '.sp-preview__region-btn',
+  ]) {
+    assert.match(block(selector), /color: var\(--sp-on-accent\)/, selector);
+    assert.match(block(selector), /text-shadow: var\(--sp-button-text-shadow\)/, selector);
+  }
+});
+
+test('status-gradient labels use their own derived ink', () => {
+  assert.match(block('.sp-header-btn.is-open'), /color: var\(--sp-on-success\)/);
+  assert.match(block('.sp-button--green'), /color: var\(--sp-on-success\)/);
+  assert.match(block('.sp-button--danger'), /color: var\(--sp-on-danger\)/);
+  assert.match(block('.sp-toast__action--danger'), /color: var\(--sp-on-danger\)/);
+});
+
+test('focus rings use the corrected accent ink', () => {
+  assert.doesNotMatch(css, /outline: 1px solid var\(--sp-accent\);/);
+  assert.match(css, /outline: 1px solid var\(--sp-accent-ink\);/);
+});
+
+/**
+ * `mix-blend-mode` on the layers would make them blend with each other inside
+ * the fixed wrapper's stacking context, turning the warm filter into a plain
+ * tint. The wrapper must carry the blend mode so the group multiplies into
+ * the page.
+ */
+test('the night wrapper, not its layers, multiplies into the page', () => {
+  assert.match(block('.sp-night-overlay'), /mix-blend-mode: multiply/);
+  assert.doesNotMatch(block('.sp-night-overlay__layer'), /mix-blend-mode/);
 });

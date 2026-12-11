@@ -133,8 +133,10 @@ boot / settings:appearance / region:injected / store navigation
           → #sp-steam-skin-style (--sp-skin-* roles, opt-in, dark only)
           → data-sp-theme / -scheme / -glass / -reduce-motion / -font /
             -site-font / -skin on <html>
-      → night-mode.applyNight(): one .sp-night-overlay, two multiply layers
-          (dim value/100, blue value/200) + a 60 s schedule timer
+      → night-mode.applyNight(): one .sp-night-overlay (the wrapper carries
+          mix-blend-mode so the pair multiplies into the page), two layers
+          (dim value/100, blue value/200) + a 60 s schedule timer; both
+          strengths at zero tear the overlay down
 ```
 
 The settings tab edits a draft that previews live (Appearance has no

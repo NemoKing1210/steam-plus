@@ -43,6 +43,25 @@ test('core surfaces and controls are covered', () => {
   assert.match(css, /var\(--sp-skin-accent/);
 });
 
+/**
+ * The skin repaints Steam; a generic `input` rule would also repaint the
+ * settings dock's own fields when the skin and a light UI are combined.
+ */
+test('form-control rules exclude the Steam Plus UI', () => {
+  const controlRules = rules.filter(([selector]) => /:is\(input|input:not/.test(selector));
+  assert.ok(controlRules.length >= 2);
+  for (const [selector] of controlRules) {
+    assert.match(selector, /:not\(:where\(\.sp-panel-dock/, selector);
+    assert.match(selector, /\.sp-searchbox/, selector);
+  }
+});
+
+test('skin links and focus rings use the corrected accent ink', () => {
+  assert.doesNotMatch(css, /color: var\(--sp-skin-accent\) !important/);
+  assert.doesNotMatch(css, /outline-color: var\(--sp-skin-accent\) !important/);
+  assert.match(css, /var\(--sp-skin-accent-ink\) !important/);
+});
+
 test('the skin never reads the UI theme tokens', () => {
   assert.doesNotMatch(css, /var\(--sp-(?!skin-)/);
 });

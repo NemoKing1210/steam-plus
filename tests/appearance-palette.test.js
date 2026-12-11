@@ -46,9 +46,29 @@ test('button ink is readable on the gradient midpoint', () => {
   }
 });
 
-test('the untouched Steam accent keeps white button ink', () => {
+test('the untouched Steam accent keeps white button ink on the dark UI', () => {
   const p = dark();
   assert.equal(p.onAccent, '#ffffff');
+});
+
+test('the light UI uses dark button ink and no shadow', () => {
+  const p = derivePalette({ theme: 'light' });
+  assert.equal(p.onAccent, '#0f1419');
+  assert.equal(p.buttonTextShadow, 'none');
+});
+
+test('a custom light canvas derives dark ink even with the untouched accent', () => {
+  const p = dark({ background: 'custom', backgroundCustom: '#ffffff' });
+  assert.equal(p.onAccent, '#0f1419');
+  assert.ok(contrastRatio(p.onAccent, mixHex(p.accentSoft, p.accentDeep, 0.5)) >= 3);
+});
+
+test('status gradients derive readable ink in both themes', () => {
+  for (const theme of ['dark', 'light']) {
+    const p = derivePalette({ theme });
+    assert.ok(contrastRatio(p.onSuccess, mixHex(p.success, p.success2, 0.5)) >= 3, theme);
+    assert.ok(contrastRatio(p.onDanger, mixHex(p.danger, p.danger2, 0.5)) >= 3, theme);
+  }
 });
 
 test('a font adds only the font token', () => {

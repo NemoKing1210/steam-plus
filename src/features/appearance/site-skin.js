@@ -1,5 +1,7 @@
 export const SITE_SKIN_ROOT = 'html[data-sp-skin]';
 
+const UI_EXCLUSION = ":not(:where(.sp-panel-dock *, .sp-searchbox *, .sp-search-overlay *, .sp-confirm-overlay *, .sp-viewer-overlay *, .sp-toasts *))";
+
 const CSS = `
 html[data-sp-skin] {
   background-color: var(--sp-skin-bg-1) !important;
@@ -34,17 +36,17 @@ html[data-sp-skin] :is(.commentthread_comment, .commentthread_comment_text, .app
   box-shadow: inset 0 1px 0 var(--sp-skin-highlight) !important;
 }
 html[data-sp-skin] :is(.game_area_description, .game_page_autocollapse, .commentthread_comment_text, .apphub_Card, .workshopItem) :is(a, h1, h2, h3, h4) {
-  color: var(--sp-skin-accent) !important;
+  color: var(--sp-skin-accent-ink) !important;
 }
-html[data-sp-skin] :is(input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not([type='file']), textarea, select) {
+html[data-sp-skin] :is(input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not([type='file']), textarea, select)${UI_EXCLUSION} {
   background-color: var(--sp-skin-field) !important;
   border-color: var(--sp-skin-border) !important;
   color: var(--sp-skin-field-text) !important;
   box-shadow: inset 0 1px 0 var(--sp-skin-highlight) !important;
 }
-html[data-sp-skin] :is(input, textarea, select):focus {
+html[data-sp-skin] :is(input, textarea, select)${UI_EXCLUSION}:focus {
   background-color: var(--sp-skin-field-active) !important;
-  outline-color: var(--sp-skin-accent) !important;
+  outline-color: var(--sp-skin-accent-ink) !important;
 }
 html[data-sp-skin] :is(.btn_green_steamui, .btn_blue_steamui, .btn_grey_steamui, .btnv6_blue_hoverfade, .btnv6_green_white_innerfade, .btn_grey_white_innerfade) {
   background-color: var(--sp-skin-accent-deep) !important;

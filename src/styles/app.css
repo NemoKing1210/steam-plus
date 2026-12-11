@@ -12,9 +12,9 @@
   border: none;
   border-radius: 2px;
   background: linear-gradient(to bottom, var(--sp-accent-soft) 5%, var(--sp-accent-deep) 95%);
-  color: var(--sp-text-strong);
+  color: var(--sp-on-accent);
   font: 700 11px/24px var(--sp-font);
-  text-shadow: 0 1px 1px var(--sp-wash-strong);
+  text-shadow: var(--sp-button-text-shadow);
   box-shadow: 0 0 0 1px var(--sp-wash-strong);
   vertical-align: middle;
   cursor: pointer;
@@ -27,6 +27,8 @@
 }
 .sp-header-btn.is-open {
   background: linear-gradient(to bottom, var(--sp-success) 5%, var(--sp-success-2) 95%);
+  color: var(--sp-on-success);
+  text-shadow: none;
 }
 .sp-header-btn__dot {
   width: 7px;
@@ -713,13 +715,14 @@ html.sp-settings-docked #global_header {
   padding: 0 6px;
   border-radius: 2px;
   background: linear-gradient(to bottom, var(--sp-accent-soft) 5%, var(--sp-accent-deep) 95%);
-  color: var(--sp-text-strong);
+  color: var(--sp-on-accent);
   font-size: 8px;
   font-weight: 700;
   line-height: 14px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  text-shadow: var(--sp-button-text-shadow);
 }
 .sp-preview__header-dot {
   width: 4px;
@@ -1494,9 +1497,10 @@ html.sp-settings-docked #global_header {
   padding: 2px 7px;
   border-radius: 2px;
   background: linear-gradient(to bottom, var(--sp-accent-soft) 5%, var(--sp-accent-deep) 95%);
-  color: var(--sp-text-strong);
+  color: var(--sp-on-accent);
   font-size: 8px;
   font-weight: 700;
+  text-shadow: var(--sp-button-text-shadow);
 }
 .sp-preview__loader {
   display: flex;
@@ -1945,10 +1949,10 @@ html.sp-settings-resizing .sp-panel-dock__resizer::after {
   border: none;
   border-radius: 2px;
   cursor: pointer;
-  color: var(--sp-text-strong);
+  color: var(--sp-on-accent);
   font: 700 12px/28px var(--sp-font);
   background: linear-gradient(to bottom, var(--sp-accent-soft) 5%, var(--sp-accent-deep) 95%);
-  text-shadow: 0 1px 1px var(--sp-wash-strong);
+  text-shadow: var(--sp-button-text-shadow);
   box-shadow: 0 0 0 1px var(--sp-wash-strong);
   text-decoration: none;
 }
@@ -1958,12 +1962,18 @@ html.sp-settings-resizing .sp-panel-dock__resizer::after {
 .sp-button--secondary,
 .sp-button--ghost {
   background: linear-gradient(to bottom, var(--sp-ghost-1) 5%, var(--sp-ghost-2) 95%);
+  color: var(--sp-text-strong);
+  text-shadow: none;
 }
 .sp-button--green {
   background: linear-gradient(to bottom, var(--sp-success) 5%, var(--sp-success-2) 95%);
+  color: var(--sp-on-success);
+  text-shadow: none;
 }
 .sp-button--danger {
   background: linear-gradient(to bottom, var(--sp-danger) 5%, var(--sp-danger-2) 95%);
+  color: var(--sp-on-danger);
+  text-shadow: none;
 }
 
 /* == Cache tab ============================================================== */
@@ -2346,10 +2356,10 @@ html.sp-settings-resizing .sp-panel-dock__resizer::after {
   border: none;
   border-radius: 2px;
   cursor: pointer;
-  color: var(--sp-text-strong);
+  color: var(--sp-on-accent);
   font: 700 11px/24px var(--sp-font);
   background: linear-gradient(to bottom, var(--sp-accent-soft) 5%, var(--sp-accent-deep) 95%);
-  text-shadow: 0 1px 1px var(--sp-wash-strong);
+  text-shadow: var(--sp-button-text-shadow);
   box-shadow: 0 0 0 1px var(--sp-wash-strong);
 }
 .sp-toast__action:hover {
@@ -2357,9 +2367,13 @@ html.sp-settings-resizing .sp-panel-dock__resizer::after {
 }
 .sp-toast__action--ghost {
   background: linear-gradient(to bottom, var(--sp-ghost-1) 5%, var(--sp-ghost-2) 95%);
+  color: var(--sp-text-strong);
+  text-shadow: none;
 }
 .sp-toast__action--danger {
   background: linear-gradient(to bottom, var(--sp-danger) 5%, var(--sp-danger-2) 95%);
+  color: var(--sp-on-danger);
+  text-shadow: none;
 }
 .sp-toast__close {
   flex: 0 0 auto;
@@ -3253,7 +3267,7 @@ html.sp-settings-resizing .sp-panel-dock__resizer::after {
 }
 .sp-input:focus {
   background: var(--sp-field-active);
-  outline: 1px solid var(--sp-accent);
+  outline: 1px solid var(--sp-accent-ink);
   outline-offset: -1px;
 }
 .sp-input[type="password"] {
@@ -3618,7 +3632,7 @@ html.sp-settings-resizing .sp-panel-dock__resizer::after {
   border-left: 1px solid var(--sp-border);
   background: linear-gradient(to bottom, var(--sp-accent-soft) 5%, var(--sp-accent-deep) 95%);
   color: var(--sp-on-accent);
-  text-shadow: 0 1px 1px var(--sp-wash-strong);
+  text-shadow: var(--sp-button-text-shadow);
   cursor: pointer;
 }
 .sp-searchbox__go:hover {
@@ -3912,18 +3926,18 @@ html.sp-settings-resizing .sp-panel-dock__resizer::after {
 }
 .sp-search__row:focus-visible,
 .sp-search__close:focus-visible {
-  outline: 1px solid var(--sp-accent);
+  outline: 1px solid var(--sp-accent-ink);
   outline-offset: 2px;
 }
 .sp-panel-dock a:focus-visible,
 .sp-panel-dock button:focus-visible,
 .sp-panel-dock select:focus-visible,
 .sp-panel-dock input:focus-visible {
-  outline: 1px solid var(--sp-accent);
+  outline: 1px solid var(--sp-accent-ink);
   outline-offset: 2px;
 }
 #sp-settings-btn.sp-header-btn:focus-visible {
-  outline: 1px solid var(--sp-accent);
+  outline: 1px solid var(--sp-accent-ink);
   outline-offset: 2px;
 }
 .sp-toast__action:focus-visible,
@@ -3944,7 +3958,7 @@ html.sp-settings-resizing .sp-panel-dock__resizer::after {
 .sp-region-offer__button:focus-visible,
 .sp-region-othersite-reload:focus-visible,
 .sp-region-status__retry:focus-visible {
-  outline: 1px solid var(--sp-accent);
+  outline: 1px solid var(--sp-accent-ink);
   outline-offset: 2px;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -4099,6 +4113,7 @@ html[data-sp-site-font] :is(
   z-index: 2147483647;
   overflow: hidden;
   pointer-events: none;
+  mix-blend-mode: multiply;
 }
 .sp-night-overlay[hidden] {
   display: none !important;
@@ -4107,7 +4122,6 @@ html[data-sp-site-font] :is(
   position: absolute;
   inset: 0;
   pointer-events: none;
-  mix-blend-mode: multiply;
 }
 
 .sp-color-field {

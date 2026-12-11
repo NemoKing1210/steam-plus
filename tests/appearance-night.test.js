@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseTime, nightActive, nightLayers } from '../src/features/appearance/night.js';
+import { parseTime, nightActive, nightLayers, hasNightLayers } from '../src/features/appearance/night.js';
 
 test('parseTime accepts HH:MM only', () => {
   assert.equal(parseTime('22:00'), 1320);
@@ -35,4 +35,10 @@ test('night layers cap at 80 percent and scale blue light by half', () => {
     blueLight: { color: '#ff9d3d', opacity: 0.4 },
   });
   assert.deepEqual(nightLayers({ dim: 0, blueLight: 0 }), { dim: null, blueLight: null });
+});
+
+test('idle layers are distinguishable from an inactive schedule', () => {
+  assert.equal(hasNightLayers(nightLayers({ dim: 0, blueLight: 0 })), false);
+  assert.equal(hasNightLayers(nightLayers({ dim: 10, blueLight: 0 })), true);
+  assert.equal(hasNightLayers(nightLayers({ dim: 0, blueLight: 5 })), true);
 });

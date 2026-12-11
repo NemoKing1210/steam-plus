@@ -1,7 +1,7 @@
 import { getSettings } from '../../core/settings.js';
 import { el } from '../../utils/dom.js';
 import { NIGHT_ATTR, NIGHT_OVERLAY_ID, THEME_ATTR } from './config.js';
-import { nightActive, nightLayers } from './night.js';
+import { nightActive, nightLayers, hasNightLayers } from './night.js';
 
 let current = null;
 let overlay = null;
@@ -70,7 +70,11 @@ function paint() {
     systemDark,
   });
   const layers = nightLayers(section);
-  if (!active || (!layers.dim && !layers.blueLight)) {
+  if (!hasNightLayers(layers)) {
+    clearNight();
+    return;
+  }
+  if (!active) {
     hide();
     return;
   }

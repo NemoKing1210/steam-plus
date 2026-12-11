@@ -52,6 +52,7 @@ import {
  * @property {string} successPillBg
  * @property {string} successPillFg
  * @property {string} successGlow
+ * @property {string} onSuccess
  * @property {string} warning
  * @property {string} warningSoft
  * @property {string} warningBorder
@@ -62,6 +63,7 @@ import {
  * @property {string} danger1
  * @property {string} danger2
  * @property {string} dangerInk
+ * @property {string} onDanger
  * @property {string} discountBg
  * @property {string} discountFg
  * @property {string} border
@@ -84,7 +86,8 @@ const INK = '#0f1419';
 function accentRoles(accent, surface, accentChanged) {
   const soft = mixHex(accent, WHITE, 0.14);
   const deep = mixHex(accent, '#000000', 0.25);
-  const onAccent = accentChanged
+  const derivedInk = accentChanged || isLight(surface);
+  const onAccent = derivedInk
     ? bestTextColor(mixHex(soft, deep, 0.5), [WHITE, INK], 3)
     : WHITE;
   return {
@@ -102,6 +105,13 @@ function accentRoles(accent, surface, accentChanged) {
   };
 }
 
+function statusRoles({ success, success2, danger, danger2 }) {
+  return {
+    onSuccess: bestTextColor(mixHex(success, success2, 0.5), [WHITE, INK], 3),
+    onDanger: bestTextColor(mixHex(danger, danger2, 0.5), [WHITE, INK], 3),
+  };
+}
+
 function createBase(theme, values) {
   const { accent = DEFAULT_ACCENT, bg1 } = values;
   return {
@@ -112,6 +122,7 @@ function createBase(theme, values) {
     accentChanged: false,
     ...values,
     ...accentRoles(accent, bg1, false),
+    ...statusRoles(values),
   };
 }
 
@@ -324,6 +335,7 @@ export function derivePalette({
   }
 
   Object.assign(palette, accentRoles(requestedAccent, palette.bg1, accentChanged));
+  Object.assign(palette, statusRoles(palette));
   return palette;
 }
 
@@ -363,6 +375,7 @@ export const TOKEN_NAMES = {
   successPillBg: 'success-pill-bg',
   successPillFg: 'success-pill-fg',
   successGlow: 'success-glow',
+  onSuccess: 'on-success',
   warning: 'warning',
   warningSoft: 'warning-soft',
   warningBorder: 'warning-border',
@@ -373,6 +386,7 @@ export const TOKEN_NAMES = {
   danger1: 'danger-1',
   danger2: 'danger-2',
   dangerInk: 'danger-ink',
+  onDanger: 'on-danger',
   discountBg: 'discount-bg',
   discountFg: 'discount-fg',
   border: 'border',

@@ -1341,8 +1341,12 @@ parity across ten files (key-order test); GM storage without a manager
 utils → constants/night helpers → palette → settings schema → site skin →
 engine and night overlay → token/CSS refactor → controls → locales → preview
 board → settings page and bus → boot wiring → docs, version 0.35.0,
-changelog. Every task ended with its own tests and commit; the suite grew
-to 71 tests.
+changelog. Every task ended with its own tests and commit. A final
+whole-branch review then fixed the accent-gradient and status-button ink,
+the night overlay's blend/teardown, focus-ring and skin link contrast, the
+skin's repainting of Steam Plus form controls and the missing Appearance
+section in settings backups, each with a contract test; the suite grew to
+84 tests.
 
 **Verification.** `npm test` and `npm run ci`; the live matrix in
 `DESIGN.md` §13: neutral dark look unchanged, custom accent/tinted/custom

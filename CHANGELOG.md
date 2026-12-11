@@ -33,6 +33,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The injected stylesheet contains no raw color literals; every component
   reads the `--sp-*` token palette, which also gains a light theme
 
+### Fixed
+
+- Accent-gradient buttons, chips, toasts and the header entry now use the
+  ink derived for their actual gradient, so a yellow or light accent no
+  longer ships white-on-light labels; the light UI uses dark button ink with
+  no text shadow, and green/danger buttons derive their own readable ink
+- The night filter multiplies into the page again instead of tinting it, and
+  the overlay is removed together with its timer when both strengths are zero
+- Focus rings and skin links use the contrast-corrected accent ink
+- The site skin no longer repaints Steam Plus's own form controls when the
+  light UI and the skin are combined
+- Settings export and import include the Appearance section and apply it live
+
 [0.35.0]: https://github.com/NemoKing1210/steam-plus/releases/tag/v0.35.0
 
 ## [0.34.1] - 2026-12-11

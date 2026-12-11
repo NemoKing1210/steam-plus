@@ -10,6 +10,7 @@ import { createButton, createHint, createSection } from '../controls.js';
 
 export const BACKUP_SETTINGS_KEYS = [
   'language',
+  'appearance',
   'translation',
   'gamepage',
   'prices',
@@ -58,6 +59,7 @@ function applyImportedSettings(patch) {
   const next = getSavedSettings();
   configureLocale(next.language);
   emit('settings:language', next.language);
+  emit('settings:appearance');
   emit('settings:translation');
   emit('settings:gamepage');
   emit('settings:prices');

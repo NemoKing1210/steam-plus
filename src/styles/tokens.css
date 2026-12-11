@@ -39,6 +39,7 @@
   --sp-success-glow: rgba(190, 238, 17, 0.35);
   --sp-success-pill-bg: #1b3708;
   --sp-success-pill-fg: #d7e69a;
+  --sp-on-success: #0f1419;
   --sp-warning: #e5b04a;
   --sp-warning-soft: rgba(229, 176, 74, 0.14);
   --sp-warning-border: rgba(229, 176, 74, 0.35);
@@ -49,6 +50,7 @@
   --sp-danger-1: #c45c5c;
   --sp-danger-2: #8a3030;
   --sp-danger-ink: #f1a3a3;
+  --sp-on-danger: #ffffff;
 
   --sp-discount-bg: #4c6b22;
   --sp-discount-fg: #beee11;
