@@ -57,6 +57,21 @@ export const SETTINGS_PREVIEW_DEBOUNCE_MS = 120;
 /** CSS class prefix used by every element we create (excluded from scans). */
 export const CSS_PREFIX = 'sp-';
 
+/** Appearance theme modes. */
+export const APPEARANCE_THEMES = ['auto', 'dark', 'light'];
+/** Appearance background modes. */
+export const APPEARANCE_BACKGROUNDS = ['theme', 'tint', 'custom'];
+/** Appearance font modes. */
+export const APPEARANCE_FONTS = ['default', 'system', 'serif', 'mono', 'custom'];
+/** Night schedule modes. */
+export const APPEARANCE_NIGHT_SCHEDULES = ['off', 'system', 'fixed'];
+/** Max night filter strength, percent. */
+export const APPEARANCE_MAX_STRENGTH = 80;
+/** Max custom font-family length, characters. */
+export const APPEARANCE_FONT_MAX = 120;
+/** Steam's own accent, the default and the untouched-look sentinel. */
+export const DEFAULT_ACCENT = '#66c0f4';
+
 /** @typedef {Object} TranslationSettings */
 const DEFAULT_TRANSLATION = {
   /** Master switch for the whole translation feature. */
@@ -226,9 +241,39 @@ const DEFAULT_DLC = {
   viewerLoop: true,
 };
 
+const DEFAULT_APPEARANCE = {
+  /** Master switch; off restores the Steam-native look. */
+  enabled: true,
+  /** 'auto' follows the page, 'dark' / 'light' force the Steam Plus UI. */
+  theme: 'auto',
+  /** Any valid hex color; Steam blue by default. */
+  accent: DEFAULT_ACCENT,
+  /** 'theme', 'tint' (mix the accent in) or 'custom' (backgroundCustom). */
+  background: 'theme',
+  backgroundCustom: '#1b2838',
+  /** 'default', 'system', 'serif', 'mono' or 'custom' (fontCustom). */
+  font: 'default',
+  fontCustom: '',
+  /** Apply the chosen font to Steam's own text too. */
+  siteFont: false,
+  glass: false,
+  reduceMotion: false,
+  /** Opt-in repaint of Steam's own chrome. */
+  siteSkin: false,
+  /** Night filter strengths, percent. */
+  dim: 0,
+  blueLight: 0,
+  /** 'off' always applies a strength, 'system' follows the dark page, 'fixed' uses the window. */
+  nightSchedule: 'off',
+  nightFrom: '22:00',
+  nightTo: '07:00',
+};
+
 export const DEFAULT_SETTINGS = {
   /** UI language: 'auto' or one of SUPPORTED_LOCALES. */
   language: 'auto',
+  /** Theme, accent, font, effects and night filter. */
+  appearance: DEFAULT_APPEARANCE,
   translation: DEFAULT_TRANSLATION,
   /** Hidden blocks on store game pages (`/app/<id>`). */
   gamepage: DEFAULT_GAMEPAGE,
