@@ -81,6 +81,7 @@ test('the store home cards are repainted over their gradients', () => {
 test('the runtime-hashed store home cards are repainted over their gradients', () => {
   const rule = rules.find(([selector]) => selector.includes('.nHdn-Ea4zSg- .maxz19gKOQc-'));
   assert.ok(rule, 'missing runtime-hashed home card rule');
+  assert.match(rule[0], /\.nHdn-Ea4zSg-,/);
   assert.match(rule[1], /inset 0 0 0 9999px var\(--sp-skin-bg-2\)/);
 });
 
