@@ -47,3 +47,9 @@ test('controls that do not touch page blocks have no route', () => {
   assert.equal(spotlightKeyRoute(null, 'enabled'), null);
   assert.equal(spotlightKeyRoute('prices', ''), null);
 });
+
+test('appearance controls have no live spotlight', () => {
+  for (const key of ['enabled', 'accent', 'background', 'font', 'glass', 'dim']) {
+    assert.equal(spotlightKeyRoute('appearance', key), null);
+  }
+});

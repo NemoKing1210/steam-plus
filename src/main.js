@@ -6,6 +6,7 @@ import { configureLocale } from './i18n/index.js';
 import { getSettings } from './core/settings.js';
 import { debounce, eachNode, isOwnUi } from './utils/dom.js';
 import { initSettingsFeature } from './features/settings/index.js';
+import { initAppearanceFeature } from './features/appearance/index.js';
 import { initGamepageFeature } from './features/gamepage/index.js';
 import { initPricesFeature } from './features/prices/index.js';
 import { initLinksFeature } from './features/links/index.js';
@@ -55,7 +56,7 @@ function attachScanObserver() {
     eachNode(mutations, (mutation) => {
       eachNode(mutation.addedNodes, (node) => {
         if (node.nodeType !== Node.ELEMENT_NODE) return;
-        if (node.closest('.sp-panel-dock, .sp-confirm-overlay, .sp-toasts, .sp-settings-btn, .sp-prices, .sp-links, .sp-dlc, .sp-viewer-overlay, .sp-region-banner, .sp-region-offer, .sp-region-status, .sp-region-loader, .sp-region-othersite-reload, .sp-search-overlay, .sp-searchbox, .sp-live-spotlight__scrim, .sp-live-spotlight__tag')) return;
+        if (node.closest('.sp-panel-dock, .sp-confirm-overlay, .sp-toasts, .sp-settings-btn, .sp-prices, .sp-links, .sp-dlc, .sp-viewer-overlay, .sp-region-banner, .sp-region-offer, .sp-region-status, .sp-region-loader, .sp-region-othersite-reload, .sp-search-overlay, .sp-searchbox, .sp-live-spotlight__scrim, .sp-live-spotlight__tag, .sp-night-overlay')) return;
         pendingScanNodes.push(node);
       });
     });
@@ -74,6 +75,7 @@ function attachScanObserver() {
 function bootDocument() {
   pendingScanNodes.length = 0;
   hasInitialScan = false;
+  initAppearanceFeature();
   initSettingsFeature();
   initGamepageFeature();
   initPricesFeature();
