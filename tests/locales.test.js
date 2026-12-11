@@ -31,3 +31,11 @@ test('the panel keys exist and the retired keys are gone', () => {
   assert.ok(!keys.includes('panel.previewShow'));
   assert.ok(!keys.includes('panel.previewHide'));
 });
+
+test('the appearance page keys exist', () => {
+  const keys = keysOf('en.js');
+  for (const key of [
+    'tab.appearance', 'appearance.enabled', 'appearance.accent',
+    'appearance.nightWindowHint', 'appearance.demoOff',
+  ]) assert.ok(keys.includes(key), key);
+});
