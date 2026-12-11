@@ -24,7 +24,7 @@ src/
 │   ├── cache.js             # GM storage cache with TTL, LRU trim, debounce
 │   └── ui/controller.js     # TranslatableNode: button + below/replace rendering
 ├── features/settings/
-│   ├── index.js             # settings entry: account-menu item + header fallback
+│   ├── index.js             # settings entry: header button in the account menu bar
 │   ├── panel.js             # tabbed panel shell (registerTab)
 │   ├── spotlight.js         # live-page highlight + dim/blur scrim + temporary reveal
 │   ├── controls.js          # row / switch / select / segmented / checkbox

@@ -177,8 +177,8 @@ steam-plus/
 │   │   │   ├── bypass.js   # Guest fetch → parse → rewrite orchestrator
 │   │   │   └── index.js    # Detection lifecycle, URL watcher, bus listener
 │   │   └── settings/
-│   │       ├── index.js    # Settings entry: account-menu item + header
-│   │       │               #   fallback button, GM menu command, pages
+│   │       ├── index.js    # Settings entry: header button in the account
+│   │       │               #   menu bar, GM menu command, pages
 │   │       ├── panel.js    # Dock shell: header/search, rail, pages, preview,
 │   │       │               #   draft → preview → save lifecycle
 │   │       ├── dock.js     # Dock width constants and clamping (min/max/full)
@@ -471,15 +471,14 @@ content scans (`isOwnUi`).
 ### `src/features/settings/` — panel
 
 - `index.js`: registers the settings pages; `ensureSettingsButton()` waits for
-  `#global_actions` and prefers a native entry in the account dropdown
-  (`#account_dropdown .popup_body.popup_menu`, `popup_menu_item
-  sp-menu-item`); without a dropdown it appends the compact `.sp-header-btn`
-  fallback into `#global_actions`. `observeHeader()` moves the entry between
-  placements as the dropdown appears/disappears; `updateSettingsButtonState()`
-  lights the fallback dot when settings differ from defaults;
-  `initSettingsFeature()` also registers the `GM_registerMenuCommand`
-  (guarded with `typeof`). Opening the panel hides the Steam account
-  dropdown first and stops event propagation.
+  `#global_actions` and prepends the compact `.sp-header-btn` to Steam's
+  account navigation bar (`#global_action_menu`), falling back to
+  `#global_actions` when that bar is absent. `observeHeader()` keeps exactly
+  one button first in the preferred host as the header re-renders;
+  `updateSettingsButtonState()` lights the status dot when settings differ
+  from defaults; `initSettingsFeature()` also registers the
+  `GM_registerMenuCommand` (guarded with `typeof`). The trigger click stops
+  event propagation before toggling the panel.
 - `panel.js`: page registry (`registerPage`), the dock itself and the whole
   draft → preview → save lifecycle. The shell (`.sp-panel-dock`) is built
   lazily into the page: a right-pinned, non-modal panel
@@ -758,8 +757,8 @@ from DESIGN.md); `app.css` is the injected stylesheet (settings entry,
 panel, controls, translation UI), imported by `main.js` and applied as
 `GM_addStyle` by the build. Every injected class carries the `sp-` prefix —
 never add an unprefixed class to injected UI (exception: reusing a native
-Steam class like `popup_menu_item` on elements we inject into Steam-owned
-DOM, always alongside our own class). Component styles consume tokens via
+Steam class on elements we inject into Steam-owned DOM, always alongside our
+own class). Component styles consume tokens via
 `var(--sp-*)`; raw hexes belong in tokens.css only.
 
 ## Import direction

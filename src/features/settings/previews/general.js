@@ -1,4 +1,5 @@
 import { LOCALE_NATIVE_NAMES, getLocale, t } from '../../../i18n/index.js';
+import { SCRIPT_NAME } from '../../../core/constants.js';
 import { el } from '../../../utils/dom.js';
 import { applyHighlight } from './highlight.js';
 
@@ -23,14 +24,12 @@ export function createGeneralPreview() {
   const nav = el('span', 'sp-preview__store-nav');
   nav.append(el('i'), el('i'), el('i'));
   bar.appendChild(nav);
-  bar.appendChild(el('span', 'sp-preview__store-account'));
-  const dropdown = el('div', 'sp-preview__dropdown');
-  const menuItem = el('div', 'sp-preview__menu-item');
-  menuItem.appendChild(el('span', 'sp-preview__menu-dot'));
-  const menuText = el('span', '', t('menu.settings'));
-  menuItem.appendChild(menuText);
-  dropdown.appendChild(menuItem);
-  store.append(bar, dropdown);
+  const headerBtn = el('span', 'sp-preview__header-btn');
+  headerBtn.appendChild(el('span', 'sp-preview__header-dot'));
+  const headerBtnText = el('span', '', SCRIPT_NAME);
+  headerBtn.appendChild(headerBtnText);
+  bar.append(headerBtn, el('span', 'sp-preview__store-account'));
+  store.append(bar);
 
   const panel = el('div', 'sp-preview__panel');
   const rail = el('div', 'sp-preview__rail');
@@ -63,7 +62,7 @@ export function createGeneralPreview() {
     const locale = draft.language === 'auto' ? getLocale() : draft.language;
     languageValue.textContent = LOCALE_NATIVE_NAMES[locale] || locale;
     languageLabel.textContent = t('general.language');
-    menuText.textContent = t('menu.settings');
+    headerBtnText.textContent = SCRIPT_NAME;
     toastTitle.textContent = t('toast.saved');
     toastState.textContent = draft.toasts.enabled === false ? t('common.off') : t('common.on');
     toast.classList.toggle('is-off', draft.toasts.enabled === false);

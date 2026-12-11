@@ -14,15 +14,14 @@ both.
   hairline black borders with a faint white inner highlight, Steam blue
   (`#66c0f4`) as the only accent. Never invent a parallel palette (no
   flat-blue “modern” gradients, no purple, no bright white cards).
-- **Ride Steam's own chrome where possible.** For surfaces Steam already
-  renders (the account dropdown), reuse Steam's classes and DOM placement
-  (`popup_menu_item` inside `#account_dropdown .popup_body.popup_menu`)
-  instead of styling our own look-alike. Own-styled UI is only for shells
-  Steam does not provide (panel, header fallback button).
+- **Ride Steam's own chrome where possible.** Place injected UI inside
+  Steam's existing containers (`#global_action_menu`, `#global_actions`)
+  instead of floating it with absolute positioning. Own-styled UI is only
+  for shells Steam does not provide (panel, header settings button).
 - **Every injected class is prefixed `sp-`.** Never add an unprefixed class
   to our own elements, and never style an unprefixed selector. Exception:
-  reusing a native Steam class (`popup_menu_item`) on an element we inject
-  into Steam-owned DOM — that element must also carry our own `sp-` class.
+  reusing a native Steam class on an element we inject into Steam-owned DOM —
+  that element must also carry our own `sp-` class.
 - **Never outshine the page.** No decorative gradients, emoji, drop-shadow
   art, or animations Steam wouldn't use. Motion is short and subtle.
 
@@ -239,21 +238,16 @@ Two-column grid of Steam switches with 12px `--sp-text` labels for
 on/off lists (e.g. translation scopes). Checkboxes are not used anywhere
 in the panel — every boolean is a switch.
 
-### Settings button — account dropdown
-When Steam's account dropdown is in the DOM, our entry is a native
-`<a id="sp-settings-btn" class="popup_menu_item sp-menu-item">` appended to
-`#account_dropdown .popup_body.popup_menu`; Steam styles it, we only add
-cursor/hover polish. Label: `menu.settings` (`Steam Plus: settings`).
-
-### Settings button — header fallback (`.sp-header-btn`)
-Used when there is no account dropdown (logged-out store/community or before
-the dropdown exists): compact Steam-blue gradient button in `#global_actions`
-— 24px tall, radius 2px, `--sp-accent-soft → --sp-accent-deep`, white bold
-11px text with text-shadow, 1px black ring, label `Settings · Steam Plus`
-+ status dot. The dot turns `--sp-success` and glows
-when any setting differs from defaults. While the panel is open the button
-takes `.is-open` (green gradient); the account-dropdown entry takes
-`.is-open` in accent text instead. Hide the text label under 900px.
+### Settings button (`.sp-header-btn`)
+Our single entry is a compact Steam-blue gradient button placed first in
+Steam's account navigation bar (`#global_action_menu`, falling back to
+`#global_actions`) on both the store and the community — 24px tall, radius
+2px, `--sp-accent-soft → --sp-accent-deep`, white bold 11px text with
+text-shadow, 1px black ring, label `Steam Plus` + status dot (`menu.settings`
+stays the tooltip and accessible name). The
+dot turns `--sp-success` and glows when any setting differs from defaults.
+While the panel is open the button takes `.is-open` (green gradient). Hide
+the text label under 900px.
 
 ### Preview boards (`.sp-preview`)
 - Decorative miniatures of the page the settings affect, rendered from the
@@ -266,8 +260,8 @@ takes `.is-open` (green gradient); the account-dropdown entry takes
   `.is-off` on the root dims the whole board when the draft disables the
   feature. A control hover sets `.is-highlighted` on the matching part
   (accent border + 1px ring), never on the board root by accident.
-- General: a store bar with the account dropdown entry, the dock in
-  miniature, and a toast sample positioned/dimmed/timed from the draft.
+- General: a store bar with the settings button in the account menu, the dock
+  in miniature, and a toast sample positioned/dimmed/timed from the draft.
 - Translation: a sample review with the translate button and result box in
   the draft display mode, trigger/target chips and dimmed scope rows.
 - Game page: one row per `GAMEPAGE_BLOCKS` entry, dimmed and eye-off marked
@@ -571,8 +565,8 @@ stay excluded from content scans via `isOwnUi()` and the observer filter.
 
 - DO prefix every injected class with `sp-`; DO use the tokens from
   `tokens.css`.
-- DO place new UI inside existing containers (`#global_actions`,
-  `#account_dropdown`) using Steam's own layout rather than floating
+- DO place new UI inside existing containers (`#global_action_menu`,
+  `#global_actions`) using Steam's own layout rather than floating
   elements with absolute positioning.
 - DO keep translated output and settings UI out of the scan pipeline:
   classes listed in `isOwnUi()`/the observer filter stay in sync when UI
@@ -593,5 +587,5 @@ stay excluded from content scans via `isOwnUi()` and the observer filter.
 Any visual change must keep DESIGN.md and the actual stylesheet in sync:
 update the token table and component specs in the same change that touches
 the CSS, then rebuild (`npm run build`) and eyeball the result on a real
-Steam page in both placements of the settings button (account dropdown and
-header fallback).
+Steam page with the settings button in the header, on both the store and the
+community.

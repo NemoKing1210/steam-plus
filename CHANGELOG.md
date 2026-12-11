@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.34.1] - 2026-12-11
+
+### Changed
+
+- The settings entry now leads Steam's account menu bar as a compact `Steam Plus` button — on both the store and the community — instead of hiding inside the account dropdown
+
+[0.34.1]: https://github.com/NemoKing1210/steam-plus/releases/tag/v0.34.1
+
 ## [0.34.0] - 2026-12-11
 
 ### Added

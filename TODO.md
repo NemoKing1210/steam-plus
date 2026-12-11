@@ -1802,9 +1802,87 @@ target on a dimmed/blurred page. `npm run ci`.
 - [x] `npm test` and `npm run ci` pass; docs, changelog, README and version are
       updated.
 
+### T-047 — Move the settings entry into the account menu bar
+
+- **Status:** done
+- **Priority:** P1
+- **Size:** S
+- **Area:** settings
+- **Depends on:** —
+- **Start date:** 2026-12-11
+- **Completed:** 2026-12-11
+- **Version:** 0.34.1
+- **Touches:** `src/features/settings/index.js`,
+  `src/features/settings/previews/general.js`, `src/styles/app.css`,
+  `DESIGN.md`, `AGENTS.md`, `docs/ARCHITECTURE.md`, `CHANGELOG.md`,
+  `README.md`, `TODO.md`
+
+**Goal.** Show the settings entry as one compact `Steam Plus` button leading
+Steam's `#global_action_menu` account navigation bar on store and community
+pages, instead of a native item inside the account dropdown.
+
+**Context.** The entry used to live in `#account_dropdown` when the account
+menu existed, so it took a click on the account name to reach it and vanished
+from sight otherwise. It now sits first in the always-visible header bar,
+before Install Steam, notifications, the account name and the wallet.
+
+**Current state.** `src/features/settings/index.js` used to inject a
+`popup_menu_item` entry into `#account_dropdown .popup_body.popup_menu` when
+present and a `.sp-header-btn` fallback into `#global_actions` otherwise;
+`observeHeader()` moved the entry between those placements. `app.css` held
+both looks (`#sp-settings-btn.sp-menu-item` and `.sp-header-btn`), and
+`previews/general.js` drew the entry inside a mock account dropdown.
+`#global_action_menu` is present on both store and community headers, signed
+in and signed out (verified in the live markup).
+
+**Approach.** Wait for `#global_actions`, resolve the host as
+`#global_action_menu || #global_actions`, and insert the single
+`.sp-header-btn` as the host's first element. `observeHeader()` keeps exactly
+one button in the host — first — and re-inserts it after a header re-render.
+The dropdown injection, its `hideAccountDropdown()` helper and the
+`sp-menu-item` styles are removed; the trigger only stops propagation and
+toggles the dock. The label is `Steam Plus`, with `menu.settings` as the
+title/accessible name. Rejected: keeping both placements (two entry points,
+more states to keep in sync, and the dropdown entry is exactly what was asked
+to remove).
+
+**Scope and non-goals.** No change to the dock, settings schema, storage keys
+or the GM menu command. No new locale strings.
+
+**Risks.** Steam replaces parts of the header on every navigation — the
+observer re-inserts the button and the dock open state is re-applied through
+`updateTriggerState()`. If a future header lacks `#global_action_menu`, the
+button still lands in `#global_actions`. The text label stays hidden under
+900px so the narrower header keeps fitting.
+
+**Plan.** 1. Rewrite the entry logic in `features/settings/index.js` around
+`getHeaderHost()` / `placeSettingsButton()`. 2. Drop the menu-item CSS and
+retune `.sp-header-btn` spacing for the bar. 3. Rebuild the General preview
+bar with a header-button chip. 4. Update `DESIGN.md`, `AGENTS.md` and
+`docs/ARCHITECTURE.md`. 5. Bump to 0.34.1, changelog, README; run `npm run ci`.
+
+**Verification.** Headless Chrome with a `GM_*` shim on emulated signed-in and
+signed-out headers: the button is the first element of
+`#global_action_menu`, never in `#account_dropdown`, stays a single node after
+the header is replaced, and survives the observer re-insert. Live signed-out
+store page: the button leads the menu row at 24px tall and the screenshot was
+eyeballed. `npm run ci` passed.
+
+**Acceptance criteria**
+
+- [x] One settings button leads `#global_action_menu` on the store and
+      community headers, signed in and signed out; the account dropdown no
+      longer contains an entry.
+- [x] A header re-render leaves exactly one button; the status dot still
+      reflects customized settings and the panel still marks it `.is-open`.
+- [x] The General preview board shows the header button instead of a dropdown
+      entry.
+- [x] Docs, changelog, README and version updated; `npm run ci` passes.
+
 - **T-000** Task backlog introduced — `TODO.md` plus the workflow in
   `AGENTS.md` — v0.30.6, 2026-11-22.
 - **T-043** Collapsible preview board — v0.31.0, 2026-12-11.
 - **T-044** Real-page spotlight for game-page settings — v0.32.0, 2026-12-11.
 - **T-045** Live spotlight for prices, links, add-ons and translation — v0.33.0, 2026-12-11.
 - **T-046** Dim and blur the page around the spotlight target — v0.34.0, 2026-12-11.
+- **T-047** Settings entry in the account menu bar — v0.34.1, 2026-12-11.

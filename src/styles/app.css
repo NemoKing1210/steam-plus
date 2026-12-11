@@ -1,16 +1,7 @@
 /* Steam Plus — injected UI styles (design rules in DESIGN.md; colors in tokens.css).
    Only sp-* classes; Steam-native shells may reuse Steam classes on our own elements. */
 
-/* == Settings entry — native account-dropdown item ========================== */
-#sp-settings-btn.sp-menu-item {
-  cursor: pointer;
-  text-decoration: none;
-}
-#sp-settings-btn.sp-menu-item.is-open {
-  color: var(--sp-accent);
-}
-
-/* == Settings entry — header fallback button =============================== */
+/* == Settings entry — header button ========================================= */
 .sp-header-btn {
   display: inline-flex;
   align-items: center;
@@ -25,6 +16,7 @@
   font: 700 11px/24px "Motiva Sans", Arial, Helvetica, sans-serif;
   text-shadow: 0 1px 1px rgba(0, 0, 0, 0.3);
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+  vertical-align: middle;
   cursor: pointer;
   white-space: nowrap;
   position: relative;
@@ -706,38 +698,35 @@ html.sp-settings-docked #global_header {
 .sp-preview__store-account {
   width: 10px;
   height: 10px;
-  margin-left: auto;
+  margin-left: 4px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.24);
 }
-.sp-preview__dropdown {
-  width: 132px;
-  margin-left: auto;
-  padding: 4px;
-  border: 1px solid var(--sp-border);
-  border-radius: 2px;
-  background: var(--sp-bg-2);
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
-}
-.sp-preview__menu-item {
-  display: flex;
+.sp-preview__header-btn {
+  display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 3px 4px;
+  gap: 4px;
+  height: 14px;
+  max-width: 72px;
+  margin-left: auto;
+  padding: 0 6px;
   border-radius: 2px;
-  color: var(--sp-text);
-  font-size: 9px;
-  line-height: 1.3;
+  background: linear-gradient(to bottom, var(--sp-accent-soft) 5%, var(--sp-accent-deep) 95%);
+  color: var(--sp-text-strong);
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 14px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.sp-preview__menu-dot {
-  width: 5px;
-  height: 5px;
+.sp-preview__header-dot {
+  width: 4px;
+  height: 4px;
   flex: 0 0 auto;
   border-radius: 50%;
-  background: var(--sp-accent);
+  background: var(--sp-success);
+  box-shadow: 0 0 4px rgba(190, 238, 17, 0.8);
 }
 .sp-preview__panel {
   display: flex;
