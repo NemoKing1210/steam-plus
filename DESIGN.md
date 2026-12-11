@@ -339,7 +339,8 @@ skin must not lighten Steam.
   panels, game description and autocollapse wells, tables, tabs,
   dropdown and hover menus, form controls, buttons, links, headings and
   scrollbars.
-- **Global chrome:** the shared header bar and account navigation on
+- **Global chrome:** the shared header bar (including its inner content
+  well) and the React store menu panel, plus the account navigation on
   both store and community pages.
 - **Community pages:** chrome, page canvas and generic content wells
   only. Profile backgrounds, showcase art and user-themed surfaces are
@@ -352,6 +353,9 @@ Only `background-color`, `border-color`, `color`, `box-shadow`,
 Never `background` (the shorthand would erase Steam's background
 images), `background-image`, `filter`, `opacity`, `display`, `position`,
 `width`, `height`, `margin`, `padding`, `transform` or `content`.
+Surfaces that Steam paints with a gradient image (the store menu panel)
+are covered with a full-spread inset `box-shadow` of the skin color
+instead of removing the image.
 
 ### 6.3 Allowed selectors
 

@@ -49,7 +49,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   accent in the surfaces), and it tints Steam's own page too when Repaint
   Steam is on; a dark custom canvas reaches the skin the same way
 - The site skin also repaints the Steam header's inner content well, so the
-  chrome no longer keeps a dark band behind the logo and search
+  chrome no longer keeps a dark band behind the logo and search, and it
+  covers the React store menu panel's gradient with the skin color
 
 [0.35.0]: https://github.com/NemoKing1210/steam-plus/releases/tag/v0.35.0
 

@@ -38,6 +38,14 @@ html[data-sp-skin] :is(.commentthread_comment, .commentthread_comment_text, .app
 html[data-sp-skin] :is(.game_area_description, .game_page_autocollapse, .commentthread_comment_text, .apphub_Card, .workshopItem) :is(a, h1, h2, h3, h4) {
   color: var(--sp-skin-accent-ink) !important;
 }
+html[data-sp-skin] [data-featuretarget='store-menu-v7'] .Panel {
+  background-color: var(--sp-skin-bg-2) !important;
+  border-color: var(--sp-skin-border) !important;
+  color: var(--sp-skin-text) !important;
+  box-shadow:
+    inset 0 1px 0 var(--sp-skin-highlight),
+    inset 0 0 0 9999px var(--sp-skin-bg-2) !important;
+}
 html[data-sp-skin] :is(input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not([type='file']), textarea, select)${UI_EXCLUSION} {
   background-color: var(--sp-skin-field) !important;
   border-color: var(--sp-skin-border) !important;

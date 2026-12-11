@@ -53,6 +53,18 @@ test('the header content well is painted with the chrome', () => {
 });
 
 /**
+ * The new store menu is a React panel whose background is a gradient image;
+ * a background-color alone would stay hidden under it, so the rule covers
+ * the gradient with an inset shadow (a color-only paint).
+ */
+test('the store menu panel is repainted over its gradient', () => {
+  const rule = rules.find(([selector]) => selector.includes("[data-featuretarget='store-menu-v7'] .Panel"));
+  assert.ok(rule, 'missing store-menu-v7 rule');
+  assert.match(rule[1], /background-color: var\(--sp-skin-bg-2\) !important/);
+  assert.match(rule[1], /inset 0 0 0 9999px var\(--sp-skin-bg-2\)/);
+});
+
+/**
  * The skin repaints Steam; a generic `input` rule would also repaint the
  * settings dock's own fields when the skin and a light UI are combined.
  */
