@@ -53,7 +53,7 @@ export function toArray(collection) {
  * by content scans).
  */
 export function isOwnUi(node) {
-  return node instanceof Element && !!node.closest('.sp-panel-dock, .sp-confirm-overlay, .sp-toasts, .sp-settings-btn, .sp-translation, .sp-translate-btn, .sp-prices, .sp-links, .sp-dlc, .sp-viewer-overlay, .sp-region-banner, .sp-region-offer, .sp-region-status, .sp-region-loader, .sp-region-othersite-reload, .sp-search-overlay, .sp-searchbox, .sp-live-spotlight__scrim, .sp-live-spotlight__tag');
+  return node instanceof Element && !!node.closest('.sp-panel-dock, .sp-confirm-overlay, .sp-toasts, .sp-settings-btn, .sp-translation, .sp-translate-btn, .sp-prices, .sp-links, .sp-dlc, .sp-viewer-overlay, .sp-region-banner, .sp-region-offer, .sp-region-status, .sp-region-loader, .sp-region-othersite-reload, .sp-search-overlay, .sp-searchbox, .sp-live-spotlight__scrim, .sp-live-spotlight__tag, .sp-night-overlay');
 }
 
 /**
