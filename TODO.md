@@ -79,6 +79,109 @@ _No tasks in progress._
 
 ## Next
 
+### T-048 — Add the Appearance module
+
+- **Status:** todo
+- **Priority:** P1
+- **Size:** L
+- **Area:** appearance
+- **Depends on:** —
+- **Touches:** `src/features/appearance/*`, `src/utils/color.js`,
+  `src/core/constants.js`, `src/core/settings.js`, `src/core/bus.js`,
+  `src/styles/tokens.css`, `src/styles/app.css`,
+  `src/features/settings/controls.js`, `src/features/settings/index.js`,
+  `src/features/settings/panel.js`, `src/features/settings/tabs/appearance.js`,
+  `src/features/settings/previews/appearance.js`,
+  `src/features/settings/previews/index.js`, `src/main.js`,
+  `src/utils/dom.js`, `src/i18n/locales/*`, `tests/*`, `DESIGN.md`,
+  `AGENTS.md`, `docs/ARCHITECTURE.md`, `CHANGELOG.md`, `README.md`,
+  `TODO.md`
+
+**Goal.** Ship the Appearance settings page and engine designed in
+`DESIGN.md`: theme, accent, background, font, glass, reduced motion, night
+filter and an opt-in color-only repaint of Steam.
+
+**Context.** Steam Plus currently has one fixed Steam-blue dark palette
+(`src/styles/tokens.css`) and no way to change it. The Settings dock already
+has a draft → live-preview → Save lifecycle, a preview board per page and a
+real-page spotlight, so Appearance can preview instantly with no network or
+reload. The design was rewritten in `DESIGN.md` (2026-12-11) and approved by
+the user; the execution plan is
+`docs/superpowers/plans/2026-12-11-appearance-module.md`.
+
+**Current state.** `src/styles/tokens.css` holds 20 `--sp-*` tokens;
+`src/styles/app.css` consumes them but still carries 83 unique raw colors
+(401 token uses). `src/core/settings.js` normalizes `language`,
+`translation`, `gamepage`, `prices`, `links`, `dlc`, `region` and `toasts`,
+with no `appearance` section. `src/features/settings/panel.js` maps
+`SECTION_EVENTS` for every section except appearance, and
+`preview-model.js` has no Appearance path. `src/main.js` boots features in
+`bootDocument()`; `isOwnUi()` has no night-overlay class. `DESIGN.md` already
+documents the settings model, token roles, dark/light palettes, site-skin
+allowlist, night layering and the verification matrix.
+
+**Approach.** Add pure `src/utils/color.js` helpers; define the appearance
+defaults and allowed values in `core/constants.js`; add
+`normalizeAppearance` / `getAppearanceSettings` to `core/settings.js`.
+`features/appearance/palette.js` derives every role from the theme, accent
+and background (with contrast correction) and emits one
+`#sp-appearance-style` token sheet; `engine.js` sets `data-sp-*` attributes
+on `<html>` and writes the sheet, plus a separate allowlisted
+`#sp-steam-skin-style` when `siteSkin` is on. `night-mode.js` owns two
+click-through multiply layers and a schedule timer. The Settings page uses
+new color/range/time controls and a preview board; the whole section previews
+live through the existing draft. Rejected: per-component theme branching
+(tokens already reach every component); iframe/overlay repaint of Steam
+(breaks session, navigation and scripts); light site skin (Steam sprites and
+artwork assume dark chrome).
+
+**Scope / non-goals.** No new dependencies, permissions, `@match` or
+`@connect`; no layout/image/profile-background painting; no automatic
+download of web fonts; no redesign of existing blocks beyond tokenization;
+no change to the other settings sections.
+
+**Risks.** Steam DOM churn for the site-skin selectors (an allowlist and
+colors-only keep it cosmetic); a region rewrite replaces `<head>` (the
+engine re-applies on `region:injected` and guards against duplicate nodes);
+custom light surfaces can produce unreadable text (contrast correction and
+tests); a scheduled night window may cross midnight (pure tests); locale
+parity across ten files (key-order test); GM storage without a manager
+(try/catch in settings).
+
+**Plan.** Execute the 13 tasks in
+`docs/superpowers/plans/2026-12-11-appearance-module.md`: color utils →
+constants/night helpers → palette → settings schema → site skin → engine and
+night overlay → token/CSS refactor → controls → locales → preview board →
+settings page and bus → boot wiring → docs, version 0.35.0, changelog, live
+verification. Each task ends with its own tests and commit; the plan carries
+the exact interfaces and test code.
+
+**Verification.** `npm test` and `npm run ci`; the live matrix in
+`DESIGN.md` §13: neutral dark look unchanged, custom accent/tinted/custom
+surfaces, light UI theme, site skin on store and community (images and
+profile backgrounds untouched), glass, reduced motion, night `off`/`system`/
+wrapping `fixed`, live preview + Save/Cancel, region rewrite, keyboard-only
+operation.
+
+**Acceptance criteria**
+
+- [ ] The Appearance page exists after General with theme, colors,
+      typography, effects and night sections; every control previews live
+      and Cancel restores the saved palette.
+- [ ] `appearance.*` defaults match `DESIGN.md`; invalid values normalize
+      without crashing and strengths clamp to 0–80.
+- [ ] Custom accents and custom backgrounds keep text, field text and button
+      ink readable (contrast tests pass).
+- [ ] The site skin is opt-in, dark-only, colors-only, and never paints
+      images, avatars or profile backgrounds.
+- [ ] Night mode works with a wrapping fixed window; the overlay is a single
+      node and survives a region rewrite.
+- [ ] `app.css` has no raw color literals; the default dark look is
+      unchanged.
+- [ ] All ten locales carry the appearance keys in identical order.
+- [ ] `npm run ci` passes; version 0.35.0, changelog, README and docs
+      updated.
+
 ### T-001 — Document quick search in the agent docs
 
 - **Status:** todo
