@@ -37,6 +37,7 @@ import {
  * @property {string} well
  * @property {string} wellStrong
  * @property {string} highlight
+ * @property {string} hover
  * @property {string} text
  * @property {string} textStrong
  * @property {string} textMuted
@@ -126,6 +127,7 @@ export const THEME_BASE = {
     well: rgba('#000000', 0.25),
     wellStrong: rgba('#080d15', 0.62),
     highlight: rgba(WHITE, 0.04),
+    hover: rgba(WHITE, 0.05),
     text: DARK_TEXT,
     textStrong: WHITE,
     textMuted: '#8f98a0',
@@ -173,6 +175,7 @@ export const THEME_BASE = {
     well: rgba('#000000', 0.06),
     wellStrong: rgba('#000000', 0.1),
     highlight: rgba(WHITE, 0.65),
+    hover: rgba('#000000', 0.05),
     text: LIGHT_TEXT,
     textStrong: INK,
     textMuted: '#5b6a7a',
@@ -243,6 +246,7 @@ function customSurfaceRoles(canvas, accent) {
     well: rgba('#000000', light ? 0.06 : 0.25),
     wellStrong: rgba('#000000', light ? 0.1 : 0.4),
     highlight: rgba(WHITE, light ? 0.65 : 0.04),
+    hover: rgba(light ? '#000000' : WHITE, 0.05),
     text,
     textStrong,
     textMuted,
@@ -343,6 +347,7 @@ const TOKEN_NAMES = {
   well: 'well',
   wellStrong: 'well-strong',
   highlight: 'highlight',
+  hover: 'hover',
   text: 'text',
   textStrong: 'text-strong',
   textMuted: 'text-muted',

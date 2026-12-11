@@ -52,6 +52,19 @@ test('the spotlight scrim dims and blurs the rest of the page below the tag', ()
   const tagZ = Number(css.match(/\.sp-live-spotlight__tag \{[^}]*?z-index: (\d+)/s)?.[1]);
   assert.ok(Number.isFinite(scrimZ) && Number.isFinite(tagZ));
   assert.ok(scrimZ < tagZ);
-  assert.match(css, /\.sp-live-spotlight__scrim \{[^}]*background: rgba\(/s);
+  assert.match(css, /\.sp-live-spotlight__scrim \{[^}]*background: var\(--sp-/s);
   assert.match(css, /\.sp-live-spotlight__scrim \{[^}]*backdrop-filter: blur\(/s);
+});
+
+test('component CSS contains no raw color literals', () => {
+  assert.doesNotMatch(css, /#[0-9a-fA-F]{3,8}\b/);
+  assert.doesNotMatch(css, /rgba?\(/);
+});
+
+test('appearance hooks exist', () => {
+  assert.match(css, /html\[data-sp-glass\]/);
+  assert.match(css, /html\[data-sp-reduce-motion\]/);
+  assert.match(css, /\.sp-night-overlay/);
+  assert.match(css, /\.sp-color-field/);
+  assert.match(css, /\.sp-range/);
 });

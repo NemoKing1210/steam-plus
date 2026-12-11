@@ -1,24 +1,71 @@
-/* Steam Plus — design tokens (see DESIGN.md). Single palette for all injected UI. */
+/* Steam Plus — design tokens (see DESIGN.md). Every injected color comes from here. */
 
 :root {
   --sp-accent: #66c0f4;
   --sp-accent-soft: #67c1f5;
   --sp-accent-deep: #417a9b;
+  --sp-accent-tint: rgba(102, 192, 244, 0.12);
+  --sp-accent-tint-strong: rgba(102, 192, 244, 0.2);
+  --sp-accent-border: rgba(102, 192, 244, 0.4);
+  --sp-accent-ring: rgba(102, 192, 244, 0.28);
+  --sp-accent-glow: rgba(102, 192, 244, 0.55);
+  --sp-accent-ink: #66c0f4;
+  --sp-on-accent: #ffffff;
+  --sp-button-text-shadow: 0 1px 1px rgba(0, 0, 0, 0.3);
+
   --sp-bg-1: #1b2838;
   --sp-bg-2: #16202d;
   --sp-bg-deep: #0e141b;
-  --sp-field: #316282;
-  --sp-field-active: #3d7a9c;
+  --sp-wash: rgba(0, 0, 0, 0.22);
+  --sp-wash-strong: rgba(0, 0, 0, 0.35);
+  --sp-well: rgba(0, 0, 0, 0.25);
+  --sp-well-strong: rgba(8, 13, 21, 0.62);
+  --sp-highlight: rgba(255, 255, 255, 0.04);
+  --sp-hover: rgba(255, 255, 255, 0.05);
+
   --sp-text: #c7d5e0;
   --sp-text-strong: #ffffff;
   --sp-text-muted: #8f98a0;
+  --sp-text-inverse: #1b2838;
+
+  --sp-field: #316282;
+  --sp-field-active: #3d7a9c;
+  --sp-field-text: #ffffff;
+
   --sp-success: #a4d007;
+  --sp-success-soft: rgba(164, 208, 7, 0.14);
+  --sp-success-border: rgba(164, 208, 7, 0.35);
+  --sp-success-2: #53760d;
+  --sp-success-glow: rgba(190, 238, 17, 0.35);
+  --sp-success-pill-bg: #1b3708;
+  --sp-success-pill-fg: #d7e69a;
   --sp-warning: #e5b04a;
   --sp-warning-soft: rgba(229, 176, 74, 0.14);
+  --sp-warning-border: rgba(229, 176, 74, 0.35);
+  --sp-warning-glow: rgba(229, 176, 74, 0.4);
   --sp-danger: #d94126;
+  --sp-danger-soft: rgba(241, 163, 163, 0.14);
+  --sp-danger-border: rgba(241, 163, 163, 0.35);
+  --sp-danger-1: #c45c5c;
+  --sp-danger-2: #8a3030;
+  --sp-danger-ink: #f1a3a3;
+
   --sp-discount-bg: #4c6b22;
   --sp-discount-fg: #beee11;
+
   --sp-border: #000000;
   --sp-line: rgba(255, 255, 255, 0.1);
-  --sp-highlight: rgba(255, 255, 255, 0.04);
+
+  --sp-shadow-soft: rgba(0, 0, 0, 0.45);
+  --sp-shadow-strong: rgba(0, 0, 0, 0.65);
+  --sp-scrim: rgba(0, 0, 0, 0.72);
+  --sp-scrim-strong: rgba(0, 0, 0, 0.9);
+
+  --sp-glass-bg: rgba(27, 40, 56, 0.72);
+  --sp-glass-blur: 14px;
+
+  --sp-font: "Motiva Sans", Arial, Helvetica, sans-serif;
+
+  --sp-ghost-1: #3d4450;
+  --sp-ghost-2: #2c313a;
 }
