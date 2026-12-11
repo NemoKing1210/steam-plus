@@ -12,7 +12,7 @@ html[data-sp-skin] :is(body, .responsive_page_content, .page_content, .main_cont
   background-color: var(--sp-skin-bg-1) !important;
   color: var(--sp-skin-text) !important;
 }
-html[data-sp-skin] :is(#global_header, .global_header, #global_actions, #global_action_menu, .supernav_container, .menubar, .popup_menu, .popup_body, .popup_menu_item) {
+html[data-sp-skin] :is(#global_header, #global_header .content, .global_header, .global_header .content, #global_actions, #global_action_menu, .supernav_container, .menubar, .popup_menu, .popup_body, .popup_menu_item) {
   background-color: var(--sp-skin-bg-2) !important;
   border-color: var(--sp-skin-border) !important;
   color: var(--sp-skin-text) !important;

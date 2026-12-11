@@ -44,6 +44,15 @@ test('core surfaces and controls are covered', () => {
 });
 
 /**
+ * Steam puts its own opaque background on the header's inner `.content`
+ * well; without a rule the chrome is painted but a dark band stays behind
+ * the logo and search.
+ */
+test('the header content well is painted with the chrome', () => {
+  assert.match(css, /#global_header \.content/);
+});
+
+/**
  * The skin repaints Steam; a generic `input` rule would also repaint the
  * settings dock's own fields when the skin and a light UI are combined.
  */
