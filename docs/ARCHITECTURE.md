@@ -27,8 +27,16 @@ src/
 │   ├── index.js             # settings entry: header button in the account menu bar
 │   ├── panel.js             # tabbed panel shell (registerTab)
 │   ├── spotlight.js         # live-page highlight + dim/blur scrim + temporary reveal
-│   ├── controls.js          # row / switch / select / segmented / checkbox
-│   └── tabs/                # general.js, translation.js, gamepage.js (sectioned cards)
+│   ├── controls.js          # row / switch / select / segmented / color / range / time
+│   └── tabs/                # general.js, appearance.js, translation.js, … (sectioned cards)
+├── features/appearance/
+│   ├── config.js            # allowed values, presets, font stacks, style ids, attrs
+│   ├── palette.js           # derivePalette → --sp-* overrides (+ --sp-skin-* roles)
+│   ├── engine.js            # owns both generated sheets and html data-sp-* attributes
+│   ├── night.js             # pure schedule + layer math (cross-midnight window)
+│   ├── night-mode.js        # one .sp-night-overlay with two multiply layers
+│   ├── site-skin.js         # allowlisted colors-only Steam repaint
+│   └── index.js             # boot apply + settings/navigation listeners
 ├── features/gamepage/
 │   ├── blocks.js            # hideable store game-page blocks + CSS builder
 │   └── index.js             # CSS-driven hiding, URL watcher, bus listener
@@ -52,6 +60,7 @@ src/
 │   └── viewer.js            # fullscreen image viewer (zoom, pan, rotate, gallery)
 └── utils/
     ├── dom.js               # el(), debounce(), resolveTargetLanguage()
+    ├── color.js             # hex parsing, mixing, WCAG contrast
     ├── gameAnchors.js       # shared store game-page block anchors
     └── scrollLock.js        # counted page scroll lock for modal overlays
 ```
@@ -113,6 +122,25 @@ store navigation / settings:dlc → applyDlcSettings()
       (ui/viewer.js: fit, zoom/pan/rotate, thumbnails, arrows, Esc)
 ```
 
+## Data flow (appearance)
+
+```
+boot / settings:appearance / region:injected / store navigation
+  → initAppearanceFeature().apply()
+      → getSettings().appearance (the live preview while the dock is open)
+      → engine.applyAppearance(): resolve auto theme → derivePalette()
+          → #sp-appearance-style (--sp-* role overrides)
+          → #sp-steam-skin-style (--sp-skin-* roles, opt-in, dark only)
+          → data-sp-theme / -scheme / -glass / -reduce-motion / -font /
+            -site-font / -skin on <html>
+      → night-mode.applyNight(): one .sp-night-overlay, two multiply layers
+          (dim value/100, blue value/200) + a 60 s schedule timer
+```
+
+The settings tab edits a draft that previews live (Appearance has no
+`PREVIEW_ON_SAVE` path); Save persists and the same `settings:appearance`
+event repaints. Nothing here touches the network.
+
 ## Conventions
 
 - Every element created by the script uses the `sp-` CSS prefix and is
@@ -120,5 +148,5 @@ store navigation / settings:dlc → applyDlcSettings()
 - All injected UI follows [DESIGN.md](../DESIGN.md); colors come from
   `styles/tokens.css` (`var(--sp-*)`).
 - Settings are normalized on load/save; features subscribe via the bus
-  (`settings:translation`, `settings:gamepage`, `settings:prices`,
-  `settings:links`, `settings:dlc`, `settings:language`).
+  (`settings:translation`, `settings:appearance`, `settings:gamepage`,
+  `settings:prices`, `settings:links`, `settings:dlc`, `settings:language`).

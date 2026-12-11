@@ -7,6 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.35.0] - 2026-12-11
+
+### Added
+
+- The new **Appearance** settings page (right after General): interface theme
+  (auto, dark, light), nine accent presets plus any custom hex color, themed,
+  accent-tinted or custom canvas surfaces, four built-in font stacks plus a
+  custom family, glass surfaces, reduced motion and a night filter with
+  independent dim and blue-light strengths
+- Night mode can run whenever a strength is set, only while the page is
+  dark, or inside a `HH:MM` window that may cross midnight; it dims the page
+  through a single click-through overlay without touching the DOM
+- An opt-in colors-only repaint of Steam's own chrome on the store and the
+  community; layout, images, avatars and profile backgrounds stay untouched
+- Every appearance option previews live on a dedicated board and the real
+  page; Save persists the palette and Cancel restores the saved look
+- All injected blocks now read design tokens, so custom palettes recolor the
+  dock, toasts, dialogs, translation boxes, price tables, add-ons and the
+  viewer consistently, with contrast-checked text and button ink
+- Appearance strings in all ten locales
+
+### Changed
+
+- The injected stylesheet contains no raw color literals; every component
+  reads the `--sp-*` token palette, which also gains a light theme
+
+[0.35.0]: https://github.com/NemoKing1210/steam-plus/releases/tag/v0.35.0
+
 ## [0.34.1] - 2026-12-11
 
 ### Changed

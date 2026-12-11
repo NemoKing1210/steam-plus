@@ -151,6 +151,14 @@ steam-plus/
 │   │   └── ui/
 │   │       └── controller.js  # TranslatableNode: button + below/replace render
 │   ├── features/
+│   │   ├── appearance/
+│   │   │   ├── index.js    # Boot apply, settings:appearance / region / navigation listeners
+│   │   │   ├── config.js   # Themes, accent presets, font stacks, style ids, data-* attrs
+│   │   │   ├── palette.js  # derivePalette → --sp-* overrides (+ dark-only skin roles)
+│   │   │   ├── engine.js   # Owns both generated sheets and the html data-sp-* attributes
+│   │   │   ├── night.js    # Pure schedule and layer math (cross-midnight window)
+│   │   │   ├── night-mode.js # Single .sp-night-overlay with two multiply layers
+│   │   │   └── site-skin.js # Allowlisted colors-only Steam repaint CSS
 │   │   ├── gamepage/
 │   │   │   ├── blocks.js   # Hideable store game-page blocks + CSS builder
 │   │   │   └── index.js    # CSS-driven hiding, URL watcher, bus listener, skip setter
@@ -189,11 +197,12 @@ steam-plus/
 │   │       ├── previews/   # One decorative board per settings page
 │   │       │   ├── index.js     # getPreview(id) registry
 │   │       │   ├── highlight.js # applyHighlight(targets, key) (shared parts)
-│   │       │   ├── general.js translation.js gamepage.js prices.js
+│   │       │   ├── general.js appearance.js translation.js gamepage.js prices.js
 │   │       │   └── links.js dlc.js region.js
 │   │       ├── controls.js # Row / switch / select / segmented / text / button
 │   │       └── tabs/
 │   │           ├── general.js       # Interface language, toasts, reset
+│   │           ├── appearance.js    # Theme, colors, typography, effects, night
 │   │           ├── translation.js   # Enabled, provider, trigger, display, scopes
 │   │           ├── gamepage.js      # Master switch + per-block hide grid + Early Access tri-state
 │   │           ├── prices.js        # Regions, position, sort, display toggles
@@ -211,6 +220,7 @@ steam-plus/
 │   │   └── viewer.js       # Fullscreen image viewer (zoom, pan, rotate, gallery)
 │   └── utils/
 │       ├── dom.js          # el, append, debounce, isOwnUi, resolveTargetLanguage
+│       ├── color.js        # Hex parsing, mixing, WCAG contrast, bestTextColor
 │       ├── gameAnchors.js  # resolveGameAnchor / placeGameBlock (buy options, sidebar, description)
 │       ├── navigation.js   # watchStoreNavigation (shared SPA URL watcher)
 │       └── scrollLock.js   # counted page scroll lock for modal overlays
@@ -235,9 +245,10 @@ Owns the single page-level `MutationObserver` and the debounced scan loop:
 - `init()`: `configureLocale(getSettings().language)` → `pagehide` cache
   flush hooks (once) → `region:rewrote` subscription (once) →
   `bootDocument()`: all feature inits (their one-shot bus/window
-  subscriptions are once-guarded, the DOM-applying part always re-runs) →
-  initial `scheduleScan()` → scan-observer attach (previous observer
-  disconnected first).
+  subscriptions are once-guarded, the DOM-applying part always re-runs;
+  `initAppearanceFeature()` runs first so the dock and every block render in
+  the chosen palette) → initial `scheduleScan()` → scan-observer attach
+  (previous observer disconnected first).
 - `handleRegionRewrote()`: after a region bypass replaces the document,
   waits for window load (`waitForBootComplete`, bounded) → strips signed-out
   chrome → `bootDocument()` → inserts the region banner → emits
@@ -249,7 +260,9 @@ Owns the single page-level `MutationObserver` and the debounced scan loop:
   .sp-confirm-overlay, .sp-toasts, .sp-settings-btn, …')` hits before they
   ever reach the queue; every added node is a scan root, so Steam re-renders
   are picked up automatically. The full class list lives in `main.js` and
-  `isOwnUi()` and must stay in sync.
+  `isOwnUi()` and must stay in sync. It includes `.sp-night-overlay` (the
+  fixed full-page filter), so adding or removing a night layer never queues
+  a translation scan.
 
 Do not add a second observer or scan loop anywhere else — route new page
 watchers through the existing pipeline.
@@ -274,16 +287,22 @@ Single place for magic values. Notable entries:
   `MAX_DLC_ITEMS` (300 rows per game), `MAX_DLC_REQUESTS` (3 parallel),
   `DLC_CACHE_MAX_DETAILS` (2000 entries, oldest trimmed).
 - Region limits: `REGION_REQUEST_TIMEOUT_MS` (45000).
-- `DEFAULT_TRANSLATION` and `DEFAULT_SETTINGS` (defaults for `language` and
-  the whole `translation` block); `getDefaults()` returns a deep clone (the
-  objects are shared constants — never mutate them directly).
+- Appearance: `APPEARANCE_THEMES` (`auto`/`dark`/`light`),
+  `APPEARANCE_BACKGROUNDS` (`theme`/`tint`/`custom`), `APPEARANCE_FONTS`,
+  `APPEARANCE_NIGHT_SCHEDULES` (`off`/`system`/`fixed`),
+  `APPEARANCE_MAX_STRENGTH` (80), `APPEARANCE_FONT_MAX` (120),
+  `DEFAULT_ACCENT` (`#66c0f4`) and `DEFAULT_APPEARANCE`.
+- `DEFAULT_TRANSLATION`, `DEFAULT_APPEARANCE` and `DEFAULT_SETTINGS`;
+  `getDefaults()` returns a deep clone (the objects are shared constants —
+  never mutate them directly).
 
 ### `src/core/settings.js`
 
 Module-level `settings` loaded once at import (`loadSettings()`), normalizers
 per field, `saveSettings(patch)` merges → normalizes → persists → returns the
 new state. Public API: `loadSettings`, `getSettings`,
-`getTranslationSettings`, `saveSettings`, `resetSettings`.
+`getTranslationSettings`, `getAppearanceSettings`, `saveSettings`,
+`resetSettings`.
 
 Key facts that must survive refactors:
 
@@ -305,7 +324,10 @@ Key facts that must survive refactors:
 - Every value is normalized on load and on save (locale whitelist,
   trigger `'auto' | 'manual'`, display `'below' | 'replace'`,
   target language regex, scope booleans defaulting to enabled). Unknown
-  values fall back to defaults, never crash.
+  values fall back to defaults, never crash. The `appearance` block is
+  normalized the same way: theme/background/font/schedule whitelists,
+  `normalizeHex` for both colors, strengths clamped to 0–80 and times
+  forced to `HH:MM`.
 - GM storage is wrapped in try/catch — a userscript sandbox without storage
   must not break the page.
 
@@ -319,6 +341,11 @@ Minimal pub/sub: `on(event, fn)` (returns an unsubscribe fn), `off`,
   the section changed, and by Save. The engine listens and reconciles live
   controllers (`applyTranslationSettings`); automatic translation paths skip
   work while `isPreviewing()`.
+- `settings:appearance` — emitted on the preview tick and on Save. The
+  appearance feature re-derives the palette, rewrites both generated sheets
+  and re-applies the night overlay; the settings button dot also listens.
+  Appearance is fully live (absent from `PREVIEW_ON_SAVE`), so there is no
+  on-save path.
 - `settings:gamepage` — emitted alongside `settings:translation`. The
   gamepage feature listens and rebuilds its hiding stylesheet
   (`applyGamepageSettings`).
@@ -516,14 +543,17 @@ content scans (`isOwnUi`).
   `[data-sp-find]` control nodes (label from `data-sp-label`) into live
   index entries; a jump switches page, focuses the control and flashes
   `.is-found`.
-- `previews/`: one decorative board per page (`general`, `translation`,
-  `gamepage`, `prices`, `links`, `dlc`, `region`), registered in
-  `previews/index.js` and selected by the tab's `preview: '<id>'`. Each
+- `previews/`: one decorative board per page (`general`, `appearance`,
+  `translation`, `gamepage`, `prices`, `links`, `dlc`, `region`), registered
+  in `previews/index.js` and selected by the tab's `preview: '<id>'`. Each
   factory returns `{ node, update(draft), highlight(key) }`; the panel marks
   the board node `aria-hidden`, calls `update()` on every preview tick and
   routes `pointerover`/`focusin` from `[data-sp-preview]` controls into
   `highlight()`. `highlight.js` clears every registered part first, then
   marks the one for the key — several keys can share one board part.
+  `previews/appearance.js` derives the draft palette and writes the roles as
+  inline `--sp-*` properties on its own subtree (never a global sheet), then
+  paints the night layers from `nightLayers()`.
   The same pointer/focus routing also calls `spotlight.js`, which outlines the
   matching real Steam element (game-page block, price comparison, links chip,
   add-on block, translation content or region banner/offer) and temporarily
@@ -533,7 +563,9 @@ content scans (`isOwnUi`).
   caption), `createField` (label above the control), `createHint`,
   `createSwitchRow` (switch + ON/OFF pill), `createSwitchCell` (bare
   switch for grids), `createSelect`, `createSegmented` (sliding thumb +
-  option icons), `createButton`. `markFind`/`resetFindCounter` tag search
+  option icons), `createButton`, `createColorField` (preset swatches +
+  native picker + hex field), `createRange` (native range + `<output>`) and
+  `createTimeInput`. `markFind`/`resetFindCounter` tag search
   targets; `markPreview(node, key)` tags a control for board highlighting;
   `saveChip(reason)` renders the amber `Applies on save` chip (reason as
   the tooltip). Section/field/switch helpers accept `previewKey` and
@@ -551,7 +583,14 @@ content scans (`isOwnUi`).
   controls that preview live or only apply on Save. `tabs/general.js`:
   interface language select (auto + `SUPPORTED_LOCALES` native names) with
   hint; toasts section (master switch, screen-corner select, auto-hide
-  seconds input). `tabs/translation.js`: engine (master switch with pill,
+  seconds input). `tabs/appearance.js`: theme (master switch, theme select,
+  Steam repaint), colors (accent picker with nine presets, background mode,
+  conditional canvas color), typography (font select, conditional custom
+  family, apply-to-Steam), effects (glass, reduced motion) and night (two
+  0–80 strength sliders, schedule select, from/to times); every control
+  carries its board `previewKey` and the sections below the master switch
+  live in a disabled `<fieldset class="sp-appearance-fields">`.
+  `tabs/translation.js`: engine (master switch with pill,
   provider select from `listProviders()`), behavior (trigger/display
   segmented, target-language select), scopes (checkbox grid from
   `listTargets()`). `tabs/cache-pane.js`: storage meter, collapsible
@@ -559,6 +598,52 @@ content scans (`isOwnUi`).
   `paintCachePane()` repaints meter/list/home badge. `tabs/about.js`:
   product hero with version chip, author card, repo link. `tabs/region.js`
   also owns the region-search rows and the search-overlay launcher.
+
+### `src/features/appearance/` — themes, palette, night and the site skin
+
+- `config.js`: allowed values and constants — `THEMES`,
+  `BACKGROUND_MODES`, `FONT_MODES`, `ACCENT_PRESETS` (Steam blue first,
+  nine shortcuts; any hex is accepted), `DEFAULT_FONT_STACK`, `FONT_STACKS`,
+  `STYLE_ID = 'sp-appearance-style'`, `SITE_STYLE_ID = 'sp-steam-skin-style'`,
+  `NIGHT_OVERLAY_ID = 'sp-night-overlay'`, the `data-sp-*` attribute names,
+  `isValidFont`, `resolveFont(font, custom)`.
+- `night.js` (pure): `parseTime` (`H:MM`/`HH:MM` → minutes), `nightActive({
+  schedule, from, to, now, systemDark })` (`off` always permits — strengths
+  alone decide visibility; `system` follows the dark page; `fixed` uses the
+  window and wraps midnight; equal or invalid times return false) and
+  `nightLayers({ dim, blueLight })` (clamped 0–80; dim opacity `value/100`,
+  blue `value/200`, `null` below 1).
+- `palette.js` (pure): `THEME_BASE` (Steam-native dark and the light
+  palette), `basePalette(theme, live)`, `derivePalette({ theme, base,
+  accent, background, backgroundCustom })`, `TOKEN_NAMES` (role →
+  `--sp-*` name) and `buildAppearanceCss(palette, { font, skin })`. Tint
+  mixes 6 % of the accent into the theme surfaces; custom derives surfaces,
+  text, fields and status colors from the canvas with WCAG correction
+  (`ensureContrast`/`bestTextColor`); `accentInk`/`onAccent` keep text and
+  button ink readable. Site-skin roles are emitted with the `--sp-skin-`
+  prefix from a separately derived dark palette, so a light UI can never
+  lighten Steam. The default neutral dark + no font + no skin returns `''`.
+- `site-skin.js`: `SITE_SKIN_ROOT = 'html[data-sp-skin]'`,
+  `buildSiteSkinCss()` — the opt-in, colors-only allowlist that repaints
+  Steam's canvas, chrome, store wells, headers, cards, links, form controls,
+  buttons and scrollbars. It consumes only `var(--sp-skin-*)`, never raw
+  colors, and never paints images, avatars or profile backgrounds.
+- `engine.js`: `applyAppearance(section?)` resolves `auto` by sampling the
+  page background luminance, reads live `:root` tokens as the base, derives
+  the palette, writes/removes `#sp-appearance-style` and
+  `#sp-steam-skin-style`, sets the owned `data-sp-*` attributes on `<html>`
+  and is re-entry guarded; `clearAppearance()` removes both sheets and every
+  owned attribute and clears the night overlay.
+- `night-mode.js`: `applyNight(section?)` / `clearNight()` own exactly one
+  `.sp-night-overlay` node with two `.sp-night-overlay__layer` spans
+  (`mix-blend-mode: multiply`, inline color/opacity) and a 60 s timer for
+  `system`/`fixed`; re-applies on `visibilitychange`/`fullscreenchange` and
+  moves the overlay into the fullscreen element unless it is a `<video>`.
+- `index.js`: `initAppearanceFeature()` applies at boot, then subscribes to
+  `settings:appearance` and `region:injected` and registers
+  `watchStoreNavigation(apply)` — so a region rewrite (which replaces
+  `<head>`) or SPA navigation can never leave the page unthemed. Subscriptions
+  are once-guarded; the DOM-applying part always re-runs.
 
 ### `src/features/gamepage/` — hideable store game-page blocks
 
@@ -593,7 +678,8 @@ content scans (`isOwnUi`).
   existing offer/status/loader. Off-screen targets are scrolled into view
   after a 180 ms hover intent, honouring `prefers-reduced-motion`; the panel
   clears everything on leave, page switch, rebuilds, full-dock resize and
-  close. Page ids that add no block (`general`, `about`, `cache`) never route.
+  close. Page ids that add no block (`general`, `appearance`, `about`,
+  `cache`) never route.
 - `index.js`: `applyGamepageSettings()` keeps a single `#sp-gamepage-style`
   element in sync with settings (removed when disabled, off-page, or
   nothing hidden) and consults the spotlight skip set.
@@ -710,7 +796,7 @@ content scans (`isOwnUi`).
   `navigator.languages` through aliases with base-language fallback, else
   `'en'`; `getLocale()`; `t(key, vars)` falls back `active → en → key` and
   interpolates `{name}` placeholders.
-- `locales/*.js`: one `export default { … }` map per locale (same key set, 356 keys), all
+- `locales/*.js`: one `export default { … }` map per locale (same key set, 448 keys), all
   with **identical key order**; `locales/index.js` combines them into
   `TRANSLATIONS`.
 
@@ -723,7 +809,7 @@ anything inside `.sp-panel-dock` (the dock and all preview boards),
 `.sp-translate-btn`, `.sp-prices`, `.sp-links`, `.sp-dlc`, `.sp-viewer-overlay`,
 `.sp-region-banner` / `-offer` / `-status` / `-loader` / `-othersite-reload`,
 `.sp-search-overlay` / `.sp-searchbox`, `.sp-live-spotlight__scrim` /
-`.sp-live-spotlight__tag`),
+`.sp-live-spotlight__tag`, `.sp-night-overlay`),
 `resolveTargetLanguage(targetSetting)`
 (explicit value, else Steam `<html lang>` first two letters, else
 `navigator.language`). `eachNode` exists because DOM collections
@@ -731,6 +817,15 @@ anything inside `.sp-panel-dock` (the dock and all preview boards),
 every engine Steam pages run in** — `for...of` over them throws
 "… is not iterable" there, so iterate DOM collections (and arrays handed in
 from the DOM) with `eachNode`, never `for...of`.
+
+### `src/utils/color.js`
+
+Pure hex/contrast helpers used by the appearance palette and the color
+control: `parseHex` (3- or 6-digit, no `#` required), `normalizeHex(value,
+fallback)` (lowercase `#rrggbb`), `luminance` (perceived luma 0–1),
+`isLight` (>0.6), `mixHex(a, b, weight)`, `rgba(hex, alpha)`,
+`contrastRatio(a, b)` (WCAG), `ensureContrast(hex, background, min)` and
+`bestTextColor(background, candidates, min)`. None touch the DOM.
 
 ### `src/utils/gameAnchors.js`
 
@@ -759,7 +854,10 @@ panel, controls, translation UI), imported by `main.js` and applied as
 never add an unprefixed class to injected UI (exception: reusing a native
 Steam class on elements we inject into Steam-owned DOM, always alongside our
 own class). Component styles consume tokens via
-`var(--sp-*)`; raw hexes belong in tokens.css only.
+`var(--sp-*)`; raw hexes belong in tokens.css only — the appearance engine
+overrides individual roles at runtime through two generated sheets
+(`#sp-appearance-style` for Steam Plus, `#sp-steam-skin-style` for the
+opt-in Steam repaint), so components must never read a palette constant.
 
 ## Import direction
 
@@ -812,6 +910,21 @@ writes and notifies). UI language: `'auto'` (browser) or one of the ten
 | Key | Default | Notes |
 |-----|---------|-------|
 | `language` | `'auto'` | Settings-panel UI language, not the translation target |
+| `appearance.enabled` | `true` | Master switch for the palette, effects and night filter; off restores the Steam-native look |
+| `appearance.theme` | `'auto'` | `'auto'` follows the page theme, `'dark'`/`'light'` pins the Steam Plus UI |
+| `appearance.siteSkin` | `false` | Opt-in colors-only repaint of Steam's own chrome (dark palettes only) |
+| `appearance.accent` | `'#66c0f4'` | Any valid hex; drives accent roles, buttons and highlights |
+| `appearance.background` | `'theme'` | `'theme'`, `'tint'` (mix the accent into surfaces) or `'custom'` |
+| `appearance.backgroundCustom` | `'#1b2838'` | Canvas color used when `background` is `'custom'` |
+| `appearance.font` | `'default'` | `'default'` (Motiva Sans), `'system'`, `'serif'`, `'mono'` or `'custom'` |
+| `appearance.fontCustom` | `''` | CSS font-family list used when `font` is `'custom'`; max 120 chars |
+| `appearance.siteFont` | `false` | Apply the chosen font to Steam's own text (code/icon fonts excluded) |
+| `appearance.glass` | `false` | Translucent blurred dock, toasts, dialogs and search |
+| `appearance.reduceMotion` | `false` | Disable Steam Plus animations and smooth scrolling |
+| `appearance.dim` | `0` | Night darkening strength, 0–80 % |
+| `appearance.blueLight` | `0` | Night warm-filter strength, 0–80 % |
+| `appearance.nightSchedule` | `'off'` | `'off'` applies whenever a strength is set, `'system'` only on a dark page, `'fixed'` uses the window |
+| `appearance.nightFrom` / `nightTo` | `'22:00'` / `'07:00'` | `HH:MM`; the window may cross midnight and the end is exclusive |
 | `translation.enabled` | `true` | Master switch; disabling tears down all controllers |
 | `translation.provider` | `'google-free'` | Id from the provider registry |
 | `translation.trigger` | `'manual'` | `'auto'` translates as content appears; `'manual'` shows a per-block button |
