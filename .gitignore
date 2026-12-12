@@ -6,3 +6,6 @@ docs/superpowers/
 *.local
 .DS_Store
 Thumbs.db
+site/node_modules/
+site/_site/
+site/src/assets/screenshots/
