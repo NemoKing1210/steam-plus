@@ -1,0 +1,168 @@
+{
+  "meta": {
+    "name": "简体中文",
+    "title": "Steam Plus — Steam 的翻译、价格与增强",
+    "description": "适用于 Steam 商店和 Steam 社区的浏览器用户脚本：翻译游戏简介、评测和新闻，比较各区域价格，列出所有附加内容，清理游戏页面并自定义 Steam 外观。"
+  },
+  "ui": {
+    "docs": "文档",
+    "install": "安装",
+    "github": "GitHub",
+    "language": "语言",
+    "nav": "主导航",
+    "links": "链接",
+    "skipToContent": "跳到内容",
+    "backHome": "返回首页",
+    "onThisPage": "本页内容",
+    "copyUrl": "复制链接",
+    "copied": "已复制",
+    "version": "版本",
+    "license": "许可证",
+    "changelog": "更新日志",
+    "issues": "问题",
+    "menu": "菜单",
+    "menuClose": "关闭菜单"
+  },
+  "updates": {
+    "title": "更新",
+    "hint": "Steam Plus 的版本历史，最新在前。",
+    "upcoming": "即将推出",
+    "changelog": "完整更新日志",
+    "notesInEnglish": "版本说明保持英文。"
+  },
+  "landing": {
+    "hero": {
+      "eyebrow": "适用于 Steam 的用户脚本",
+      "title": "Steam，只留下你真正需要的部分。",
+      "lead": "翻译游戏页面、评测和新闻，比较 24 个区域的价格，列出所有附加内容，隐藏你从不阅读的区块，并让 Steam 拥有你的风格——全部在一个设置面板中完成。",
+      "install": "安装用户脚本",
+      "docs": "阅读文档",
+      "managers": "支持 Tampermonkey、Violentmonkey 和 ScriptCat。",
+      "disclaimer": "Steam Plus 是独立的用户脚本，与 Valve 或 Steam 无关。"
+    },
+    "features": {
+      "title": "功能",
+      "lead": "一个设置面板背后的八项独立功能。按需开启。",
+      "learnMore": "了解更多",
+      "cards": {
+        "settings": {
+          "title": "一个面板搞定一切",
+          "desc": "停靠式设置面板，支持实时预览、搜索、每页预览板、设置备份和十种界面语言。",
+          "anchor": "settings"
+        },
+        "translation": {
+          "title": "在页面上翻译",
+          "desc": "游戏简介、评测、个人资料评论、新闻和指南都会获得“翻译”按钮——译文显示在原文下方或替换原文，使用免费的 Google 接口。",
+          "anchor": "translation"
+        },
+        "prices": {
+          "title": "比较区域价格",
+          "desc": "查看游戏在 24 个 Steam 商店区域的价格，突出显示最低价，支持实时汇率换算和一小时缓存。",
+          "anchor": "prices"
+        },
+        "addons": {
+          "title": "所有附加内容一列表",
+          "desc": "列出所有 DLC 的封面、发行日期、价格和拥有状态，并提供整套内容的图片查看器。",
+          "anchor": "addons"
+        },
+        "links": {
+          "title": "快速跳转到其他网站",
+          "desc": "在游戏页面显示 SteamDB、ProtonDB 和 HowLongToBeat 快捷链接，也可添加你自己的 URL 模板。",
+          "anchor": "links"
+        },
+        "gamepage": {
+          "title": "清理游戏页面",
+          "desc": "隐藏截图、捆绑包、评测、鉴赏家等你从不阅读的区块——纯 CSS 实现，Steam 重新渲染后依然有效。",
+          "anchor": "gamepage"
+        },
+        "appearance": {
+          "title": "让 Steam 属于你",
+          "desc": "主题、强调色、字体、玻璃效果、减少动态效果和夜间滤镜——适用于 Steam Plus，也可选择应用到 Steam 本身。",
+          "anchor": "appearance"
+        },
+        "region": {
+          "title": "打开区域锁定页面",
+          "desc": "通过匿名访客请求重新加载在你所在区域被锁定的商店页面，可选 HTTP 代理。",
+          "anchor": "region"
+        }
+      }
+    },
+    "shots": {
+      "title": "快速一览",
+      "lead": "使用构建好的用户脚本在真实 Steam 页面上截取。",
+      "hint": "点击任意图片查看大图。",
+      "close": "关闭",
+      "panelAlt": "Steam Plus 设置面板及其各个页面",
+      "panelCaption": "一个面板涵盖所有功能",
+      "panelTag": "设置",
+      "translationAlt": "游戏简介的译文显示在原文下方",
+      "translationCaption": "译文就在原文下方，一键切换",
+      "translationTag": "翻译",
+      "pricesAlt": "区域价格比较表",
+      "pricesCaption": "24 个区域，突出最低价",
+      "pricesTag": "价格",
+      "addonsAlt": "带价格和拥有状态的附加内容列表",
+      "addonsCaption": "每个附加内容的价格与拥有状态",
+      "addonsTag": "附加内容",
+      "linksAlt": "SteamDB、ProtonDB 和 HowLongToBeat 的外部链接标签",
+      "linksCaption": "SteamDB、ProtonDB 和你自己的链接",
+      "linksTag": "链接",
+      "viewerAlt": "内置图片查看器显示附加内容封面",
+      "viewerCaption": "缩放、平移并浏览附加内容封面",
+      "viewerTag": "查看器",
+      "searchAlt": "商店快速搜索浮层",
+      "searchCaption": "跨区域搜索商店",
+      "searchTag": "搜索"
+    },
+    "install": {
+      "title": "一分钟安装",
+      "lead": "你需要一个用户脚本管理器。如果已经安装，请跳到第 2 步。",
+      "step1Title": "安装用户脚本管理器",
+      "step1Desc": "Tampermonkey、Violentmonkey 或 ScriptCat，任选其一。",
+      "step2Title": "添加 Steam Plus",
+      "step2Desc": "点击“安装”并在管理器中确认。脚本会从 main 分支自动更新。",
+      "step3Title": "打开 Steam",
+      "step3Desc": "前往 Steam 商店或 Steam 社区。Steam Plus 按钮位于账户菜单栏中。",
+      "managersTitle": "通过 URL 安装",
+      "whereColumn": "位置",
+      "rawLabel": "用户脚本直链",
+      "autoUpdate": "已安装的脚本会从 main 分支检查更新。",
+      "tampermonkey": "控制台 → 实用工具 → 从 URL 安装",
+      "violentmonkey": "控制台 → + → 从 URL 安装",
+      "scriptcat": "使用直链从 URL 安装",
+      "manual": "新建脚本并粘贴文件内容",
+      "manualManager": "手动"
+    },
+    "footer": {
+      "tagline": "为 Steam 提供翻译、区域价格、附加内容、链接、页面清理、外观和区域解锁。",
+      "disclaimer": "与 Valve 或 Steam 无关。"
+    },
+    "family": {
+      "title": "更多 Plus 脚本",
+      "lead": "同样的思路——一个设置面板、一致的外观——适用于其他网站。",
+      "install": "安装",
+      "scripts": {
+        "x-plus": {
+          "name": "X Plus",
+          "desc": "为 X 提供翻译、媒体下载、Shorts、过滤和外观。"
+        },
+        "youtube-plus": {
+          "name": "YouTube Plus",
+          "desc": "隐藏杂乱内容并改进播放器。"
+        },
+        "github-plus": {
+          "name": "GitHub Plus",
+          "desc": "为渲染后的 Markdown 图片提供设置面板和全屏画廊。"
+        },
+        "letterboxd-plus": {
+          "name": "Letterboxd Plus",
+          "desc": "外部电影评分和界面改进。"
+        },
+        "backloggd-plus": {
+          "name": "Backloggd Plus",
+          "desc": "额外游戏信息和更丰富的界面。"
+        }
+      }
+    }
+  }
+}

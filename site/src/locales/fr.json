@@ -1,0 +1,168 @@
+{
+  "meta": {
+    "name": "Français",
+    "title": "Steam Plus — traduction, prix et améliorations pour Steam",
+    "description": "Un userscript pour le Steam Store et la Steam Community : traduire les descriptions de jeux, les évaluations et les actualités, comparer les prix régionaux, lister les extensions, nettoyer les pages de jeu et personnaliser Steam."
+  },
+  "ui": {
+    "docs": "Documentation",
+    "install": "Installer",
+    "github": "GitHub",
+    "language": "Langue",
+    "nav": "Principal",
+    "links": "Liens",
+    "skipToContent": "Aller au contenu",
+    "backHome": "Retour à l'accueil",
+    "onThisPage": "Sur cette page",
+    "copyUrl": "Copier l'URL",
+    "copied": "Copié",
+    "version": "Version",
+    "license": "Licence",
+    "changelog": "Journal des modifications",
+    "issues": "Problèmes",
+    "menu": "Menu",
+    "menuClose": "Fermer le menu"
+  },
+  "updates": {
+    "title": "Mises à jour",
+    "hint": "Historique des versions de Steam Plus, les plus récentes en premier.",
+    "upcoming": "À venir",
+    "changelog": "Journal complet des modifications",
+    "notesInEnglish": "Les notes de version restent en anglais."
+  },
+  "landing": {
+    "hero": {
+      "eyebrow": "Userscript pour Steam",
+      "title": "Steam, avec les parties que vous vouliez vraiment.",
+      "lead": "Traduisez les pages de jeu, les évaluations et les actualités, comparez les prix dans 24 régions, listez toutes les extensions, masquez les blocs que vous ne lisez jamais et donnez à Steam l'apparence que vous voulez — depuis un seul panneau de réglages.",
+      "install": "Installer le userscript",
+      "docs": "Lire la documentation",
+      "managers": "Fonctionne avec Tampermonkey, Violentmonkey et ScriptCat.",
+      "disclaimer": "Steam Plus est un userscript indépendant. Non affilié à Valve ou Steam."
+    },
+    "features": {
+      "title": "Ce qu'il fait",
+      "lead": "Huit fonctions indépendantes derrière un seul panneau de réglages. Activez ce dont vous avez besoin.",
+      "learnMore": "En savoir plus",
+      "cards": {
+        "settings": {
+          "title": "Un panneau pour tout",
+          "desc": "Un panneau de réglages ancré avec aperçus en direct, recherche, tableaux par page, sauvegarde des réglages et dix langues d'interface.",
+          "anchor": "settings"
+        },
+        "translation": {
+          "title": "Traduire sur la page",
+          "desc": "Les descriptions de jeux, évaluations, commentaires de profil, actualités et guides reçoivent un bouton Traduire — sous l'original ou à sa place, via le point de terminaison Google gratuit.",
+          "anchor": "translation"
+        },
+        "prices": {
+          "title": "Comparer les prix régionaux",
+          "desc": "Le prix dans 24 régions du store Steam, le moins cher mis en évidence, avec conversion de devises en direct et cache d'une heure.",
+          "anchor": "prices"
+        },
+        "addons": {
+          "title": "Toutes les extensions en une liste",
+          "desc": "Tous les DLC avec visuel, date de sortie, prix et possession, plus une visionneuse d'images pour l'ensemble.",
+          "anchor": "addons"
+        },
+        "links": {
+          "title": "Liens rapides vers d'autres sites",
+          "desc": "Des puces SteamDB, ProtonDB et HowLongToBeat sur la page du jeu, plus vos propres modèles d'URL.",
+          "anchor": "links"
+        },
+        "gamepage": {
+          "title": "Nettoyer la page du jeu",
+          "desc": "Masquez les captures, packs, évaluations, curateurs et autres blocs que vous ne lisez jamais — du CSS pur qui survit aux re-rendus de Steam.",
+          "anchor": "gamepage"
+        },
+        "appearance": {
+          "title": "Faites Steam à votre image",
+          "desc": "Thèmes, couleurs d'accent, polices, verre, mouvement réduit et filtre nocturne — pour Steam Plus et, en option, pour Steam.",
+          "anchor": "appearance"
+        },
+        "region": {
+          "title": "Ouvrir les pages bloquées par région",
+          "desc": "Rechargez les pages du store bloquées dans votre région via une requête invitée anonyme, avec un proxy HTTP en option.",
+          "anchor": "region"
+        }
+      }
+    },
+    "shots": {
+      "title": "Un aperçu rapide",
+      "lead": "Capturé avec le userscript compilé sur une vraie page Steam.",
+      "hint": "Cliquez sur une image pour la voir en taille réelle.",
+      "close": "Fermer",
+      "panelAlt": "Le panneau de réglages de Steam Plus avec ses pages",
+      "panelCaption": "Un panneau pour toutes les fonctions",
+      "panelTag": "Réglages",
+      "translationAlt": "Une description de jeu traduite sous l'original",
+      "translationCaption": "Traduction sous l'original, à un clic",
+      "translationTag": "Traduction",
+      "pricesAlt": "Le tableau de comparaison des prix régionaux",
+      "pricesCaption": "24 régions, la moins chère mise en évidence",
+      "pricesTag": "Prix",
+      "addonsAlt": "La liste des extensions avec prix et possession",
+      "addonsCaption": "Chaque extension, avec prix et possession",
+      "addonsTag": "Extensions",
+      "linksAlt": "Puces de liens externes pour SteamDB, ProtonDB et HowLongToBeat",
+      "linksCaption": "SteamDB, ProtonDB et vos liens",
+      "linksTag": "Liens",
+      "viewerAlt": "La visionneuse intégrée montrant l'art d'une extension",
+      "viewerCaption": "Zoom, déplacement et art des extensions",
+      "viewerTag": "Visionneuse",
+      "searchAlt": "La superposition de recherche rapide du store",
+      "searchCaption": "Rechercher dans le store par régions",
+      "searchTag": "Recherche"
+    },
+    "install": {
+      "title": "Installer en une minute",
+      "lead": "Vous avez besoin d'un gestionnaire de userscripts. Si vous en avez déjà un, passez à l'étape 2.",
+      "step1Title": "Installer un gestionnaire de userscripts",
+      "step1Desc": "Tampermonkey, Violentmonkey ou ScriptCat — n'importe lequel convient.",
+      "step2Title": "Ajouter Steam Plus",
+      "step2Desc": "Cliquez sur Installer et confirmez dans votre gestionnaire. Le script se met à jour depuis la branche main.",
+      "step3Title": "Ouvrir Steam",
+      "step3Desc": "Allez sur le Steam Store ou la Steam Community. Le bouton Steam Plus se trouve dans la barre du menu du compte.",
+      "managersTitle": "Installer depuis une URL",
+      "whereColumn": "Où",
+      "rawLabel": "URL directe du userscript",
+      "autoUpdate": "Le script installé cherche les mises à jour sur la branche main.",
+      "tampermonkey": "Tableau de bord → Utilitaires → Installer depuis une URL",
+      "violentmonkey": "Tableau de bord → + → Installer depuis une URL",
+      "scriptcat": "Installer depuis une URL avec l'adresse directe",
+      "manual": "Créez un nouveau script et collez le fichier",
+      "manualManager": "Manuel"
+    },
+    "footer": {
+      "tagline": "Traduction, prix régionaux, extensions, liens, nettoyage, apparence et déblocage régional pour Steam.",
+      "disclaimer": "Non affilié à Valve ou Steam."
+    },
+    "family": {
+      "title": "D'autres scripts Plus",
+      "lead": "La même approche — un panneau de réglages, le même look — pour d'autres sites.",
+      "install": "Installer",
+      "scripts": {
+        "x-plus": {
+          "name": "X Plus",
+          "desc": "Traduction, téléchargement de médias, Shorts, filtrage et apparence pour X."
+        },
+        "youtube-plus": {
+          "name": "YouTube Plus",
+          "desc": "Masque l'encombrement et améliore le lecteur."
+        },
+        "github-plus": {
+          "name": "GitHub Plus",
+          "desc": "Un panneau de réglages et une galerie plein écran pour les images en Markdown rendu."
+        },
+        "letterboxd-plus": {
+          "name": "Letterboxd Plus",
+          "desc": "Notes de films externes et améliorations d'interface."
+        },
+        "backloggd-plus": {
+          "name": "Backloggd Plus",
+          "desc": "Informations de jeu supplémentaires et une interface plus riche."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,168 @@
+{
+  "meta": {
+    "name": "Deutsch",
+    "title": "Steam Plus — Übersetzung, Preise und Verbesserungen für Steam",
+    "description": "Ein Userscript für Steam Store und Steam Community: Spielbeschreibungen, Rezensionen und News übersetzen, regionale Preise vergleichen, Add-ons auflisten, Spielseiten aufräumen und Steam neu gestalten."
+  },
+  "ui": {
+    "docs": "Dokumentation",
+    "install": "Installieren",
+    "github": "GitHub",
+    "language": "Sprache",
+    "nav": "Hauptmenü",
+    "links": "Links",
+    "skipToContent": "Zum Inhalt springen",
+    "backHome": "Zur Startseite",
+    "onThisPage": "Auf dieser Seite",
+    "copyUrl": "URL kopieren",
+    "copied": "Kopiert",
+    "version": "Version",
+    "license": "Lizenz",
+    "changelog": "Änderungsprotokoll",
+    "issues": "Issues",
+    "menu": "Menü",
+    "menuClose": "Menü schließen"
+  },
+  "updates": {
+    "title": "Updates",
+    "hint": "Versionsverlauf von Steam Plus, neueste zuerst.",
+    "upcoming": "Demnächst",
+    "changelog": "Vollständiges Änderungsprotokoll",
+    "notesInEnglish": "Die Versionshinweise bleiben auf Englisch."
+  },
+  "landing": {
+    "hero": {
+      "eyebrow": "Userscript für Steam",
+      "title": "Steam, mit den Teilen, die du wirklich wolltest.",
+      "lead": "Übersetze Spielseiten, Rezensionen und News, vergleiche Preise in 24 Regionen, liste alle Add-ons auf, blende Blöcke aus, die du nie liest, und mach Steam zu deinem — aus einem Einstellungsfenster.",
+      "install": "Userscript installieren",
+      "docs": "Dokumentation lesen",
+      "managers": "Funktioniert mit Tampermonkey, Violentmonkey und ScriptCat.",
+      "disclaimer": "Steam Plus ist ein unabhängiges Userscript. Nicht mit Valve oder Steam verbunden."
+    },
+    "features": {
+      "title": "Was es kann",
+      "lead": "Acht unabhängige Funktionen hinter einem Einstellungsfenster. Aktiviere, was du brauchst.",
+      "learnMore": "Mehr erfahren",
+      "cards": {
+        "settings": {
+          "title": "Ein Fenster für alles",
+          "desc": "Ein angedocktes Einstellungsfenster mit Live-Vorschauen, Suche, Boards pro Seite, Einstellungs-Backup und zehn Oberflächensprachen.",
+          "anchor": "settings"
+        },
+        "translation": {
+          "title": "Direkt auf der Seite übersetzen",
+          "desc": "Spielbeschreibungen, Rezensionen, Profilkommentare, News und Anleitungen erhalten eine Schaltfläche „Übersetzen“ — unter dem Original oder an dessen Stelle, über den kostenlosen Google-Endpunkt.",
+          "anchor": "translation"
+        },
+        "prices": {
+          "title": "Regionale Preise vergleichen",
+          "desc": "Der Preis in 24 Steam-Store-Regionen, die günstigste hervorgehoben, mit Live-Währungsumrechnung und einstündigem Cache.",
+          "anchor": "prices"
+        },
+        "addons": {
+          "title": "Alle Add-ons in einer Liste",
+          "desc": "Alle DLCs mit Cover, Erscheinungsdatum, Preis und Besitzstatus, dazu ein Bildbetrachter für das ganze Set.",
+          "anchor": "addons"
+        },
+        "links": {
+          "title": "Schnelllinks zu anderen Seiten",
+          "desc": "SteamDB-, ProtonDB- und HowLongToBeat-Chips auf der Spielseite, dazu eigene URL-Vorlagen.",
+          "anchor": "links"
+        },
+        "gamepage": {
+          "title": "Die Spielseite aufräumen",
+          "desc": "Blende Screenshots, Bundles, Rezensionen, Kuratoren und andere Blöcke aus, die du nie liest — reines CSS, das Steam-Neurenderings übersteht.",
+          "anchor": "gamepage"
+        },
+        "appearance": {
+          "title": "Mach Steam zu deinem",
+          "desc": "Themes, Akzentfarben, Schriften, Glas, reduzierte Bewegung und ein Nachtfilter — für Steam Plus und optional für Steam selbst.",
+          "anchor": "appearance"
+        },
+        "region": {
+          "title": "Regionsgesperrte Seiten öffnen",
+          "desc": "Lade Store-Seiten, die in deiner Region gesperrt sind, über einen anonymen Gastabruf neu — optional über einen HTTP-Proxy.",
+          "anchor": "region"
+        }
+      }
+    },
+    "shots": {
+      "title": "Ein kurzer Blick",
+      "lead": "Aufgenommen mit dem gebauten Userscript auf einer echten Steam-Seite.",
+      "hint": "Klicke auf ein Bild, um es in voller Größe zu sehen.",
+      "close": "Schließen",
+      "panelAlt": "Das Steam-Plus-Einstellungsfenster mit seinen Seiten",
+      "panelCaption": "Ein Fenster für alle Funktionen",
+      "panelTag": "Einstellungen",
+      "translationAlt": "Eine Spielbeschreibung unter dem Original übersetzt",
+      "translationCaption": "Übersetzung unter dem Original, einen Klick entfernt",
+      "translationTag": "Übersetzung",
+      "pricesAlt": "Die Tabelle mit regionalen Preisvergleichen",
+      "pricesCaption": "24 Regionen, die günstigste hervorgehoben",
+      "pricesTag": "Preise",
+      "addonsAlt": "Die Add-on-Liste mit Preisen und Besitzstatus",
+      "addonsCaption": "Jedes Add-on mit Preis und Besitzstatus",
+      "addonsTag": "Add-ons",
+      "linksAlt": "Externe Link-Chips für SteamDB, ProtonDB und HowLongToBeat",
+      "linksCaption": "SteamDB, ProtonDB und deine Links",
+      "linksTag": "Links",
+      "viewerAlt": "Der integrierte Bildbetrachter mit Add-on-Artwork",
+      "viewerCaption": "Zoomen, schwenken und Add-on-Artwork durchblättern",
+      "viewerTag": "Betrachter",
+      "searchAlt": "Das schnelle Store-Suchfenster",
+      "searchCaption": "Den Store über alle Regionen durchsuchen",
+      "searchTag": "Suche"
+    },
+    "install": {
+      "title": "In einer Minute installiert",
+      "lead": "Du brauchst einen Userscript-Manager. Wenn du schon einen hast, überspringe Schritt 2.",
+      "step1Title": "Userscript-Manager installieren",
+      "step1Desc": "Tampermonkey, Violentmonkey oder ScriptCat — jeder funktioniert.",
+      "step2Title": "Steam Plus hinzufügen",
+      "step2Desc": "Klicke auf Installieren und bestätige im Manager. Das Skript aktualisiert sich selbst aus dem main-Branch.",
+      "step3Title": "Steam öffnen",
+      "step3Desc": "Gehe zu Steam Store oder Steam Community. Die Steam-Plus-Schaltfläche sitzt in der Kontomenüleiste.",
+      "managersTitle": "Per URL installieren",
+      "whereColumn": "Wo",
+      "rawLabel": "Direkte Userscript-URL",
+      "autoUpdate": "Das installierte Skript prüft den main-Branch auf Updates.",
+      "tampermonkey": "Dashboard → Dienstprogramme → Von URL installieren",
+      "violentmonkey": "Dashboard → + → Von URL installieren",
+      "scriptcat": "Von URL mit der direkten Adresse installieren",
+      "manual": "Neues Skript anlegen und die Datei einfügen",
+      "manualManager": "Manuell"
+    },
+    "footer": {
+      "tagline": "Übersetzung, regionale Preise, Add-ons, Links, Aufräumen, Erscheinungsbild und Regionsumgehung für Steam.",
+      "disclaimer": "Nicht mit Valve oder Steam verbunden."
+    },
+    "family": {
+      "title": "Weitere Plus-Skripte",
+      "lead": "Derselbe Ansatz — ein Einstellungsfenster, derselbe Look — für andere Seiten.",
+      "install": "Installieren",
+      "scripts": {
+        "x-plus": {
+          "name": "X Plus",
+          "desc": "Übersetzung, Medien-Download, Shorts, Filter und Erscheinungsbild für X."
+        },
+        "youtube-plus": {
+          "name": "YouTube Plus",
+          "desc": "Blendet Ballast aus und verbessert den Player."
+        },
+        "github-plus": {
+          "name": "GitHub Plus",
+          "desc": "Ein Einstellungsfenster und eine Vollbildgalerie für Bilder in gerendertem Markdown."
+        },
+        "letterboxd-plus": {
+          "name": "Letterboxd Plus",
+          "desc": "Externe Filmwertungen und Oberflächenverbesserungen."
+        },
+        "backloggd-plus": {
+          "name": "Backloggd Plus",
+          "desc": "Zusätzliche Spielinformationen und eine reichere Oberfläche."
+        }
+      }
+    }
+  }
+}

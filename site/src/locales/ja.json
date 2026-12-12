@@ -1,0 +1,168 @@
+{
+  "meta": {
+    "name": "日本語",
+    "title": "Steam Plus — Steam の翻訳、価格、改善",
+    "description": "Steam ストアと Steam コミュニティ向けのユーザースクリプト。ゲーム説明、レビュー、ニュースの翻訳、地域別価格の比較、アドオンの一覧、ゲームページの整理、Steam の見た目の変更ができます。"
+  },
+  "ui": {
+    "docs": "ドキュメント",
+    "install": "インストール",
+    "github": "GitHub",
+    "language": "言語",
+    "nav": "メイン",
+    "links": "リンク",
+    "skipToContent": "コンテンツへスキップ",
+    "backHome": "ホームへ戻る",
+    "onThisPage": "このページ",
+    "copyUrl": "URL をコピー",
+    "copied": "コピーしました",
+    "version": "バージョン",
+    "license": "ライセンス",
+    "changelog": "変更履歴",
+    "issues": "Issue",
+    "menu": "メニュー",
+    "menuClose": "メニューを閉じる"
+  },
+  "updates": {
+    "title": "アップデート",
+    "hint": "Steam Plus のリリース履歴（新しい順）。",
+    "upcoming": "近日公開",
+    "changelog": "完全な変更履歴",
+    "notesInEnglish": "リリースノートは英語で提供されます。"
+  },
+  "landing": {
+    "hero": {
+      "eyebrow": "Steam 用ユーザースクリプト",
+      "title": "本当に欲しかった部分だけの Steam。",
+      "lead": "ゲームページ、レビュー、ニュースを翻訳し、24 の地域の価格を比較し、すべてのアドオンを一覧表示し、読まないブロックを隠し、Steam を自分好みに——すべて 1 つの設定パネルから。",
+      "install": "ユーザースクリプトをインストール",
+      "docs": "ドキュメントを読む",
+      "managers": "Tampermonkey、Violentmonkey、ScriptCat に対応。",
+      "disclaimer": "Steam Plus は独立したユーザースクリプトです。Valve や Steam とは関係ありません。"
+    },
+    "features": {
+      "title": "できること",
+      "lead": "1 つの設定パネルに 8 つの独立した機能。必要なものだけオンに。",
+      "learnMore": "詳しく見る",
+      "cards": {
+        "settings": {
+          "title": "すべてを 1 つのパネルで",
+          "desc": "ライブプレビュー、検索、ページごとのボード、設定のバックアップ、10 の表示言語を備えたドッキング設定パネル。",
+          "anchor": "settings"
+        },
+        "translation": {
+          "title": "ページ上で翻訳",
+          "desc": "ゲーム説明、レビュー、プロフィールコメント、ニュース、ガイドに「翻訳」ボタンが付きます。原文の下または原文と置き換えて表示し、無料の Google エンドポイントを使用します。",
+          "anchor": "translation"
+        },
+        "prices": {
+          "title": "地域別の価格を比較",
+          "desc": "24 の Steam ストア地域の価格を表示し、最安値を強調。リアルタイムの為替換算と 1 時間のキャッシュ付き。",
+          "anchor": "prices"
+        },
+        "addons": {
+          "title": "すべてのアドオンを 1 リストに",
+          "desc": "すべての DLC をカプセル画像、発売日、価格、所有状況付きで表示し、セット全体の画像ビューアも利用できます。",
+          "anchor": "addons"
+        },
+        "links": {
+          "title": "他のサイトへのクイックリンク",
+          "desc": "ゲームページに SteamDB、ProtonDB、HowLongToBeat のチップを表示。独自の URL テンプレートも追加できます。",
+          "anchor": "links"
+        },
+        "gamepage": {
+          "title": "ゲームページを整理",
+          "desc": "スクリーンショット、バンドル、レビュー、キュレーターなど読まないブロックを非表示に。Steam の再描画にも耐える純粋な CSS です。",
+          "anchor": "gamepage"
+        },
+        "appearance": {
+          "title": "Steam を自分好みに",
+          "desc": "テーマ、アクセントカラー、フォント、ガラス、視差効果の軽減、ナイトフィルター——Steam Plus 用、そして必要なら Steam 本体にも。",
+          "anchor": "appearance"
+        },
+        "region": {
+          "title": "地域制限ページを開く",
+          "desc": "地域でブロックされたストアページを匿名のゲストリクエストで再読み込み。オプションの HTTP プロキシにも対応。",
+          "anchor": "region"
+        }
+      }
+    },
+    "shots": {
+      "title": "クイックルック",
+      "lead": "ビルド済みユーザースクリプトを使い、実際の Steam ページで撮影。",
+      "hint": "画像をクリックするとフルサイズで表示します。",
+      "close": "閉じる",
+      "panelAlt": "Steam Plus の設定パネルと各ページ",
+      "panelCaption": "すべての機能を 1 つのパネルに",
+      "panelTag": "設定",
+      "translationAlt": "原文の下に翻訳されたゲーム説明",
+      "translationCaption": "原文の下に翻訳、ワンクリックで切り替え",
+      "translationTag": "翻訳",
+      "pricesAlt": "地域別価格の比較表",
+      "pricesCaption": "24 地域、最安値を強調",
+      "pricesTag": "価格",
+      "addonsAlt": "価格と所有状況付きのアドオン一覧",
+      "addonsCaption": "各アドオンの価格と所有状況",
+      "addonsTag": "アドオン",
+      "linksAlt": "SteamDB、ProtonDB、HowLongToBeat の外部リンクチップ",
+      "linksCaption": "SteamDB、ProtonDB、独自リンク",
+      "linksTag": "リンク",
+      "viewerAlt": "アドオンのアートを表示する内蔵画像ビューア",
+      "viewerCaption": "ズーム、パン、アドオンアートの閲覧",
+      "viewerTag": "ビューア",
+      "searchAlt": "ストアのクイック検索オーバーレイ",
+      "searchCaption": "地域をまたいでストアを検索",
+      "searchTag": "検索"
+    },
+    "install": {
+      "title": "1 分でインストール",
+      "lead": "ユーザースクリプトマネージャーが必要です。すでにある場合は手順 2 へ。",
+      "step1Title": "ユーザースクリプトマネージャーをインストール",
+      "step1Desc": "Tampermonkey、Violentmonkey、ScriptCat のいずれでも動作します。",
+      "step2Title": "Steam Plus を追加",
+      "step2Desc": "「インストール」を押し、マネージャーで確認します。スクリプトは main ブランチから自動更新されます。",
+      "step3Title": "Steam を開く",
+      "step3Desc": "Steam ストアまたは Steam コミュニティへ。Steam Plus ボタンはアカウントメニューバーにあります。",
+      "managersTitle": "URL からインストール",
+      "whereColumn": "場所",
+      "rawLabel": "ユーザースクリプトの直リンク",
+      "autoUpdate": "インストール済みのスクリプトは main ブランチから更新を確認します。",
+      "tampermonkey": "ダッシュボード → ユーティリティ → URL からインストール",
+      "violentmonkey": "ダッシュボード → + → URL からインストール",
+      "scriptcat": "直リンクを使って URL からインストール",
+      "manual": "新しいスクリプトを作成してファイルを貼り付け",
+      "manualManager": "手動"
+    },
+    "footer": {
+      "tagline": "Steam の翻訳、地域価格、アドオン、リンク、整理、外観、地域制限解除。",
+      "disclaimer": "Valve や Steam とは関係ありません。"
+    },
+    "family": {
+      "title": "その他の Plus スクリプト",
+      "lead": "同じ考え方——1 つの設定パネル、同じ見た目——を他のサイトにも。",
+      "install": "インストール",
+      "scripts": {
+        "x-plus": {
+          "name": "X Plus",
+          "desc": "X の翻訳、メディアダウンロード、Shorts、フィルタリング、外観。"
+        },
+        "youtube-plus": {
+          "name": "YouTube Plus",
+          "desc": "不要な要素を隠し、プレーヤーを改善します。"
+        },
+        "github-plus": {
+          "name": "GitHub Plus",
+          "desc": "レンダリングされた Markdown 画像用の設定パネルと全画面ギャラリー。"
+        },
+        "letterboxd-plus": {
+          "name": "Letterboxd Plus",
+          "desc": "外部の映画評価とインターフェースの改善。"
+        },
+        "backloggd-plus": {
+          "name": "Backloggd Plus",
+          "desc": "追加のゲーム情報とより豊かなインターフェース。"
+        }
+      }
+    }
+  }
+}

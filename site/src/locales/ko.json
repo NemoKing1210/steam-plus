@@ -1,0 +1,168 @@
+{
+  "meta": {
+    "name": "한국어",
+    "title": "Steam Plus — Steam용 번역, 가격 및 개선",
+    "description": "Steam 상점과 Steam 커뮤니티를 위한 사용자 스크립트입니다. 게임 설명, 리뷰, 뉴스를 번역하고 지역별 가격을 비교하며, 추가 콘텐츠를 나열하고 게임 페이지를 정리하고 Steam 모양을 바꿀 수 있습니다."
+  },
+  "ui": {
+    "docs": "문서",
+    "install": "설치",
+    "github": "GitHub",
+    "language": "언어",
+    "nav": "주요 메뉴",
+    "links": "링크",
+    "skipToContent": "콘텐츠로 건너뛰기",
+    "backHome": "홈으로 돌아가기",
+    "onThisPage": "이 페이지",
+    "copyUrl": "URL 복사",
+    "copied": "복사됨",
+    "version": "버전",
+    "license": "라이선스",
+    "changelog": "변경 로그",
+    "issues": "이슈",
+    "menu": "메뉴",
+    "menuClose": "메뉴 닫기"
+  },
+  "updates": {
+    "title": "업데이트",
+    "hint": "Steam Plus 릴리스 기록, 최신순.",
+    "upcoming": "출시 예정",
+    "changelog": "전체 변경 로그",
+    "notesInEnglish": "릴리스 노트는 영어로 제공됩니다."
+  },
+  "landing": {
+    "hero": {
+      "eyebrow": "Steam용 사용자 스크립트",
+      "title": "정말 원했던 부분만 남긴 Steam.",
+      "lead": "게임 페이지, 리뷰, 뉴스를 번역하고 24개 지역의 가격을 비교하며, 모든 추가 콘텐츠를 나열하고 읽지 않는 블록을 숨기고 Steam을 원하는 모습으로 — 하나의 설정 패널에서.",
+      "install": "사용자 스크립트 설치",
+      "docs": "문서 읽기",
+      "managers": "Tampermonkey, Violentmonkey, ScriptCat에서 작동합니다.",
+      "disclaimer": "Steam Plus는 독립적인 사용자 스크립트입니다. Valve 또는 Steam과 관련이 없습니다."
+    },
+    "features": {
+      "title": "기능",
+      "lead": "하나의 설정 패널 뒤에 있는 여덟 가지 독립 기능. 필요한 것만 켜세요.",
+      "learnMore": "자세히",
+      "cards": {
+        "settings": {
+          "title": "모든 것을 하나의 패널에",
+          "desc": "실시간 미리보기, 검색, 페이지별 보드, 설정 백업, 10개 인터페이스 언어를 갖춘 도킹 설정 패널.",
+          "anchor": "settings"
+        },
+        "translation": {
+          "title": "페이지에서 번역",
+          "desc": "게임 설명, 리뷰, 프로필 댓글, 뉴스, 가이드에 번역 버튼이 생깁니다. 원문 아래 또는 원문을 대체하여 표시하며 무료 Google 엔드포인트를 사용합니다.",
+          "anchor": "translation"
+        },
+        "prices": {
+          "title": "지역별 가격 비교",
+          "desc": "24개 Steam 상점 지역의 가격을 표시하고 가장 저렴한 가격을 강조합니다. 실시간 환율 변환과 1시간 캐시를 제공합니다.",
+          "anchor": "prices"
+        },
+        "addons": {
+          "title": "모든 추가 콘텐츠를 한 목록에",
+          "desc": "모든 DLC를 캡슐 이미지, 출시일, 가격, 보유 여부와 함께 표시하고 전체 세트의 이미지 뷰어도 제공합니다.",
+          "anchor": "addons"
+        },
+        "links": {
+          "title": "다른 사이트로 빠른 링크",
+          "desc": "게임 페이지에 SteamDB, ProtonDB, HowLongToBeat 칩을 표시하고 자신만의 URL 템플릿도 추가할 수 있습니다.",
+          "anchor": "links"
+        },
+        "gamepage": {
+          "title": "게임 페이지 정리",
+          "desc": "스크린샷, 번들, 리뷰, 큐레이터 등 읽지 않는 블록을 숨깁니다. Steam이 다시 렌더링해도 유지되는 순수 CSS입니다.",
+          "anchor": "gamepage"
+        },
+        "appearance": {
+          "title": "Steam을 내 것으로",
+          "desc": "테마, 강조 색상, 글꼴, 유리 효과, 동작 줄이기, 야간 필터 — Steam Plus와 원한다면 Steam 자체에도 적용됩니다.",
+          "anchor": "appearance"
+        },
+        "region": {
+          "title": "지역 차단 페이지 열기",
+          "desc": "내 지역에서 차단된 상점 페이지를 익명 게스트 요청으로 다시 불러옵니다. 선택적 HTTP 프록시를 지원합니다.",
+          "anchor": "region"
+        }
+      }
+    },
+    "shots": {
+      "title": "빠른 둘러보기",
+      "lead": "빌드된 사용자 스크립트를 사용해 실제 Steam 페이지에서 캡처했습니다.",
+      "hint": "이미지를 클릭하면 원본 크기로 볼 수 있습니다.",
+      "close": "닫기",
+      "panelAlt": "각 페이지가 있는 Steam Plus 설정 패널",
+      "panelCaption": "모든 기능을 하나의 패널에",
+      "panelTag": "설정",
+      "translationAlt": "원문 아래에 번역된 게임 설명",
+      "translationCaption": "원문 아래 번역, 한 번의 클릭으로",
+      "translationTag": "번역",
+      "pricesAlt": "지역별 가격 비교 표",
+      "pricesCaption": "24개 지역, 가장 저렴한 가격 강조",
+      "pricesTag": "가격",
+      "addonsAlt": "가격과 보유 여부가 있는 추가 콘텐츠 목록",
+      "addonsCaption": "각 추가 콘텐츠의 가격과 보유 여부",
+      "addonsTag": "추가 콘텐츠",
+      "linksAlt": "SteamDB, ProtonDB, HowLongToBeat 외부 링크 칩",
+      "linksCaption": "SteamDB, ProtonDB 및 내 링크",
+      "linksTag": "링크",
+      "viewerAlt": "추가 콘텐츠 아트를 보여주는 내장 이미지 뷰어",
+      "viewerCaption": "확대, 이동, 추가 콘텐츠 아트 탐색",
+      "viewerTag": "뷰어",
+      "searchAlt": "상점 빠른 검색 오버레이",
+      "searchCaption": "지역을 넘나들며 상점 검색",
+      "searchTag": "검색"
+    },
+    "install": {
+      "title": "1분 설치",
+      "lead": "사용자 스크립트 관리자가 필요합니다. 이미 있다면 2단계로 건너뛰세요.",
+      "step1Title": "사용자 스크립트 관리자 설치",
+      "step1Desc": "Tampermonkey, Violentmonkey, ScriptCat 중 아무거나 괜찮습니다.",
+      "step2Title": "Steam Plus 추가",
+      "step2Desc": "설치를 누르고 관리자에서 확인하세요. 스크립트는 main 브랜치에서 자동 업데이트됩니다.",
+      "step3Title": "Steam 열기",
+      "step3Desc": "Steam 상점 또는 Steam 커뮤니티로 이동하세요. Steam Plus 버튼은 계정 메뉴 바에 있습니다.",
+      "managersTitle": "URL로 설치",
+      "whereColumn": "위치",
+      "rawLabel": "사용자 스크립트 직접 URL",
+      "autoUpdate": "설치된 스크립트는 main 브랜치에서 업데이트를 확인합니다.",
+      "tampermonkey": "대시보드 → 유틸리티 → URL로 설치",
+      "violentmonkey": "대시보드 → + → URL로 설치",
+      "scriptcat": "직접 URL로 설치",
+      "manual": "새 스크립트를 만들고 파일을 붙여넣기",
+      "manualManager": "수동"
+    },
+    "footer": {
+      "tagline": "Steam용 번역, 지역 가격, 추가 콘텐츠, 링크, 정리, 모양 및 지역 차단 해제.",
+      "disclaimer": "Valve 또는 Steam과 관련이 없습니다."
+    },
+    "family": {
+      "title": "더 많은 Plus 스크립트",
+      "lead": "같은 방식 — 하나의 설정 패널, 같은 모양 — 을 다른 사이트에도.",
+      "install": "설치",
+      "scripts": {
+        "x-plus": {
+          "name": "X Plus",
+          "desc": "X용 번역, 미디어 다운로드, Shorts, 필터링, 모양."
+        },
+        "youtube-plus": {
+          "name": "YouTube Plus",
+          "desc": "잡동사니를 숨기고 플레이어를 개선합니다."
+        },
+        "github-plus": {
+          "name": "GitHub Plus",
+          "desc": "렌더링된 Markdown 이미지를 위한 설정 패널과 전체 화면 갤러리."
+        },
+        "letterboxd-plus": {
+          "name": "Letterboxd Plus",
+          "desc": "외부 영화 평점과 인터페이스 개선."
+        },
+        "backloggd-plus": {
+          "name": "Backloggd Plus",
+          "desc": "추가 게임 정보와 더 풍부한 인터페이스."
+        }
+      }
+    }
+  }
+}

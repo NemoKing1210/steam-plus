@@ -1,0 +1,168 @@
+{
+  "meta": {
+    "name": "Português (Brasil)",
+    "title": "Steam Plus — tradução, preços e melhorias para a Steam",
+    "description": "Um userscript para a Steam Store e a Steam Community: traduza descrições de jogos, análises e notícias, compare preços regionais, liste complementos, limpe as páginas de jogo e personalize a Steam."
+  },
+  "ui": {
+    "docs": "Documentação",
+    "install": "Instalar",
+    "github": "GitHub",
+    "language": "Idioma",
+    "nav": "Principal",
+    "links": "Links",
+    "skipToContent": "Pular para o conteúdo",
+    "backHome": "Voltar ao início",
+    "onThisPage": "Nesta página",
+    "copyUrl": "Copiar URL",
+    "copied": "Copiado",
+    "version": "Versão",
+    "license": "Licença",
+    "changelog": "Registro de alterações",
+    "issues": "Problemas",
+    "menu": "Menu",
+    "menuClose": "Fechar menu"
+  },
+  "updates": {
+    "title": "Atualizações",
+    "hint": "Histórico de versões do Steam Plus, as mais recentes primeiro.",
+    "upcoming": "Em breve",
+    "changelog": "Registro completo de alterações",
+    "notesInEnglish": "As notas de versão permanecem em inglês."
+  },
+  "landing": {
+    "hero": {
+      "eyebrow": "Userscript para a Steam",
+      "title": "A Steam, com as partes que você realmente queria.",
+      "lead": "Traduza páginas de jogos, análises e notícias, compare preços em 24 regiões, liste todos os complementos, oculte os blocos que você nunca lê e deixe a Steam com a sua cara — em um único painel de configurações.",
+      "install": "Instalar userscript",
+      "docs": "Ler a documentação",
+      "managers": "Funciona com Tampermonkey, Violentmonkey e ScriptCat.",
+      "disclaimer": "Steam Plus é um userscript independente. Não afiliado à Valve ou à Steam."
+    },
+    "features": {
+      "title": "O que ele faz",
+      "lead": "Oito recursos independentes atrás de um painel de configurações. Ative o que precisar.",
+      "learnMore": "Saiba mais",
+      "cards": {
+        "settings": {
+          "title": "Um painel para tudo",
+          "desc": "Um painel de configurações acoplado com prévias ao vivo, busca, quadros por página, backup das configurações e dez idiomas de interface.",
+          "anchor": "settings"
+        },
+        "translation": {
+          "title": "Traduza na página",
+          "desc": "Descrições de jogos, análises, comentários de perfil, notícias e guias ganham um botão Traduzir — abaixo do original ou no lugar dele, pelo endpoint gratuito do Google.",
+          "anchor": "translation"
+        },
+        "prices": {
+          "title": "Compare preços regionais",
+          "desc": "O preço em 24 regiões da loja Steam, o mais barato destacado, com conversão de moedas ao vivo e cache de uma hora.",
+          "anchor": "prices"
+        },
+        "addons": {
+          "title": "Todos os complementos em uma lista",
+          "desc": "Todas as DLCs com capa, data de lançamento, preço e posse, além de um visualizador de imagens para o conjunto.",
+          "anchor": "addons"
+        },
+        "links": {
+          "title": "Links rápidos para outros sites",
+          "desc": "Chips do SteamDB, ProtonDB e HowLongToBeat na página do jogo, além dos seus próprios modelos de URL.",
+          "anchor": "links"
+        },
+        "gamepage": {
+          "title": "Limpe a página do jogo",
+          "desc": "Oculte capturas, pacotes, análises, curadores e outros blocos que você nunca lê — CSS puro que sobrevive às re-renderizações da Steam.",
+          "anchor": "gamepage"
+        },
+        "appearance": {
+          "title": "Deixe a Steam do seu jeito",
+          "desc": "Temas, cores de destaque, fontes, vidro, movimento reduzido e filtro noturno — para o Steam Plus e, opcionalmente, para a Steam.",
+          "anchor": "appearance"
+        },
+        "region": {
+          "title": "Abra páginas bloqueadas por região",
+          "desc": "Recarregue páginas da loja bloqueadas na sua região por meio de uma requisição anônima de visitante, com proxy HTTP opcional.",
+          "anchor": "region"
+        }
+      }
+    },
+    "shots": {
+      "title": "Uma olhada rápida",
+      "lead": "Capturado com o userscript compilado em uma página real da Steam.",
+      "hint": "Clique em qualquer imagem para vê-la em tamanho real.",
+      "close": "Fechar",
+      "panelAlt": "O painel de configurações do Steam Plus com suas páginas",
+      "panelCaption": "Um painel para todos os recursos",
+      "panelTag": "Configurações",
+      "translationAlt": "Uma descrição de jogo traduzida abaixo do original",
+      "translationCaption": "Tradução abaixo do original, a um clique",
+      "translationTag": "Tradução",
+      "pricesAlt": "A tabela de comparação de preços regionais",
+      "pricesCaption": "24 regiões, a mais barata destacada",
+      "pricesTag": "Preços",
+      "addonsAlt": "A lista de complementos com preços e posse",
+      "addonsCaption": "Cada complemento, com preço e posse",
+      "addonsTag": "Complementos",
+      "linksAlt": "Chips de links externos para SteamDB, ProtonDB e HowLongToBeat",
+      "linksCaption": "SteamDB, ProtonDB e seus links",
+      "linksTag": "Links",
+      "viewerAlt": "O visualizador de imagens integrado mostrando a arte de um complemento",
+      "viewerCaption": "Zoom, deslocamento e arte dos complementos",
+      "viewerTag": "Visualizador",
+      "searchAlt": "A sobreposição de busca rápida da loja",
+      "searchCaption": "Busque na loja por regiões",
+      "searchTag": "Busca"
+    },
+    "install": {
+      "title": "Instale em um minuto",
+      "lead": "Você precisa de um gerenciador de userscripts. Se já tiver um, pule para o passo 2.",
+      "step1Title": "Instale um gerenciador de userscripts",
+      "step1Desc": "Tampermonkey, Violentmonkey ou ScriptCat — qualquer um funciona.",
+      "step2Title": "Adicione o Steam Plus",
+      "step2Desc": "Clique em Instalar e confirme no gerenciador. O script se atualiza sozinho a partir da branch main.",
+      "step3Title": "Abra a Steam",
+      "step3Desc": "Vá para a Steam Store ou a Steam Community. O botão do Steam Plus fica na barra do menu da conta.",
+      "managersTitle": "Instalar por URL",
+      "whereColumn": "Onde",
+      "rawLabel": "URL direta do userscript",
+      "autoUpdate": "O script instalado procura atualizações na branch main.",
+      "tampermonkey": "Painel → Utilitários → Instalar por URL",
+      "violentmonkey": "Painel → + → Instalar por URL",
+      "scriptcat": "Instalar por URL com o endereço direto",
+      "manual": "Crie um novo script e cole o arquivo",
+      "manualManager": "Manual"
+    },
+    "footer": {
+      "tagline": "Tradução, preços regionais, complementos, links, limpeza, aparência e desbloqueio regional para a Steam.",
+      "disclaimer": "Não afiliado à Valve ou à Steam."
+    },
+    "family": {
+      "title": "Mais scripts Plus",
+      "lead": "A mesma abordagem — um painel de configurações, o mesmo visual — para outros sites.",
+      "install": "Instalar",
+      "scripts": {
+        "x-plus": {
+          "name": "X Plus",
+          "desc": "Tradução, download de mídia, Shorts, filtragem e aparência para o X."
+        },
+        "youtube-plus": {
+          "name": "YouTube Plus",
+          "desc": "Esconde a poluição e melhora o player."
+        },
+        "github-plus": {
+          "name": "GitHub Plus",
+          "desc": "Um painel de configurações e uma galeria em tela cheia para imagens em Markdown renderizado."
+        },
+        "letterboxd-plus": {
+          "name": "Letterboxd Plus",
+          "desc": "Notas externas de filmes e melhorias de interface."
+        },
+        "backloggd-plus": {
+          "name": "Backloggd Plus",
+          "desc": "Informações extras de jogos e uma interface mais rica."
+        }
+      }
+    }
+  }
+}
