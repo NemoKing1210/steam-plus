@@ -1,10 +1,13 @@
 # Steam Plus
 
+<!-- sp:readme -->
 [![CI](https://github.com/NemoKing1210/steam-plus/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/steam-plus/actions/workflows/ci.yml)
+[![网站](https://img.shields.io/badge/网站-nemoking1210.github.io-102436?style=for-the-badge&labelColor=66c0f4)](https://nemoking1210.github.io/steam-plus/)
 [![安装用户脚本](https://img.shields.io/badge/Install-userscript-102436?style=for-the-badge&labelColor=66c0f4)](https://raw.githubusercontent.com/NemoKing1210/steam-plus/main/steam-plus.user.js)
 [![许可证：MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/steam-plus/blob/main/LICENSE)
 
 [English](https://github.com/NemoKing1210/steam-plus/blob/main/README.md) · [Deutsch](https://github.com/NemoKing1210/steam-plus/blob/main/README.de.md) · [Русский](https://github.com/NemoKing1210/steam-plus/blob/main/README.ru.md) · [Español](https://github.com/NemoKing1210/steam-plus/blob/main/README.es.md) · [Français](https://github.com/NemoKing1210/steam-plus/blob/main/README.fr.md) · [Português (Brasil)](https://github.com/NemoKing1210/steam-plus/blob/main/README.pt-BR.md) · **简体中文** · [日本語](https://github.com/NemoKing1210/steam-plus/blob/main/README.ja.md) · [한국어](https://github.com/NemoKing1210/steam-plus/blob/main/README.ko.md) · [Polski](https://github.com/NemoKing1210/steam-plus/blob/main/README.pl.md)
+<!-- /sp:readme -->
 
 一款改进 Steam 商店和 Steam 社区的油猴脚本，提供完整的设置面板和内容翻译
 ——游戏简介、评测、个人资料留言、新闻和指南——直接在页面上完成。
@@ -74,15 +77,20 @@ https://raw.githubusercontent.com/NemoKing1210/steam-plus/main/steam-plus.user.j
 
 ## 功能
 
-**设置**（页眉 **Steam Plus** 按钮或用户脚本管理器菜单）：
+### 设置
 
-- 分页面板——**常规** · **翻译** · **游戏页面** · **价格** · **外部链接** ·
-  **附加内容（DLC）** · **区域**（更多分页即将推出）
-- Steam 原生深色界面；所有更改在刷新后依然保留
-- 界面语言：自动（浏览器）或 **10 种语言**之一——English、Русский、Deutsch、
-  Español、Français、Português (Brasil)、简体中文、日本語、한국어、Polski
+页眉 **Steam Plus** 按钮或用户脚本管理器菜单：
 
-**翻译**（商店和社区内容）：
+- 停靠式面板，包含页面 — **常规** · **外观** · **翻译** · **游戏页面** ·
+  **价格** · **外部链接** · **附加内容（DLC）** · **区域** · **缓存** ·
+  **备份** · **关于脚本**
+- 实时预览板、真实页面元素高亮以及跨所有设置的搜索
+- 十种界面语言；通知提示；设置导出/导入与重置
+- 所有更改在刷新后依然保留
+
+### 翻译
+
+商店和社区内容：
 
 - **游戏简介** — 游戏页面上的完整简介以及列表中的简介片段
 - **游戏评测** — 商店评测和社区中心的评测卡片
@@ -96,14 +104,18 @@ https://raw.githubusercontent.com/NemoKing1210/steam-plus/main/steam-plus.user.j
 - 目标语言：自动（Steam/浏览器语言）或 14 种常用语言之一
 - 按范围开关；全局总开关
 
-**游戏页面**（商店游戏页面）：
+### 游戏页面
+
+商店游戏页面：
 
 - 隐藏你从不查看的区块——截图和预告片、购买选项和捆绑包、「关于这款游戏」、
   DLC 列表、系统需求、用户评测、鉴赏家、活动和公告、详情侧边栏、系列和推荐
 - 总开关加按区块开关；默认不隐藏任何内容
 - 纯 CSS 隐藏，可适应 Steam 的重新渲染和页面导航
 
-**区域价格**（商店游戏页面）：
+### 区域价格
+
+商店游戏页面：
 
 - 直接在游戏页面上比较 24 个 Steam 商店区域的游戏价格——你的商店价格固定在
   最上方，高亮最便宜的区域，并显示相对你价格的节省金额
@@ -116,7 +128,9 @@ https://raw.githubusercontent.com/NemoKing1210/steam-plus/main/steam-plus.user.j
   可查看状态并手动清除）：每个价格自动换算为你的商店货币或任意所选货币，
   汇率来源标注在区块下方
 
-**外部链接**（商店游戏页面）：
+### 外部链接
+
+商店游戏页面：
 
 - 游戏页面上的其他商店和数据库快捷入口——默认提供 SteamDB、ProtonDB 和
   HowLongToBeat，可放置在购买选项上方、侧边栏或简介下方
@@ -124,7 +138,9 @@ https://raw.githubusercontent.com/NemoKing1210/steam-plus/main/steam-plus.user.j
   为游戏标题，`{appid}` 为 Steam id）、自定义网站图标、按链接开关、排序控件
   以及在新标签页打开的选项
 
-**附加内容（DLC）**（商店游戏页面）：
+### 附加内容（DLC）
+
+商店游戏页面：
 
 - 列出**游戏的所有 DLC**，包括缩略图、发售日期、价格以及你的账户是否已
   拥有——页眉中的已拥有/总计计数、每行指向对应 DLC 商店页面的链接，以及
@@ -140,7 +156,18 @@ https://raw.githubusercontent.com/NemoKing1210/steam-plus/main/steam-plus.user.j
 - 可配置：总开关、位置（购买选项上方 / 侧边栏 / 简介下方）、行顺序、
   已拥有计数、已拥有行、价格、图片和发售日期开关
 
-**区域限制绕过**（受限制的商店页面）：
+### 外观
+
+- 主题——自动、深色或浅色，应用于 Steam Plus，并可通过可选的网站皮肤
+  选择性地应用于 Steam 本身
+- 九种强调色预设或任意自定义十六进制颜色，着色表面或自定义画布
+- 四种内置字体栈加自定义字体族；可选择性地应用于 Steam
+- 玻璃质感表面、减弱动效，以及分别调节变暗和蓝光强度的夜间滤镜，可按
+  时间表或页面为深色时启用
+
+### 区域限制绕过
+
+受限制的商店页面：
 
 - 通过匿名访客请求重新加载被「在你的区域不可用」拦截的 `/app/`、`/bundle/`
   和 `/sub/` 页面——不发送账户 Cookie，自动发送 Steam 语言和年龄验证

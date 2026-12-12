@@ -1,10 +1,13 @@
 # Steam Plus
 
+<!-- sp:readme -->
 [![CI](https://github.com/NemoKing1210/steam-plus/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/steam-plus/actions/workflows/ci.yml)
+[![Site web](https://img.shields.io/badge/Site_web-nemoking1210.github.io-102436?style=for-the-badge&labelColor=66c0f4)](https://nemoking1210.github.io/steam-plus/)
 [![Installer le userscript](https://img.shields.io/badge/Install-userscript-102436?style=for-the-badge&labelColor=66c0f4)](https://raw.githubusercontent.com/NemoKing1210/steam-plus/main/steam-plus.user.js)
 [![Licence : MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/steam-plus/blob/main/LICENSE)
 
 [English](https://github.com/NemoKing1210/steam-plus/blob/main/README.md) · [Deutsch](https://github.com/NemoKing1210/steam-plus/blob/main/README.de.md) · [Русский](https://github.com/NemoKing1210/steam-plus/blob/main/README.ru.md) · [Español](https://github.com/NemoKing1210/steam-plus/blob/main/README.es.md) · **Français** · [Português (Brasil)](https://github.com/NemoKing1210/steam-plus/blob/main/README.pt-BR.md) · [简体中文](https://github.com/NemoKing1210/steam-plus/blob/main/README.zh-CN.md) · [日本語](https://github.com/NemoKing1210/steam-plus/blob/main/README.ja.md) · [한국어](https://github.com/NemoKing1210/steam-plus/blob/main/README.ko.md) · [Polski](https://github.com/NemoKing1210/steam-plus/blob/main/README.pl.md)
+<!-- /sp:readme -->
 
 Un userscript qui améliore le Steam Store et la Steam Community avec un panneau
 de réglages complet et la traduction du contenu — descriptions de jeux,
@@ -84,19 +87,22 @@ les mises à jour.
 
 ## Fonctionnalités
 
-**Réglages** (bouton **Steam Plus** dans l'en-tête ou menu du gestionnaire de
-userscripts) :
+### Réglages
 
-- Panneau à onglets — **Général** · **Traduction** · **Page du jeu** ·
-  **Prix** · **Liens externes** · **DLC** · **Région** (d'autres onglets sont
-  prévus)
-- Interface sombre aux couleurs de Steam ; chaque changement est conservé après
-  rechargement
-- Langue de l'interface : Auto (navigateur) ou l'une des **10 langues** —
-  English, Русский, Deutsch, Español, Français, Português (Brasil), 简体中文,
-  日本語, 한국어, Polski
+Bouton **Steam Plus** dans l'en-tête ou menu du gestionnaire de userscripts :
 
-**Traduction** (contenu du store et de la communauté) :
+- Panneau ancré avec pages — **Général** · **Apparence** · **Traduction** ·
+  **Page du jeu** · **Prix** · **Liens externes** · **DLC** · **Région** ·
+  **Cache** · **Sauvegarde** · **À propos du script**
+- Aperçus en direct, mise en évidence des vrais éléments de la page et
+  recherche dans tous les réglages
+- Dix langues d'interface ; toasts ; export/import des réglages et
+  réinitialisation
+- Chaque changement est conservé après rechargement
+
+### Traduction
+
+Contenu du store et de la communauté :
 
 - **Descriptions de jeux** — description complète sur la page du jeu et
   extraits dans les listes
@@ -119,7 +125,9 @@ userscripts) :
   courantes
 - Interrupteurs par portée ; interrupteur principal global
 
-**Page du jeu** (pages de jeu du store) :
+### Page du jeu
+
+Pages de jeu du store :
 
 - Masquez les blocs que vous ne lisez jamais — captures d'écran et
   bandes-annonces, options d'achat et packs, « À propos de ce jeu », liste des
@@ -130,7 +138,9 @@ userscripts) :
   défaut
 - Masquage en CSS pur qui résiste aux re-rendus de Steam et à la navigation
 
-**Prix régionaux** (pages de jeu du store) :
+### Prix régionaux
+
+Pages de jeu du store :
 
 - Comparez le prix du jeu dans 24 régions du store Steam directement sur la
   page du jeu — votre prix épinglé en haut, la région la moins chère mise en
@@ -149,7 +159,9 @@ userscripts) :
   prix est converti automatiquement dans la devise de votre store ou celle
   choisie, la source des taux est indiquée sous le bloc
 
-**Liens externes** (pages de jeu du store) :
+### Liens externes
+
+Pages de jeu du store :
 
 - Accès rapides vers d'autres stores et bases de données sur la page du jeu —
   SteamDB, ProtonDB et HowLongToBeat par défaut — placés au-dessus des options
@@ -159,7 +171,9 @@ userscripts) :
   Steam), des favicons personnalisés, des interrupteurs par lien, des contrôles
   de réorganisation et une option d'ouverture dans un nouvel onglet
 
-**Contenu additionnel** (pages de jeu du store) :
+### Contenu additionnel
+
+Pages de jeu du store :
 
 - Liste **tous les DLC du jeu** avec leur image capsule, leur date de sortie,
   leur prix et si votre compte le possède déjà — un compteur possédés/total
@@ -184,7 +198,21 @@ userscripts) :
   de possession, lignes possédées, interrupteurs de prix, d'image et de date de
   sortie
 
-**Contournement régional** (pages de store bloquées) :
+### Apparence
+
+- Thèmes — auto, sombre ou clair, appliqués à Steam Plus et, en option, à Steam
+  lui-même via le skin de site optionnel
+- Neuf préréglages d'accent ou n'importe quelle couleur hexadécimale, surfaces
+  teintées ou toile personnalisée
+- Quatre piles de polices intégrées plus une famille personnalisée ; appliquées
+  à Steam en option
+- Surfaces en verre, mouvement réduit et filtre nocturne avec des intensités
+  indépendantes de gradation et de lumière bleue, selon un horaire ou dès que la
+  page est sombre
+
+### Contournement régional
+
+Pages de store bloquées :
 
 - Recharge les pages `/app/`, `/bundle/` et `/sub/` bloquées par « non
   disponible dans votre région » via une requête invitée anonyme — sans cookies

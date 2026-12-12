@@ -1,10 +1,13 @@
 # Steam Plus
 
+<!-- sp:readme -->
 [![CI](https://github.com/NemoKing1210/steam-plus/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/steam-plus/actions/workflows/ci.yml)
+[![Strona](https://img.shields.io/badge/Strona-nemoking1210.github.io-102436?style=for-the-badge&labelColor=66c0f4)](https://nemoking1210.github.io/steam-plus/)
 [![Zainstaluj userscript](https://img.shields.io/badge/Install-userscript-102436?style=for-the-badge&labelColor=66c0f4)](https://raw.githubusercontent.com/NemoKing1210/steam-plus/main/steam-plus.user.js)
 [![Licencja: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/steam-plus/blob/main/LICENSE)
 
 [English](https://github.com/NemoKing1210/steam-plus/blob/main/README.md) · [Deutsch](https://github.com/NemoKing1210/steam-plus/blob/main/README.de.md) · [Русский](https://github.com/NemoKing1210/steam-plus/blob/main/README.ru.md) · [Español](https://github.com/NemoKing1210/steam-plus/blob/main/README.es.md) · [Français](https://github.com/NemoKing1210/steam-plus/blob/main/README.fr.md) · [Português (Brasil)](https://github.com/NemoKing1210/steam-plus/blob/main/README.pt-BR.md) · [简体中文](https://github.com/NemoKing1210/steam-plus/blob/main/README.zh-CN.md) · [日本語](https://github.com/NemoKing1210/steam-plus/blob/main/README.ja.md) · [한국어](https://github.com/NemoKing1210/steam-plus/blob/main/README.ko.md) · **Polski**
+<!-- /sp:readme -->
 
 Skrypt użytkownika, który ulepsza Steam Store i Steam Community: pełny panel
 ustawień i tłumaczenie treści — opisy gier, recenzje, komentarze profilowe,
@@ -79,16 +82,21 @@ Kroki wydania dla opiekunów: patrz [docs/DEVELOPMENT.md § Releasing](https://g
 
 ## Funkcje
 
-**Ustawienia** (przycisk **Steam Plus** w nagłówku lub menu menedżera skryptów):
+### Ustawienia
 
-- Panel z zakładkami — **Ogólne** · **Tłumaczenie** · **Strona gry** · **Ceny** ·
-  **Linki zewnętrzne** · **Dodatki** · **Region** (kolejne zakładki planowane)
-- Ciemny interfejs w stylu Steam; każda zmiana jest zachowywana po odświeżeniu
-- Język interfejsu: Automatyczny (przeglądarka) lub jeden z **10 języków** —
-  English, Русский, Deutsch, Español, Français, Português (Brasil), 简体中文,
-  日本語, 한국어, Polski
+Przycisk **Steam Plus** w nagłówku lub menu menedżera skryptów:
 
-**Tłumaczenie** (treści sklepu i społeczności):
+- Dokowany panel ze stronami — **Ogólne** · **Wygląd** · **Tłumaczenie** ·
+  **Strona gry** · **Ceny** · **Linki zewnętrzne** · **Dodatki** · **Region** ·
+  **Pamięć podręczna** · **Kopia zapasowa** · **O skrypcie**
+- Podglądy na żywo, wyróżnianie rzeczywistych elementów strony i wyszukiwanie
+  we wszystkich ustawieniach
+- Dziesięć języków interfejsu; powiadomienia; eksport/import ustawień i reset
+- Każda zmiana jest zachowywana po odświeżeniu
+
+### Tłumaczenie
+
+Treści sklepu i społeczności:
 
 - **Opisy gier** — pełny opis na stronie gry i fragmenty na listach
 - **Recenzje gier** — recenzje sklepu i karty recenzji w centrum społeczności
@@ -109,7 +117,9 @@ Kroki wydania dla opiekunów: patrz [docs/DEVELOPMENT.md § Releasing](https://g
   popularnych języków
 - Przełączniki dla każdego zakresu; globalny przełącznik główny
 
-**Strona gry** (strony gier w sklepie):
+### Strona gry
+
+Strony gier w sklepie:
 
 - Ukrywaj bloki, których nigdy nie czytasz — zrzuty ekranu i zwiastuny, opcje
   zakupu i pakiety, „O tej grze”, listę dodatków, wymagania systemowe, recenzje
@@ -118,7 +128,9 @@ Kroki wydania dla opiekunów: patrz [docs/DEVELOPMENT.md § Releasing](https://g
 - Przełącznik główny i przełączniki dla bloków; domyślnie nic nie jest ukryte
 - Ukrywanie czystym CSS, odporne na ponowne renderowanie Steam i nawigację
 
-**Ceny regionalne** (strony gier w sklepie):
+### Ceny regionalne
+
+Strony gier w sklepie:
 
 - Porównuj cenę gry w 24 regionach sklepu Steam bezpośrednio na stronie gry —
   twoja cena przypięta na górze, najtańszy region wyróżniony, oszczędność
@@ -136,7 +148,9 @@ Kroki wydania dla opiekunów: patrz [docs/DEVELOPMENT.md § Releasing](https://g
   każda cena jest automatycznie przeliczana na walutę twojego sklepu lub wybraną,
   a źródło kursów jest podane pod blokiem
 
-**Linki zewnętrzne** (strony gier w sklepie):
+### Linki zewnętrzne
+
+Strony gier w sklepie:
 
 - Szybkie odnośniki do innych sklepów i baz danych na stronie gry — domyślnie
   SteamDB, ProtonDB i HowLongToBeat — umieszczane nad opcjami zakupu, na pasku
@@ -146,7 +160,9 @@ Kroki wydania dla opiekunów: patrz [docs/DEVELOPMENT.md § Releasing](https://g
   favikony, przełączniki dla linków, kontrolki zmiany kolejności i opcja
   otwierania w nowej karcie
 
-**Zawartość dodatkowa** (strony gier w sklepie):
+### Zawartość dodatkowa
+
+Strony gier w sklepie:
 
 - Wyświetla **wszystkie dodatki do gry** z obrazem kapsuły, datą wydania, ceną i
   informacją, czy twoje konto już je posiada — licznik posiadanych/wszystkich w
@@ -168,7 +184,21 @@ Kroki wydania dla opiekunów: patrz [docs/DEVELOPMENT.md § Releasing](https://g
   boczny / pod opisem), kolejność wierszy, licznik posiadanych, wiersze
   posiadanych, przełączniki ceny, obrazu i daty wydania
 
-**Obejście blokady regionu** (zablokowane strony sklepu):
+### Wygląd
+
+- Motywy — automatyczny, ciemny lub jasny, stosowane do Steam Plus i opcjonalnie
+  do samego Steam przez włączaną skórkę witryny
+- Dziewięć presetów akcentu lub dowolny własny kolor hex, barwione powierzchnie
+  lub własne tło
+- Cztery wbudowane stosy czcionek plus własna rodzina; opcjonalnie stosowane do
+  Steam
+- Szklane powierzchnie, ograniczony ruch i filtr nocny z niezależnymi siłami
+  przyciemnienia i niebieskiego światła, według harmonogramu lub zawsze gdy
+  strona jest ciemna
+
+### Obejście blokady regionu
+
+Zablokowane strony sklepu:
 
 - Przeładowuje strony `/app/`, `/bundle/` i `/sub/` zablokowane komunikatem
   „niedostępne w twoim regionie” przez anonimowe zapytanie gościa — bez

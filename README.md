@@ -1,11 +1,14 @@
 # Steam Plus
 
+<!-- sp:readme -->
 [![CI](https://github.com/NemoKing1210/steam-plus/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/steam-plus/actions/workflows/ci.yml)
+[![Website](https://img.shields.io/badge/website-nemoking1210.github.io-102436?style=for-the-badge&labelColor=66c0f4)](https://nemoking1210.github.io/steam-plus/)
 [![Install userscript](https://img.shields.io/badge/Install-userscript-102436?style=for-the-badge&labelColor=66c0f4)](https://raw.githubusercontent.com/NemoKing1210/steam-plus/main/steam-plus.user.js)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/steam-plus/blob/main/LICENSE)
 [![Version](https://img.shields.io/badge/version-0.35.1-green?style=for-the-badge)](https://github.com/NemoKing1210/steam-plus/blob/main/CHANGELOG.md)
 
 **English** · [Deutsch](https://github.com/NemoKing1210/steam-plus/blob/main/README.de.md) · [Русский](https://github.com/NemoKing1210/steam-plus/blob/main/README.ru.md) · [Español](https://github.com/NemoKing1210/steam-plus/blob/main/README.es.md) · [Français](https://github.com/NemoKing1210/steam-plus/blob/main/README.fr.md) · [Português (Brasil)](https://github.com/NemoKing1210/steam-plus/blob/main/README.pt-BR.md) · [简体中文](https://github.com/NemoKing1210/steam-plus/blob/main/README.zh-CN.md) · [日本語](https://github.com/NemoKing1210/steam-plus/blob/main/README.ja.md) · [한국어](https://github.com/NemoKing1210/steam-plus/blob/main/README.ko.md) · [Polski](https://github.com/NemoKing1210/steam-plus/blob/main/README.pl.md)
+<!-- /sp:readme -->
 
 A userscript that improves the Steam Store and Steam Community with a full
 settings panel and content translation — game descriptions, reviews, profile
@@ -80,15 +83,20 @@ Release steps for maintainers: see [docs/DEVELOPMENT.md § Releasing](https://gi
 
 ## Features
 
-**Settings** (header **Steam Plus** button or userscript-manager menu):
+### Settings
 
-- Tabbed panel — **General** · **Translation** · **Game page** · **Prices** · **Links** · **Add-ons** · **Region** (more tabs planned)
-- Steam-native dark UI; every change persists across reloads
-- Interface language: Auto (browser) or one of **10 locales** — English,
-  Русский, Deutsch, Español, Français, Português (Brasil), 简体中文, 日本語,
-  한국어, Polski
+Header **Steam Plus** button or userscript-manager menu:
 
-**Translation** (store + community content):
+- Docked panel with pages — **General** · **Appearance** · **Translation** ·
+  **Game page** · **Prices** · **Links** · **Add-ons** · **Region** ·
+  **Cache** · **Backup** · **About**
+- Live preview boards, real-page highlighting and search across every setting
+- Ten interface languages; toasts; settings export/import and reset
+- Every change persists across reloads
+
+### Translation
+
+Store and community content:
 
 - **Game descriptions** — full description on the game page and snippets on
   listings
@@ -105,7 +113,9 @@ Release steps for maintainers: see [docs/DEVELOPMENT.md § Releasing](https://gi
   languages
 - Per-scope on/off switches; global master switch
 
-**Game page** (store game pages):
+### Game page
+
+Store game pages:
 
 - Hide the blocks you never read — screenshots & trailers, buy options &
   bundles, About This Game, DLC list, system requirements, user reviews,
@@ -114,7 +124,9 @@ Release steps for maintainers: see [docs/DEVELOPMENT.md § Releasing](https://gi
 - Master switch plus per-block toggles; nothing is hidden by default
 - Pure-CSS hiding that survives Steam re-renders and page navigation
 
-**Regional prices** (store game pages):
+### Regional prices
+
+Store game pages:
 
 - Compare the game price across 24 Steam store regions right on the game
   page — your own store price pinned first, cheapest region highlighted,
@@ -131,7 +143,9 @@ Release steps for maintainers: see [docs/DEVELOPMENT.md § Releasing](https://gi
   price converts into your store currency automatically or any chosen one,
   with the rates source stamped under the block
 
-**External links** (store game pages):
+### External links
+
+Store game pages:
 
 - Quick chips to other stores and databases on the game page — SteamDB,
   ProtonDB and HowLongToBeat by default, placed above the buy options,
@@ -140,7 +154,9 @@ Release steps for maintainers: see [docs/DEVELOPMENT.md § Releasing](https://gi
   (`{name}` for the game title, `{appid}` for the Steam id), custom favicons,
   per-link switches, reorder controls, and an open-in-new-tab toggle
 
-**Add-on content** (store game pages):
+### Add-on content
+
+Store game pages:
 
 - Lists **every DLC of the game** with its capsule image, its release date,
   its price and whether your account already owns it — an owned/total counter
@@ -161,7 +177,19 @@ Release steps for maintainers: see [docs/DEVELOPMENT.md § Releasing](https://gi
   description), row order, owned counter, owned-rows, price, image and
   release-date toggles
 
-**Region bypass** (blocked store pages):
+### Appearance
+
+- Themes — auto, dark or light, applied to Steam Plus and, optionally, to
+  Steam itself through the opt-in site skin
+- Nine accent presets or any custom hex colour, tinted surfaces or a custom
+  canvas
+- Four built-in font stacks plus a custom family; optionally applied to Steam
+- Glass surfaces, reduced motion and a night filter with independent dim and
+  blue-light strengths, on a schedule or whenever the page is dark
+
+### Region bypass
+
+Blocked store pages:
 
 - Reloads `/app/`, `/bundle/` and `/sub/` pages blocked with “unavailable in
   your region” through an anonymous guest fetch — no account cookies, Steam

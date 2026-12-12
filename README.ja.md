@@ -1,10 +1,13 @@
 # Steam Plus
 
+<!-- sp:readme -->
 [![CI](https://github.com/NemoKing1210/steam-plus/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/steam-plus/actions/workflows/ci.yml)
+[![ウェブサイト](https://img.shields.io/badge/ウェブサイト-nemoking1210.github.io-102436?style=for-the-badge&labelColor=66c0f4)](https://nemoking1210.github.io/steam-plus/)
 [![ユーザースクリプトをインストール](https://img.shields.io/badge/Install-userscript-102436?style=for-the-badge&labelColor=66c0f4)](https://raw.githubusercontent.com/NemoKing1210/steam-plus/main/steam-plus.user.js)
 [![ライセンス: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/steam-plus/blob/main/LICENSE)
 
 [English](https://github.com/NemoKing1210/steam-plus/blob/main/README.md) · [Deutsch](https://github.com/NemoKing1210/steam-plus/blob/main/README.de.md) · [Русский](https://github.com/NemoKing1210/steam-plus/blob/main/README.ru.md) · [Español](https://github.com/NemoKing1210/steam-plus/blob/main/README.es.md) · [Français](https://github.com/NemoKing1210/steam-plus/blob/main/README.fr.md) · [Português (Brasil)](https://github.com/NemoKing1210/steam-plus/blob/main/README.pt-BR.md) · [简体中文](https://github.com/NemoKing1210/steam-plus/blob/main/README.zh-CN.md) · **日本語** · [한국어](https://github.com/NemoKing1210/steam-plus/blob/main/README.ko.md) · [Polski](https://github.com/NemoKing1210/steam-plus/blob/main/README.pl.md)
+<!-- /sp:readme -->
 
 Steam ストアと Steam コミュニティを強化するユーザースクリプトです。充実した
 設定パネルとコンテンツ翻訳（ゲーム説明、レビュー、プロフィールコメント、
@@ -80,17 +83,23 @@ https://raw.githubusercontent.com/NemoKing1210/steam-plus/main/steam-plus.user.j
 
 ## 機能
 
-**設定**（ヘッダーの **Steam Plus** ボタン、またはユーザースクリプト
-マネージャーのメニュー）:
+### 設定
 
-- タブ式パネル — **一般** · **翻訳** · **ゲームページ** · **価格** ·
-  **外部リンク** · **追加コンテンツ** · **リージョン**（タブは今後追加予定）
-- Steam ネイティブのダーク UI。すべての変更は再読み込み後も保持されます
-- 表示言語：自動（ブラウザー）または **10 言語**から選択 — English、
-  Русский、Deutsch、Español、Français、Português (Brasil)、简体中文、日本語、
-  한국어、Polski
+ヘッダーの **Steam Plus** ボタン、またはユーザースクリプトマネージャーの
+メニュー:
 
-**翻訳**（ストアとコミュニティのコンテンツ）:
+- ページを備えたドッキングパネル — **一般** · **外観** · **翻訳** ·
+  **ゲームページ** · **価格** · **外部リンク** · **追加コンテンツ** ·
+  **リージョン** · **キャッシュ** · **バックアップ** ·
+  **スクリプトについて**
+- ライブプレビューボード、実際のページ要素のハイライト、すべての設定を
+  対象とした検索
+- 10 の表示言語、トースト通知、設定のエクスポート/インポートとリセット
+- すべての変更は再読み込み後も保持されます
+
+### 翻訳
+
+ストアとコミュニティのコンテンツ:
 
 - **ゲーム説明** — ゲームページの全文説明と一覧の抜粋
 - **ゲームレビュー** — ストアのレビューとコミュニティハブのレビューカード
@@ -107,7 +116,9 @@ https://raw.githubusercontent.com/NemoKing1210/steam-plus/main/steam-plus.user.j
 - 翻訳先言語：自動（Steam/ブラウザーの言語）または 14 の一般的な言語
 - スコープごとのオン/オフスイッチ、グローバルなマスタースイッチ
 
-**ゲームページ**（ストアのゲームページ）:
+### ゲームページ
+
+ストアのゲームページ:
 
 - 読まないブロックを非表示 — スクリーンショットとトレーラー、購入オプションと
   バンドル、「このゲームについて」、DLC リスト、システム要件、
@@ -117,7 +128,9 @@ https://raw.githubusercontent.com/NemoKing1210/steam-plus/main/steam-plus.user.j
   ません
 - Steam の再描画やページナビゲーションに耐える純粋な CSS による非表示
 
-**地域別価格**（ストアのゲームページ）:
+### 地域別価格
+
+ストアのゲームページ:
 
 - ゲームページ上で 24 の Steam ストアリージョンの価格を比較 — 自分のストア
   価格を先頭に固定、最安リージョンを強調、自分の価格に対する節約額を表示
@@ -133,7 +146,9 @@ https://raw.githubusercontent.com/NemoKing1210/steam-plus/main/steam-plus.user.j
   自分のストア通貨または選択した通貨に自動換算され、レートの出典がブロックの
   下に表示されます
 
-**外部リンク**（ストアのゲームページ）:
+### 外部リンク
+
+ストアのゲームページ:
 
 - ゲームページに他のストアやデータベースへのクイックチップを表示 — デフォルト
   で SteamDB、ProtonDB、HowLongToBeat。購入オプションの上、サイドバー、
@@ -142,7 +157,9 @@ https://raw.githubusercontent.com/NemoKing1210/steam-plus/main/steam-plus.user.j
   タイトル、`{appid}` は Steam id）で独自リンクを追加、カスタムファビコン、
   リンクごとのスイッチ、並べ替えコントロール、新しいタブで開くオプション
 
-**追加コンテンツ**（ストアのゲームページ）:
+### 追加コンテンツ
+
+ストアのゲームページ:
 
 - **ゲームのすべての DLC** をカプセル画像、発売日、価格、アカウントが既に
   所有しているかとともに一覧表示 — ヘッダーに所有数/合計のカウンター、各行
@@ -163,7 +180,20 @@ https://raw.githubusercontent.com/NemoKing1210/steam-plus/main/steam-plus.user.j
   説明の下）、行の順序、所有数カウンター、所有済み行、価格・画像・発売日の
   スイッチ
 
-**リージョンバイパス**（ブロックされたストアページ）:
+### 外観
+
+- テーマ — 自動、ダーク、ライト。Steam Plus に適用され、オプトインの
+  サイトスキンで Steam 自体にも適用できます
+- 9 つのアクセントプリセットまたは任意の hex カラー、色付きのサーフェス
+  またはカスタムキャンバス
+- 4 つの組み込みフォントスタックとカスタムファミリー。Steam にも適用でき
+  ます
+- ガラス調サーフェス、モーションの低減、暗さとブルーライトの強さを個別に
+  調整できるナイトフィルター。スケジュールまたはページが暗いときに有効
+
+### リージョンバイパス
+
+ブロックされたストアページ:
 
 - 「お住まいの地域では利用できません」でブロックされた `/app/`、`/bundle/`、
   `/sub/` ページを匿名のゲスト取得で再読み込み — アカウント Cookie は送信

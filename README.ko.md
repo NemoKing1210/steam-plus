@@ -1,10 +1,13 @@
 # Steam Plus
 
+<!-- sp:readme -->
 [![CI](https://github.com/NemoKing1210/steam-plus/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/steam-plus/actions/workflows/ci.yml)
+[![웹사이트](https://img.shields.io/badge/웹사이트-nemoking1210.github.io-102436?style=for-the-badge&labelColor=66c0f4)](https://nemoking1210.github.io/steam-plus/)
 [![유저스크립트 설치](https://img.shields.io/badge/Install-userscript-102436?style=for-the-badge&labelColor=66c0f4)](https://raw.githubusercontent.com/NemoKing1210/steam-plus/main/steam-plus.user.js)
 [![라이선스: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](https://github.com/NemoKing1210/steam-plus/blob/main/LICENSE)
 
 [English](https://github.com/NemoKing1210/steam-plus/blob/main/README.md) · [Deutsch](https://github.com/NemoKing1210/steam-plus/blob/main/README.de.md) · [Русский](https://github.com/NemoKing1210/steam-plus/blob/main/README.ru.md) · [Español](https://github.com/NemoKing1210/steam-plus/blob/main/README.es.md) · [Français](https://github.com/NemoKing1210/steam-plus/blob/main/README.fr.md) · [Português (Brasil)](https://github.com/NemoKing1210/steam-plus/blob/main/README.pt-BR.md) · [简体中文](https://github.com/NemoKing1210/steam-plus/blob/main/README.zh-CN.md) · [日本語](https://github.com/NemoKing1210/steam-plus/blob/main/README.ja.md) · **한국어** · [Polski](https://github.com/NemoKing1210/steam-plus/blob/main/README.pl.md)
+<!-- /sp:readme -->
 
 Steam 상점과 Steam 커뮤니티를 개선하는 유저스크립트입니다. 완전한 설정
 패널과 콘텐츠 번역(게임 설명, 리뷰, 프로필 댓글, 뉴스, 가이드)을 페이지에서
@@ -79,16 +82,20 @@ https://raw.githubusercontent.com/NemoKing1210/steam-plus/main/steam-plus.user.j
 
 ## 기능
 
-**설정**(헤더의 **Steam Plus** 버튼 또는 유저스크립트 관리자 메뉴):
+### 설정
 
-- 탭 패널 — **일반** · **번역** · **게임 페이지** · **가격** · **외부 링크** ·
-  **추가 콘텐츠** · **지역**(더 많은 탭 예정)
-- Steam 네이티브 다크 UI; 모든 변경 사항은 새로고침 후에도 유지됩니다
-- 인터페이스 언어: 자동(브라우저) 또는 **10개 언어** 중 하나 — English,
-  Русский, Deutsch, Español, Français, Português (Brasil), 简体中文, 日本語,
-  한국어, Polski
+헤더의 **Steam Plus** 버튼 또는 유저스크립트 관리자 메뉴:
 
-**번역**(상점 및 커뮤니티 콘텐츠):
+- 페이지가 있는 도킹 패널 — **일반** · **모양** · **번역** ·
+  **게임 페이지** · **가격** · **외부 링크** · **추가 콘텐츠** · **지역** ·
+  **캐시** · **백업** · **스크립트 정보**
+- 실시간 미리보기 보드, 실제 페이지 요소 강조, 모든 설정 검색
+- 10개 인터페이스 언어, 토스트 알림, 설정 내보내기/가져오기 및 초기화
+- 모든 변경 사항은 새로고침 후에도 유지됩니다
+
+### 번역
+
+상점 및 커뮤니티 콘텐츠:
 
 - **게임 설명** — 게임 페이지의 전체 설명과 목록의 요약
 - **게임 리뷰** — 상점 리뷰와 커뮤니티 허브 리뷰 카드
@@ -103,7 +110,9 @@ https://raw.githubusercontent.com/NemoKing1210/steam-plus/main/steam-plus.user.j
 - 대상 언어: 자동(Steam/브라우저 언어) 또는 14개 주요 언어 중 하나
 - 범위별 켜기/끄기 스위치; 전역 마스터 스위치
 
-**게임 페이지**(상점 게임 페이지):
+### 게임 페이지
+
+상점 게임 페이지:
 
 - 읽지 않는 블록 숨기기 — 스크린샷 및 트레일러, 구매 옵션 및 번들, "이 게임
   정보", DLC 목록, 시스템 요구 사항, 사용자 리뷰, 큐레이터, 이벤트 및 공지,
@@ -111,7 +120,9 @@ https://raw.githubusercontent.com/NemoKing1210/steam-plus/main/steam-plus.user.j
 - 마스터 스위치와 블록별 스위치; 기본적으로 아무것도 숨기지 않습니다
 - Steam 재렌더링과 페이지 탐색에도 유지되는 순수 CSS 숨김
 
-**지역별 가격**(상점 게임 페이지):
+### 지역별 가격
+
+상점 게임 페이지:
 
 - 게임 페이지에서 24개 Steam 상점 지역의 가격을 비교 — 내 상점 가격은 맨 위에
   고정, 최저가 지역 강조, 내 가격 대비 절약액 표시
@@ -125,7 +136,9 @@ https://raw.githubusercontent.com/NemoKing1210/steam-plus/main/steam-plus.user.j
   설정에서 상태 확인 및 수동 초기화): 모든 가격은 내 상점 통화 또는 선택한
   통화로 자동 변환되며 환율 출처가 블록 아래에 표시됩니다
 
-**외부 링크**(상점 게임 페이지):
+### 외부 링크
+
+상점 게임 페이지:
 
 - 게임 페이지에 다른 상점 및 데이터베이스로 가는 빠른 칩 — 기본적으로 SteamDB,
   ProtonDB, HowLongToBeat — 구매 옵션 위, 사이드바 또는 설명 아래에 배치
@@ -133,7 +146,9 @@ https://raw.githubusercontent.com/NemoKing1210/steam-plus/main/steam-plus.user.j
   `{appid}`는 Steam id)으로 고유 링크 추가, 사용자 지정 파비콘, 링크별 스위치,
   순서 변경 컨트롤, 새 탭에서 열기 옵션
 
-**추가 콘텐츠**(상점 게임 페이지):
+### 추가 콘텐츠
+
+상점 게임 페이지:
 
 - **게임의 모든 DLC**를 캡슐 이미지, 출시일, 가격, 계정 보유 여부와 함께
   표시 — 헤더에 보유/전체 카운터, 각 DLC 상점 페이지로 가는 행별 링크, 부족한
@@ -151,7 +166,19 @@ https://raw.githubusercontent.com/NemoKing1210/steam-plus/main/steam-plus.user.j
 - 구성 가능: 마스터 스위치, 배치(구매 옵션 위 / 사이드바 / 설명 아래), 행
   순서, 보유 카운터, 보유 행, 가격·이미지·출시일 스위치
 
-**지역 차단 우회**(차단된 상점 페이지):
+### 모양
+
+- 테마 — 자동, 어둡게 또는 밝게. Steam Plus에 적용되며, 선택적 사이트
+  스킨을 통해 Steam 자체에도 적용할 수 있습니다
+- 9가지 강조 색상 프리셋 또는 임의의 hex 색상, 색조 표면 또는 사용자 지정
+  캔버스
+- 4가지 기본 글꼴 스택과 사용자 지정 글꼴 패밀리. 선택적으로 Steam에도 적용
+- 유리 표면, 동작 감소, 어둡기와 블루라이트 강도를 각각 조절하는 야간
+  필터. 일정에 따라 또는 페이지가 어두울 때 활성화
+
+### 지역 차단 우회
+
+차단된 상점 페이지:
 
 - "해당 지역에서 이용할 수 없음"으로 차단된 `/app/`, `/bundle/`, `/sub/`
   페이지를 익명 게스트 요청으로 다시 불러옵니다 — 계정 쿠키는 보내지 않고
