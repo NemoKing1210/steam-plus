@@ -35,10 +35,10 @@ export default {
   issuesUrl: `${REPO_URL}/issues`,
   licenseUrl: `${BLOB_BASE}/LICENSE`,
   family: {
-    'x-plus': { icon: 'x-plus.svg' },
-    'youtube-plus': { icon: 'youtube-plus.png' },
-    'github-plus': { icon: 'github-plus.png' },
-    'letterboxd-plus': { icon: 'letterboxd-plus.png' },
-    'backloggd-plus': { icon: 'backloggd-plus.png' },
+    'x-plus': { icon: 'x.svg' },
+    'youtube-plus': { icon: 'youtube.png' },
+    'github-plus': { icon: 'github.png' },
+    'letterboxd-plus': { icon: 'letterboxd.png' },
+    'backloggd-plus': { icon: 'backloggd.png' },
   },
 };
