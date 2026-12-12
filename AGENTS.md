@@ -228,12 +228,35 @@ steam-plus/
 │   ├── lib/artifacts.mjs   # ARTIFACT_FILES list (single source of truth)
 │   ├── copy-dist.mjs       # dist/ → root artifact copy
 │   └── verify-artifacts.mjs# dist/ ↔ root byte-identity check
+├── site/                   # Eleventy marketing website (own package)
+│   ├── package.json        # steam-plus-site scripts and devDependencies
+│   ├── eleventy.config.js  # src/ → _site/, pathPrefix from lib/config.js
+│   ├── lib/
+│   │   ├── config.js       # BASE_PATH, SITE_ORIGIN, repo/raw URLs
+│   │   ├── docs.js         # README → documentation HTML + TOC
+│   │   ├── sections.js     # README heading contract (canonical ids)
+│   │   ├── changelog.js    # Keep a Changelog parser, latest-10 limit
+│   │   └── validate.js     # locale key collection and parity assertions
+│   ├── scripts/copy-assets.mjs # docs/screenshots → site/src/assets
+│   ├── src/
+│   │   ├── _data/          # site.js, locales.js, docs.js, updates.js
+│   │   ├── _includes/      # layouts/base.njk, partials/*
+│   │   ├── locales/        # en.json … pl.json (identical key sets)
+│   │   ├── assets/         # styles.css, site.js, favicon.svg, favicons/
+│   │   ├── index.njk       # root browser-language redirect
+│   │   ├── landing.njk     # /<locale>/ from the locale JSON
+│   │   ├── docs.njk        # /<locale>/docs/ from the README
+│   │   ├── updates.njk     # /<locale>/updates/ from CHANGELOG.md
+│   │   └── 404.njk robots.njk sitemap.njk
+│   ├── test/               # config, locales, docs, changelog, design, build
+│   └── _site/              # Build output (gitignored)
 ├── dist/                   # Build output (gitignored)
 ├── steam-plus.user.js      # Generated bundle (do not hand-edit)
 ├── steam-plus.meta.js      # Generated metadata (do not hand-edit)
 ├── vite.config.js          # Build + ==UserScript== metadata
 ├── package.json            # Version source of truth
 └── .github/workflows/ci.yml# Build + verify gate
+                          # pages.yml deploys site/_site to GitHub Pages
 ```
 
 ## Module reference
@@ -868,6 +891,38 @@ overrides individual roles at runtime through two generated sheets
 (`#sp-appearance-style` for Steam Plus, `#sp-steam-skin-style` for the
 opt-in Steam repaint), so components must never read a palette constant.
 
+### `site/` — marketing website
+
+Eleventy 3 package (`site/package.json`, own lockfile) that turns the
+repository's own files into a localized site under `/steam-plus/`:
+
+- `site/lib/config.js` — `BASE_PATH` (`/steam-plus/`, `/` under `--serve`),
+  `SITE_ORIGIN` (`https://nemoking1210.github.io`), repository/raw/blob URLs.
+- `site/lib/sections.js` — `README_SECTIONS`, the canonical README heading
+  contract: eight H3 feature ids plus the H2 sections, in order.
+  `site/lib/docs.js` strips the `<!-- sp:readme -->` … `<!-- /sp:readme -->`
+  badge and language-switcher block, validates every heading level and order,
+  assigns the canonical ids and rewrites raw screenshot URLs to
+  `assets/screenshots/`. English heading text must match the map exactly;
+  other locales keep their localized text.
+- `site/src/_data/` — `site.js` (locales, native names, aliases, version,
+  hashed `assetVersion`, URLs, sibling family icons), `locales.js`
+  (parity-validated JSON), `docs.js` (per-locale parsed README) and
+  `updates.js` (`CHANGELOG.md` parsed to the latest ten releases, inline
+  Markdown rendered).
+- Templates: `landing.njk`, `docs.njk` and `updates.njk` paginate over
+  `site.locales`; `index.njk` redirects by browser language through
+  `site.aliases`; `404.njk`, `robots.njk` and `sitemap.njk` complete the set.
+- `site/src/assets/styles.css` is the site's Steam dark visual system (its
+  tokens mirror `src/styles/tokens.css`, no external fonts or stylesheets);
+  `site/src/assets/site.js` carries the copy button, lightbox, docs TOC and
+  progress, mobile nav and localized release dates.
+- Locale parity: a new key goes into all ten `site/src/locales/*.json` in the
+  same order, or `site/lib/validate.js` fails the build.
+- `site/test/` covers config, locale parity, the README parser, the changelog
+  parser, the Steam palette and the built output (build runs the real
+  Eleventy build).
+
 ## Import direction
 
 `utils ← core ← translation ← features`; `main.js` may import from anywhere
@@ -1062,6 +1117,11 @@ npm test                   # node --test "tests/*.test.js"
 npm run build              # vite build + copy dist/ → root artifacts
 npm run verify:artifacts   # fail if dist/ and root artifacts differ
 npm run ci                 # test + build + verify (CI gate, also in GitHub Actions)
+
+cd site && npm install     # website dependencies (own lockfile)
+cd site && npm run dev     # Eleventy dev server, served from /
+cd site && npm test        # node --test "test/**/*.test.js"
+cd site && npm run build   # site/_site (CI site job and Pages workflow)
 ```
 
 Build facts agents need to know:

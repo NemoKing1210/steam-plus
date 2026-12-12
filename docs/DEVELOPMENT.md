@@ -64,6 +64,35 @@ Português (Brasil), 简体中文, 日本語, 한국어, Polski) with the curren
 bold. Localized files omit the version badge and the version literal in the
 Status line so a release bump only touches `README.md`.
 
+## Website
+
+The marketing site lives in `site/` as a separate Eleventy package and is
+deployed by `.github/workflows/pages.yml` to
+<https://nemoking1210.github.io/steam-plus/>. It reads the repository's own
+files, so the READMEs and `CHANGELOG.md` are its content sources.
+
+```bash
+cd site
+npm install
+npm run dev      # Serve from / with hot reload
+npm test         # node --test "test/**/*.test.js"
+npm run build    # Write site/_site
+```
+
+`site/lib/sections.js` defines the README heading contract: keep the
+`<!-- sp:readme -->` … `<!-- /sp:readme -->` block around the badges and the
+language switcher, keep the H2/H3 order, and update the map when a section is
+added. `site/lib/docs.js` validates it, and the English headings must match
+the map text exactly. The Updates page reads the latest ten releases from
+`CHANGELOG.md`; the sitemap, canonicals and `hreflang` alternates all use the
+`/steam-plus/` base path from `site/lib/config.js`.
+
+Localized site copy lives in `site/src/locales/*.json`; add a key to all ten
+in the same order or `site/lib/validate.js` fails the build.
+
+The first deployment needs **Settings → Pages → Source: GitHub Actions** in
+the repository settings.
+
 ## Releasing
 
 1. Bump `version` in `package.json` (`npm install` refreshes the lockfile)

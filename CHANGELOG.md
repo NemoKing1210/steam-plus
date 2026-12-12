@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.36.0] - 2026-12-12
+
+### Added
+
+- A localized website at <https://nemoking1210.github.io/steam-plus/> with a
+  Steam-styled landing page, generated documentation and a release history in
+  all ten interface languages
+- A GitHub Pages workflow and a site job in CI
+
+### Changed
+
+- The README feature groups are real headings, so the site's feature cards
+  deep-link into the documentation, and the feature copy now lists Appearance,
+  Cache, Backup and About
+- All ten READMEs carry a website badge
+
+[0.36.0]: https://github.com/NemoKing1210/steam-plus/releases/tag/v0.36.0
+
 ## [0.35.1] - 2026-12-11
 
 ### Fixed

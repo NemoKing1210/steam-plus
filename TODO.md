@@ -1263,6 +1263,88 @@ _No blocked tasks._
 
 ## Done
 
+### T-049 — Publish a localized Steam-styled website
+
+- **Status:** done
+- **Priority:** P2
+- **Size:** M
+- **Area:** website
+- **Depends on:** —
+- **Touches:** `site/*`, `.github/workflows/pages.yml`,
+  `.github/workflows/ci.yml`, `README*.md`, `README.md`, `AGENTS.md`,
+  `DESIGN.md`, `docs/DEVELOPMENT.md`, `CHANGELOG.md`, `package.json`,
+  `TODO.md`
+
+- **Start date:** 2026-12-12
+- **Completed:** 2026-12-12
+- **Version:** 0.36.0
+
+**Goal.** Publish a marketing and documentation website for Steam Plus at
+<https://nemoking1210.github.io/steam-plus/>, in all ten interface languages
+and in the Steam Store visual language.
+
+**Context.** Steam Plus is distributed as a userscript through GitHub raw
+URLs and userscript-manager dashboards. Discoverability and a readable
+feature overview lived only in the repository READMEs, which are dense and
+mostly English-first. The sibling project `x-plus` already ships a
+localized Eleventy site; Steam Plus needed the same surface with its own
+features, its ten locales and Steam's visual identity.
+
+**Current state.** The repository holds ten localized READMEs, a
+Keep-a-Changelog `CHANGELOG.md`, `docs/screenshots/`, the ten locale files
+in `src/i18n/locales/` and the locale metadata in `src/i18n/meta.js`. It had
+no site package, no build of the docs as HTML, no deploy workflow and no
+website badge. README feature groups were bold labels rather than headings,
+so deep links into a rendered documentation page were impossible.
+
+**Approach.** Add a nested Eleventy 3 package in `site/` with its own
+lockfile. Parse the repository's own content: the localized READMEs through
+a validated heading contract (`site/lib/sections.js`, `site/lib/docs.js`,
+the `<!-- sp:readme -->` marker block), `CHANGELOG.md` through
+`site/lib/changelog.js` (latest ten releases), and the locales through
+`site/lib/validate.js` parity checks. A single Steam-token stylesheet
+(`site/src/assets/styles.css`) and a small shared script drive the landing,
+docs, updates, 404, root redirect, robots and a 30-entry sitemap. Deploy
+from `main` with GitHub Pages; also run the site tests and build in CI.
+Rejected: a static hand-written HTML site (drifts from the README),
+per-locale hard-coded pages (no single copy source), and a docs generator
+outside the repository's own Markdown (two sources of truth).
+
+**Scope / non-goals.** No localization of the release notes (kept in
+English), no comment system, search index, analytics or external fonts, no
+change to the userscript's settings, storage or Steam-page behaviour, and no
+deploy to a custom domain.
+
+**Risks.** Steam palette drift between `tokens.css` and the site stylesheet;
+README heading edits breaking the docs build (covered by a test); locale
+JSON key drift (covered by `site/lib/validate.js`); GitHub Pages base-path
+mistakes (all internal URLs go through the Eleventy `url` filter and the
+tests reject root-absolute asset paths); Steam DOM churn does not apply.
+
+**Plan.** Documented and executed as
+`docs/superpowers/plans/2026-12-12-steam-plus-website.md` (eight tasks:
+scaffold, locales, README contract, changelog, shell, landing, docs and
+updates, deployment and release).
+
+**Acceptance criteria**
+
+- [x] `cd site && npm test` passes (config, locale parity, README parser,
+      changelog parser, Steam palette and the real build).
+- [x] `cd site && npm run build` produces ten landings, ten docs pages, ten
+      updates pages, the root redirect, 404, robots and a 30-entry sitemap.
+- [x] Every locale renders its own landing, docs and updates pages with
+      canonical, `hreflang` and social metadata.
+- [x] The stylesheet uses the documented Steam dark palette and no external
+      font or stylesheet.
+- [x] GitHub Pages deploys `site/_site` from `main`, and CI builds and tests
+      the site.
+- [x] All ten READMEs carry the website badge and follow the heading
+      contract.
+- [x] Version `0.36.0` is bumped in `package.json` and `package-lock.json`,
+      `CHANGELOG.md` has the entry, and the README badge and Status line
+      match.
+- [x] `npm run ci` passes.
+
 ### T-048 — Add the Appearance module
 
 - **Status:** done

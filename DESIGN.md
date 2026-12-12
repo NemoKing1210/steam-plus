@@ -1086,3 +1086,13 @@ palette derivation in sync:
 
 If a documented rule and the built UI disagree, the built UI is wrong
 until this file is deliberately updated.
+
+## 14. Website
+
+The marketing site in `site/` is a separate surface: it reuses the Steam dark
+roles and the Motiva Sans stack documented here, but it is styled only by
+`site/src/assets/styles.css`, not by `tokens.css` or `app.css`. Keep its
+`--bg` / `--surface` / `--accent` values aligned with the Steam palette, add
+no external font or stylesheet, and verify a change with
+`cd site && npm run dev` at desktop, 900 px and 560 px widths, plus
+`prefers-reduced-motion`.
