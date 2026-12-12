@@ -1,0 +1,25 @@
+{% from "partials/icons.njk" import icon %}
+{% set t = locales[locale] %}
+<nav class="docs-toc" data-docs-toc aria-label="{{ t.ui.onThisPage }}">
+  <div class="docs-toc__head">
+    <p class="docs-toc__title">{{ t.ui.onThisPage }}</p>
+    <button class="docs-toc__toggle" type="button" data-docs-toc-toggle aria-controls="docs-toc-list" aria-expanded="true">
+      {{ icon('chevron') }}<span>{{ t.ui.onThisPage }}</span>
+    </button>
+  </div>
+  <div class="docs-toc__progress"><span data-docs-progress></span></div>
+  <ul class="docs-toc__list" id="docs-toc-list">
+    {% for section in docs[locale].toc %}
+    <li class="docs-toc__section">
+      <a class="docs-toc__link" href="#{{ section.id }}" data-docs-section="{{ section.id }}"><span aria-hidden="true"></span>{{ section.text }}</a>
+      {% if section.children.length %}
+      <ul class="docs-toc__children">
+        {% for child in section.children %}
+        <li><a class="docs-toc__link" href="#{{ child.id }}" data-docs-section="{{ child.id }}"><span aria-hidden="true"></span>{{ child.text }}</a></li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</nav>

@@ -1,0 +1,44 @@
+---
+layout: layouts/base.njk
+pageType: updates
+pagination:
+  data: site.locales
+  size: 1
+  alias: locale
+permalink: "/{{ locale }}/updates/index.html"
+---
+{% set t = locales[locale] %}
+<div class="updates-page">
+  <header class="updates-page__head">
+    <h1>{{ t.updates.title }}</h1>
+    <p class="updates-page__hint">{{ t.updates.hint }}</p>
+  </header>
+  <div class="updates-page__list">
+    {% for release in updates.releases %}
+    <article class="updates-release{% if loop.first %} updates-release--latest{% endif %}">
+      <header class="updates-release__head">
+        <h2 class="updates-release__ver">v{{ release.version }}</h2>
+        {% if release.upcoming %}
+        <span class="updates-release__tag">{{ t.updates.upcoming }}</span>
+        {% else %}
+        <time class="updates-release__date" datetime="{{ release.date }}" data-date="{{ release.date }}">{{ release.date }}</time>
+        {% endif %}
+      </header>
+      <div class="updates-release__sections">
+        {% for section in release.sections %}
+        <section class="updates-release__section">
+          <h3 class="updates-release__section-title">{{ section.title }}</h3>
+          <ul class="updates-release__items">
+            {% for item in section.items %}
+            <li class="updates-release__item">{{ item | safe }}</li>
+            {% endfor %}
+          </ul>
+        </section>
+        {% endfor %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  <p><a class="updates-page__link" href="{{ site.changelogUrl }}">{{ t.updates.changelog }} <span aria-hidden="true">→</span></a></p>
+  <p class="note">{{ t.updates.notesInEnglish }}</p>
+</div>

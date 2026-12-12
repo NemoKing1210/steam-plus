@@ -121,3 +121,80 @@ test('404 links to every language', () => {
   assert.ok(html.includes('class="site-header"'));
   assert.ok(html.includes('class="site-footer"'));
 });
+
+test('build produces a full docs page per locale', () => {
+  const sections = [
+    'screenshots', 'install', 'install-from-url', 'manual-install', 'updates',
+    'features', 'settings', 'translation', 'gamepage', 'prices', 'links',
+    'addons', 'appearance', 'region', 'supported-pages', 'development',
+    'affiliation', 'license',
+  ];
+  for (const code of SUPPORTED_LOCALES) {
+    const html = read(join(out, code, 'docs', 'index.html'));
+    assert.match(html, new RegExp(`<html lang="${code}"`));
+    for (const id of sections) {
+      assert.ok(html.includes(`id="${id}"`), `${code}: ${id}`);
+      assert.ok(html.includes(`href="#${id}"`), `${code}: toc ${id}`);
+    }
+    assert.ok(!html.includes('raw.githubusercontent.com/NemoKing1210/steam-plus/main/docs/screenshots'), code);
+    assert.ok(html.includes('data-docs-toc'), code);
+    assert.ok(html.includes('data-docs-progress'), code);
+  }
+});
+
+test('docs images keep the README alt text', () => {
+  for (const code of SUPPORTED_LOCALES) {
+    const html = read(join(out, code, 'docs', 'index.html'));
+    const markdown = read(join(siteRoot, '..', code === 'en' ? 'README.md' : `README.${code}.md`));
+    const alt = /!\[([^\]]+)\]\([^)]*docs\/screenshots\/settings-panel\.png\)/.exec(markdown)?.[1];
+    assert.ok(alt, `${code}: README alt text`);
+    assert.ok(
+      html.includes(`alt="${alt.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"`),
+      `${code}: docs image alt`,
+    );
+  }
+});
+
+test('the updates page renders ten releases with localized chrome', () => {
+  for (const code of SUPPORTED_LOCALES) {
+    const html = read(join(out, code, 'updates', 'index.html'));
+    const copy = localeJson(code);
+    assert.match(html, new RegExp(`<html lang="${code}"`));
+    assert.equal((html.match(/class="updates-release(?: |")/g) || []).length, 10, code);
+    assert.ok(html.includes(copy.updates.title), code);
+    assert.ok(html.includes(copy.updates.hint), code);
+    assert.ok(html.includes(copy.updates.notesInEnglish), code);
+    assert.ok(html.includes(copy.updates.changelog), code);
+    assert.ok(html.includes('updates-release--latest'), code);
+    assert.ok(
+      html.includes('href="https://github.com/NemoKing1210/steam-plus/blob/main/CHANGELOG.md"'),
+      code,
+    );
+    assert.ok(!html.includes('updates.notesInEnglish'), `${code}: no raw keys`);
+  }
+});
+
+test('every page carries canonical, hreflang and social metadata', () => {
+  for (const code of SUPPORTED_LOCALES) {
+    for (const [file, url] of [
+      [`${code}/index.html`, `https://nemoking1210.github.io/steam-plus/${code}/`],
+      [`${code}/docs/index.html`, `https://nemoking1210.github.io/steam-plus/${code}/docs/`],
+      [`${code}/updates/index.html`, `https://nemoking1210.github.io/steam-plus/${code}/updates/`],
+    ]) {
+      const html = read(join(out, file));
+      assert.ok(html.includes(`<link rel="canonical" href="${url}">`), file);
+      assert.equal((html.match(/rel="alternate"/g) || []).length, 11, file);
+      assert.ok(html.includes(`<meta property="og:url" content="${url}">`), file);
+      assert.ok(html.includes('assets/screenshots/settings-panel.png'), file);
+    }
+  }
+});
+
+test('sitemap and robots cover all localized pages', () => {
+  const sitemap = read(join(out, 'sitemap.xml'));
+  assert.equal((sitemap.match(/<loc>/g) || []).length, 30);
+  assert.ok(sitemap.includes('https://nemoking1210.github.io/steam-plus/ja/docs/'));
+  assert.ok(sitemap.includes('https://nemoking1210.github.io/steam-plus/ru/updates/'));
+  const robots = read(join(out, 'robots.txt'));
+  assert.ok(robots.includes('Sitemap: https://nemoking1210.github.io/steam-plus/sitemap.xml'));
+});
