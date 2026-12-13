@@ -10,7 +10,7 @@
 // @name:ko            Steam Plus
 // @name:pl            Steam Plus
 // @namespace          https://github.com/NemoKing1210/steam-plus
-// @version            0.36.2
+// @version            0.36.3
 // @author             NemoKing1210
 // @description        Improves Steam functionality
 // @description:ru     Улучшает функционал Steam
@@ -3723,6 +3723,7 @@ html.sp-settings-resizing .sp-panel-dock__resizer::after {
 /* == Region search header box ============================================= */
 .sp-searchbox {
   display: inline-flex;
+  flex-grow: 1;
   align-items: stretch;
   align-self: center;
   min-width: 0;

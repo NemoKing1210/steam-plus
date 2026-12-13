@@ -865,8 +865,9 @@ add-on's full store image.
 
 The native store search form is hidden (`display: none`, restored on
 disable) and our box (`.sp-searchbox`) takes its slot in the same
-parent, so layout never shifts: `--sp-well` field adopting the native
-placeholder, accent loupe button. Typing, focus or `Enter` opens the
+parent, so layout never shifts: a `flex-grow: 1` box with a `--sp-well`
+field adopting the native placeholder and an accent loupe button. Typing,
+focus or `Enter` opens the
 overlay modal with the typed text carried over and searched immediately;
 `/` anywhere outside editable fields focuses the box instead. The modal
 (`.sp-search`, `min(640px, 100%)`, panel gradient, black border) enters

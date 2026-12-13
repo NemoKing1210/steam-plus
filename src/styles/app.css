@@ -3598,6 +3598,7 @@ html.sp-settings-resizing .sp-panel-dock__resizer::after {
 /* == Region search header box ============================================= */
 .sp-searchbox {
   display: inline-flex;
+  flex-grow: 1;
   align-items: stretch;
   align-self: center;
   min-width: 0;

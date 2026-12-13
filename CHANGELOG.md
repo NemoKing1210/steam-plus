@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.36.3] - 2026-12-14
+
+### Changed
+
+- The region search box grows to fill its header slot (`flex-grow: 1`)
+  instead of staying at its input width
+
+[0.36.3]: https://github.com/NemoKing1210/steam-plus/releases/tag/v0.36.3
+
 ## [0.36.2] - 2026-12-14
 
 ### Added
