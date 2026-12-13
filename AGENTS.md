@@ -13,8 +13,10 @@ compatible managers.
 
 - Source entry point: `src/main.js`
 - Version source of truth: `package.json`
-- Generated install artifacts: `steam-plus.user.js` and `steam-plus.meta.js`
-  (produced only by `npm run build`)
+- Generated install artifacts: `steam-plus.user.js` (readable — the file to
+  publish on Greasy Fork), `steam-plus.user.min.js` (minified alternative,
+  never published on Greasy Fork) and `steam-plus.meta.js` (metadata for the
+  readable build), all produced only by `npm run build`
 - Docs: `README.md`, `CHANGELOG.md` (Keep a Changelog + SemVer),
   `DESIGN.md` (visual rules for all injected UI — see Design below), and
   `TODO.md` (task backlog — see Task backlog below)
@@ -227,7 +229,7 @@ steam-plus/
 ├── scripts/
 │   ├── lib/artifacts.mjs   # ARTIFACT_FILES list (single source of truth)
 │   ├── copy-dist.mjs       # dist/ → root artifact copy
-│   └── verify-artifacts.mjs# dist/ ↔ root byte-identity check
+│   └── verify-artifacts.mjs# byte identity + readable/minified build checks
 ├── site/                   # Eleventy marketing website (own package)
 │   ├── package.json        # steam-plus-site scripts and devDependencies
 │   ├── eleventy.config.js  # src/ → _site/, pathPrefix from lib/config.js
@@ -251,7 +253,8 @@ steam-plus/
 │   ├── test/               # config, locales, docs, changelog, design, build
 │   └── _site/              # Build output (gitignored)
 ├── dist/                   # Build output (gitignored)
-├── steam-plus.user.js      # Generated bundle (do not hand-edit)
+├── steam-plus.user.js      # Generated readable bundle (do not hand-edit)
+├── steam-plus.user.min.js  # Generated minified bundle (do not hand-edit)
 ├── steam-plus.meta.js      # Generated metadata (do not hand-edit)
 ├── vite.config.js          # Build + ==UserScript== metadata
 ├── package.json            # Version source of truth
@@ -1114,8 +1117,8 @@ Requires Node.js 22.
 npm install
 npm run dev                # vite-plugin-monkey dev server (dev: prefix)
 npm test                   # node --test "tests/*.test.js"
-npm run build              # vite build + copy dist/ → root artifacts
-npm run verify:artifacts   # fail if dist/ and root artifacts differ
+npm run build              # readable + minified passes, then copy to root
+npm run verify:artifacts   # byte identity + readable/minified header checks
 npm run ci                 # test + build + verify (CI gate, also in GitHub Actions)
 
 cd site && npm install     # website dependencies (own lockfile)
@@ -1126,14 +1129,30 @@ cd site && npm run build   # site/_site (CI site job and Pages workflow)
 
 Build facts agents need to know:
 
-- `vite.config.js` declares `entry: src/main.js`, the full `==UserScript==`
-  block (names/descriptions in all locales, `match`, `connect`,
-  `run-at: document-idle`, `noframes`), `server.prefix: 'dev:'`, and
-  `build.fileName: steam-plus.user.js` with `metaFileName: true`. The granted
-  GM APIs are declared here — do not expand `@connect` / `@match` / grants
-  "just in case".
-- `scripts/copy-dist.mjs` copies `ARTIFACT_FILES` from `dist/` to root;
-  `verify-artifacts.mjs` enforces byte identity (CI fails on drift).
+- `vite.config.js` is mode-aware (`defineConfig(({ mode }) => ...)`):
+  the default `vite build` emits the readable `steam-plus.user.js` plus
+  `steam-plus.meta.js` (`minify: false`, `cssMinify: false`, so spaces and
+  identifiers survive); `vite build --mode min` emits
+  `steam-plus.user.min.js` with Terser and minified CSS, `emptyOutDir: false`
+  and `metaFileName: false`, so it never deletes or overwrites the readable
+  pass. Each build writes its own `@updateURL` / `@downloadURL`; every other
+  directive, including `@name` and `@namespace`, is identical, so installing
+  one variant replaces the other. `vite.config.js` also declares
+  `entry: src/main.js`, the full `==UserScript==` block (names/descriptions
+  in all locales, `match`, `connect`, `run-at: document-idle`, `noframes`) and
+  `server.prefix: 'dev:'`. The granted GM APIs are declared here — do not
+  expand `@connect` / `@match` / grants "just in case".
+- Greasy Fork requires readable code: publish only `steam-plus.user.js`, never
+  `steam-plus.user.min.js`, and keep the readable build under Greasy Fork's
+  2 MB limit. Both modes are production builds (`process.env.NODE_ENV` is
+  pinned to `production`); no source reads `import.meta.env.MODE` or
+  `process.env.NODE_ENV`, so the `min` mode changes only the output.
+- `scripts/copy-dist.mjs` copies `ARTIFACT_FILES` (all three files) from
+  `dist/` to root; `verify-artifacts.mjs` enforces byte identity, a readable
+  main build (longest line < 5000), a genuinely minified and smaller min build
+  (longest line > 5000), identical `@name` / `@namespace` / `@version` across
+  the headers, and `@updateURL` / `@downloadURL` pointing at each file's own
+  name (CI fails on drift).
 - `tests/*.test.js` covers settings normalization, the preview model, the
   search index, locale key parity, the `sp-modal-open` scroll-lock rules and
   the `eachNode` iteration rule with Node's built-in test runner — add a test
@@ -1177,10 +1196,16 @@ so the root install artifacts stay synchronized. Before finishing, run
   enable Track local file; rebuild + reload Steam after edits.
 - **Tampermonkey:** reinstall from file/URL, or temporary local server URLs
   (do not commit them).
+- The readable and minified builds share `@name` / `@namespace`, so
+  installing `steam-plus.user.min.js` replaces an installed
+  `steam-plus.user.js` (and the reverse); keep only one installed.
 
 ## Do not
 
-- Hand-edit `steam-plus.user.js` or `steam-plus.meta.js`.
+- Hand-edit `steam-plus.user.js`, `steam-plus.user.min.js` or
+  `steam-plus.meta.js`.
+- Publish `steam-plus.user.min.js` on Greasy Fork, or point its install URL
+  there; Greasy Fork only accepts the readable build.
 - Commit `node_modules/`, `dist/`, or development-only update URLs.
 - Cache translation failures as valid results, or bypass the queue/request
   limits.

@@ -1263,6 +1263,73 @@ _No blocked tasks._
 
 ## Done
 
+### T-051 — Ship a readable userscript build and a separate minified artifact
+
+- **Status:** done
+- **Started:** 2026-12-14
+- **Completed:** 2026-12-14
+- **Version:** 0.36.2
+- **Priority:** P1
+- **Size:** S
+- **Area:** build / release
+- **Depends on:** None
+- **Touches:** `vite.config.js`, `package.json`, `package-lock.json`,
+  `scripts/lib/artifacts.mjs`, `scripts/verify-artifacts.mjs`,
+  `.github/workflows/ci.yml`, `.gitattributes`, `AGENTS.md`,
+  `CONTRIBUTING.md`, `docs/DEVELOPMENT.md`, `CHANGELOG.md`, `README.md`,
+  generated userscript artifacts
+
+**Context and current state.** Greasy Fork rejected the published script as
+“Minified code”. The only build enabled Terser and CSS minification, and
+`npm run build` emitted `steam-plus.user.js` plus `steam-plus.meta.js`;
+`ARTIFACT_FILES` listed only those two. `src/` contains no
+`import.meta.env.MODE` or `process.env.NODE_ENV` branches, so an extra build
+mode cannot change runtime behaviour.
+
+**Approach and scope.** Make the default Vite pass readable (`minify: false`,
+`cssMinify: false`) and keep the readable file as the Greasy Fork artifact. Add
+a `--mode min` pass with Terser, minified CSS, `emptyOutDir: false`,
+`metaFileName: false` and the `steam-plus.user.min.js` output. Each build
+writes its own `@updateURL` / `@downloadURL`; every other directive stays
+identical, including `@name` / `@namespace`. `npm run build` runs both passes
+before copying. The artifact checks verify byte identity, readability,
+minification, relative size, matching headers and per-file URLs. Scope is the
+build and release pipeline; the userscript runtime and settings are unchanged.
+
+**Risks.** Both files share `@name` / `@namespace`, so installing one replaces
+the other; this is documented. The readable build must stay under Greasy
+Fork's 2 MB limit — if it ever exceeds it, the fix is not to minify the
+published file. `emptyOutDir: false` must stay on the min pass or it deletes
+the readable build. A future source change that produces a very long line
+fails `verify:artifacts` instead of silently shipping unreadable output.
+
+**Plan.** 1. Make `vite.config.js` mode-aware and derive the file name and
+URLs. 2. Add the min pass to `npm run build`. 3. Extend `ARTIFACT_FILES`,
+`verify-artifacts` and the CI upload. 4. Document both artifacts and the
+Greasy Fork rule. 5. Bump to 0.36.2, update the changelog and README, then run
+`npm test`, `npm run ci`, the site suite and `node --check` on both artifacts.
+
+**Acceptance criteria**
+
+- [x] `npm run build` emits the readable `steam-plus.user.js` (longest line
+      < 5000) and the minified `steam-plus.user.min.js` (longest line > 5000,
+      smaller than the readable file).
+- [x] Both headers share `@name`, `@namespace` and `@version`; each
+      `@updateURL` / `@downloadURL` ends with its own file name.
+- [x] `copy-dist` and `verify:artifacts` cover all three artifacts, and CI
+      uploads all three.
+- [x] The readable build stays under Greasy Fork's 2 MB limit, and the docs
+      identify it as the only file to publish there.
+- [x] `npm test`, `npm run ci` and `node --check` on both artifacts pass;
+      version, changelog and docs are updated.
+
+**Verification.** `npm run ci` passed with 90 root tests, both Vite passes and
+all artifact checks. The readable artifact is 834,254 bytes (814.7 KiB,
+longest line 680, gzip 188.96 kB); the minified artifact is 584,732 bytes
+(571.0 KiB, longest line 461,815, gzip 154.61 kB), leaving 1,165,746 bytes to
+Greasy Fork's 2 MB limit. Both artifacts pass `node --check`. The site suite
+passed 35 tests and built 34 pages.
+
 ### T-050 — Use a shared Steam Plus favicon
 
 - **Status:** done

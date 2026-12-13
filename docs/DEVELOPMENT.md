@@ -11,13 +11,20 @@ Node.js 22 (see `.nvmrc`).
 ```bash
 npm install
 npm run dev      # userscript dev server (dev: prefix)
-npm run build    # build + refresh root .user.js / .meta.js
-npm run verify:artifacts  # check dist/ and root artifacts match
-npm run ci       # build + verify (CI gate)
+npm run build    # readable + minified builds, refresh root artifacts
+npm run verify:artifacts  # byte identity + build-shape checks
+npm run ci       # test + build + verify (CI gate)
 ```
 
-Edit files under `src/` and rebuild — the root `.user.js` / `.meta.js` files
-are generated, never hand-edited.
+Edit files under `src/` and rebuild — the root `.user.js`, `.user.min.js` and
+`.meta.js` files are generated, never hand-edited.
+
+`npm run build` runs two Vite passes over the same source. The default pass
+emits the readable `steam-plus.user.js` and `steam-plus.meta.js`; the
+`--mode min` pass emits `steam-plus.user.min.js` with Terser and minified
+CSS. Greasy Fork requires readable code, so publish `steam-plus.user.js`
+there and never the minified file. Both userscripts share `@name` and
+`@namespace`, so installing one replaces the other.
 
 ## Local testing
 
@@ -36,6 +43,10 @@ Tampermonkey does not track local files natively. Options:
 - Reinstall the rebuilt file after each change, or
 - Use a local HTTP server and temporarily point `@updateURL` / `@downloadURL`
   to `http://localhost:...` during development (do not commit local URLs).
+
+Installing `steam-plus.user.min.js` replaces an installed
+`steam-plus.user.js` because both share `@name` and `@namespace`; keep only
+one installed.
 
 ## Configuration
 
@@ -96,7 +107,9 @@ the repository settings.
 ## Releasing
 
 1. Bump `version` in `package.json` (`npm install` refreshes the lockfile)
-   and run `npm run build` to regenerate `steam-plus.user.js` and
-   `steam-plus.meta.js`.
+   and run `npm run build` to regenerate `steam-plus.user.js`,
+   `steam-plus.user.min.js` and `steam-plus.meta.js`.
 2. Add an entry to [`CHANGELOG.md`](../CHANGELOG.md).
 3. Push to `main` (or create a GitHub Release).
+4. Publish the readable `steam-plus.user.js` on Greasy Fork; never upload
+   `steam-plus.user.min.js` there.

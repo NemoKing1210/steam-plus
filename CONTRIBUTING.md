@@ -22,21 +22,30 @@ build — read the workflow below before opening a pull request.
 git clone https://github.com/NemoKing1210/steam-plus.git
 cd steam-plus
 npm install
-npm run ci   # build + verify artifacts; must pass before you start
+npm run ci   # test + build + verify artifacts; must pass before you start
 ```
 
 ## Development workflow
 
 1. Create a branch from `main` (`feat/…`, `fix/…`, `docs/…`).
 2. Edit files under `src/` only. **Never hand-edit** the generated
-   `steam-plus.user.js` / `steam-plus.meta.js` — they are build output.
+   `steam-plus.user.js`, `steam-plus.user.min.js` or `steam-plus.meta.js` —
+   they are build output.
 3. Rebuild and verify after every change:
    ```bash
-   npm run build              # regenerates root .user.js / .meta.js
-   npm run verify:artifacts   # dist/ ↔ root must match
+   npm run build              # readable + minified passes, refreshes root artifacts
+   npm run verify:artifacts   # dist/ ↔ root and build-shape checks
    ```
 4. Test on live Steam pages (store listing, game page, profile comments).
 5. Run `npm run ci` before pushing.
+
+### Build artifacts
+
+`npm run build` runs two Vite passes. The default pass emits the readable
+`steam-plus.user.js` and `steam-plus.meta.js`; the `--mode min` pass adds the
+minified `steam-plus.user.min.js`. Greasy Fork only accepts readable code, so
+publish the main file there and never the `.min.js` one. Both userscripts
+share `@name` / `@namespace`, so installing one replaces the other.
 
 ### Conventions
 
@@ -60,13 +69,14 @@ in the PR. If you change what the script does, update the localized
 - Your PR should include a `CHANGELOG.md` entry under `## [Unreleased]`
   (Keep a Changelog format: `Added` / `Changed` / `Fixed`).
 - Version numbers follow SemVer (`package.json` is the source of truth).
-  Run `npm run build` after bumping the version to refresh both root
+  Run `npm run build` after bumping the version to refresh all three root
   artifacts.
 
 ## Testing checklist
 
 - [ ] `npm run ci` passes.
-- [ ] Root `.user.js` / `.meta.js` regenerated (`verify:artifacts` green).
+- [ ] Root `.user.js` / `.user.min.js` / `.meta.js` regenerated
+      (`verify:artifacts` green).
 - [ ] Settings panel: changes persist across reload; tabs switch correctly.
 - [ ] Translation: descriptions, reviews, and comments translate; global
       switch restores originals; below/replace modes behave as configured.

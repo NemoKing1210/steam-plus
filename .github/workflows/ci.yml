@@ -43,6 +43,7 @@ jobs:
           path: |
             dist/steam-plus.user.js
             dist/steam-plus.meta.js
+            dist/steam-plus.user.min.js
           if-no-files-found: ignore
           retention-days: 14
 

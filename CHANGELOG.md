@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.36.2] - 2026-12-14
+
+### Added
+
+- A minified `steam-plus.user.min.js` build alongside the readable script;
+  both share `@name` and `@namespace`, so installing one replaces the other
+
+### Changed
+
+- `steam-plus.user.js` is no longer minified: it keeps readable formatting and
+  variable names so Greasy Fork can review it, while staying well under the
+  2 MB limit; the minified file is for local use and must not be published on
+  Greasy Fork
+- Each build points `@updateURL` / `@downloadURL` at its own file, and the
+  artifact checks now verify readable/minified output and matching metadata
+
+[0.36.2]: https://github.com/NemoKing1210/steam-plus/releases/tag/v0.36.2
+
 ## [0.36.1] - 2026-12-13
 
 ### Changed
