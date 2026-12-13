@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.36.1] - 2026-12-13
+
+### Changed
+
+- The website, userscript manager and README headers share a new Steam Plus icon.
+
+[0.36.1]: https://github.com/NemoKing1210/steam-plus/releases/tag/v0.36.1
+
 ## [0.36.0] - 2026-12-12
 
 ### Added

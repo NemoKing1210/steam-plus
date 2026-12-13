@@ -1096,3 +1096,8 @@ roles and the Motiva Sans stack documented here, but it is styled only by
 no external font or stylesheet, and verify a change with
 `cd site && npm run dev` at desktop, 900 px and 560 px widths, plus
 `prefers-reduced-motion`.
+
+The project icon lives in `site/src/assets/favicon.svg`. The website,
+userscript metadata and README headers share this asset. The rounded dark
+tile, continuous white linkage with open bearings and Steam-blue plus stay
+legible at 16 px.

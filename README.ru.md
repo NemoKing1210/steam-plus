@@ -1,6 +1,10 @@
 # Steam Plus
 
 <!-- sp:readme -->
+<p align="center">
+  <img src="https://raw.githubusercontent.com/NemoKing1210/steam-plus/main/site/src/assets/favicon.svg" width="72" height="72" alt="Steam Plus">
+</p>
+
 [![CI](https://github.com/NemoKing1210/steam-plus/actions/workflows/ci.yml/badge.svg)](https://github.com/NemoKing1210/steam-plus/actions/workflows/ci.yml)
 [![Сайт](https://img.shields.io/badge/Сайт-nemoking1210.github.io-102436?style=for-the-badge&labelColor=66c0f4)](https://nemoking1210.github.io/steam-plus/)
 [![Установить юзерскрипт](https://img.shields.io/badge/Install-userscript-102436?style=for-the-badge&labelColor=66c0f4)](https://raw.githubusercontent.com/NemoKing1210/steam-plus/main/steam-plus.user.js)

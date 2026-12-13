@@ -10,7 +10,7 @@
 // @name:ko            Steam Plus
 // @name:pl            Steam Plus
 // @namespace          https://github.com/NemoKing1210/steam-plus
-// @version            0.36.0
+// @version            0.36.1
 // @author             NemoKing1210
 // @description        Improves Steam functionality
 // @description:ru     Улучшает функционал Steam
@@ -23,7 +23,7 @@
 // @description:ko     Steam 기능 개선
 // @description:pl     Poprawia funkcjonalność Steam
 // @license            MIT
-// @icon               https://store.steampowered.com/favicon.ico
+// @icon               https://raw.githubusercontent.com/NemoKing1210/steam-plus/main/site/src/assets/favicon.svg
 // @homepage           https://github.com/NemoKing1210/steam-plus
 // @homepageURL        https://github.com/NemoKing1210/steam-plus
 // @source             https://github.com/NemoKing1210/steam-plus.git

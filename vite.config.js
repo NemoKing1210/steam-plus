@@ -59,7 +59,7 @@ export default defineConfig({
         updateURL: `${RAW_BASE}/steam-plus.user.js`,
         downloadURL: `${RAW_BASE}/steam-plus.user.js`,
         license: 'MIT',
-        icon: 'https://store.steampowered.com/favicon.ico',
+        icon: `${RAW_BASE}/site/src/assets/favicon.svg`,
         match: [
           'https://store.steampowered.com/*',
           'https://steamcommunity.com/*',

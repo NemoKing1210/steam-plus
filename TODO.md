@@ -1263,6 +1263,34 @@ _No blocked tasks._
 
 ## Done
 
+### T-050 — Use a shared Steam Plus favicon
+
+- **Status:** done
+- **Started:** 2026-12-13
+- **Completed:** 2026-12-13
+- **Version:** 0.36.1
+- **Priority:** P1
+- **Size:** S
+- **Area:** project branding
+- **Depends on:** None
+- **Touches:** `site/src/assets/favicon.svg`, `vite.config.js`, all ten README headers, `DESIGN.md`, release files and generated userscript artifacts
+
+**Context and current state.** The site links to an existing gear-and-plus SVG through `site/src/_includes/layouts/base.njk`. The userscript metadata points to Steam's own favicon. The README headers have no project icon.
+
+**Approach and scope.** Follow the X Plus layout with a rounded gradient tile, a simplified Steam-inspired linkage and an accent plus. After visual feedback, replace the short links with a continuous arm and use larger, open bearings. Share the same SVG between the website, userscript metadata and README headers. This change is limited to project branding.
+
+**Risks.** Fine details can disappear at 16 px. The README icon must stay inside the generated header markers so the site documentation omits it. The raw asset URL becomes available to users when the revision reaches the default branch.
+
+**Plan.** Redraw the SVG and check it at 16, 32 and 72 px. Connect it to the metadata and README headers and verify both use the same path. Document the asset, bump the patch version and run root CI and the site tests.
+
+**Acceptance criteria**
+
+- [x] The shared icon remains legible at favicon and README sizes.
+- [x] The built site, userscript metadata and all ten README headers reference the shared asset.
+- [x] Root CI and site tests pass, and release metadata agrees.
+
+**Verification.** Root CI passed (90 tests and identical install artifacts) and the site suite passed (35 tests). Both linkage versions were inspected in a browser at 16, 32 and 72 px. The asset references were verified in 30 built pages, ten README headers and both userscript artifacts.
+
 ### T-049 — Publish a localized Steam-styled website
 
 - **Status:** done
